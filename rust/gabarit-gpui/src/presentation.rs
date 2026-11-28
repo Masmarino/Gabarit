@@ -9,7 +9,8 @@
 //!   the text stays);
 //! - styles (`GStyleSpan`) on parts of the source: bold, italic, struck, underlined, monospace, colour, background;
 //! - a scale per line (`GLineStyle`: a title's larger text);
-//! - marks (`GMark`) drawn on the text: a circle (a task, which checks when clicked), a bar (a quote), a rule;
+//! - marks (`GMark`) drawn on the text: a circle (a task, which checks when clicked), a bar (a quote), a rule, a
+//!   table's row (its frame, its cells' edges, a ground);
 //! - links (`GLink`): a click opens them.
 //!
 //! Segments never hide nor replace a return: the shown text has the source's lines, one for one.
@@ -25,6 +26,8 @@ pub struct GPresentation {
     pub segments: Vec<GSegment>,
     pub styles: Vec<GStyleSpan>,
     pub lines: Vec<GLineStyle>,
+    /// Taller lines (4.4): a line's rows this many times higher, its text kept at its size and centred in them.
+    pub spacings: Vec<GLineSpacing>,
     pub marks: Vec<GMark>,
     pub links: Vec<GLink>,
 }
@@ -85,6 +88,15 @@ pub struct GLineStyle {
     pub scale: f32,
 }
 
+/// A line's rows made taller than its text (a table's row: room around its cells), its text centred.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GLineSpacing {
+    /// The line, from 0 (as the source's returns count them).
+    pub line: usize,
+    /// The rows' height, as a multiple of what the text needs (1: as it is).
+    pub factor: f32,
+}
+
 /// A mark drawn on the text, at a place of the source (where its segment starts).
 #[derive(Clone, Debug, PartialEq)]
 pub struct GMark {
@@ -106,6 +118,19 @@ pub enum GMarkKind {
     Bar { color: Hsla },
     /// A rule across the field, in the middle of the line.
     Rule { color: Hsla },
+    /// A table's row (4.4): its cells between its edges, on the line's height, a line at each edge between them, and
+    /// `fill` behind the text. Each edge is at a place of the source, that many letters further into what shows there
+    /// (in a monospaced row, the spaces a replaced segment shows): the columns of a table written in Markdown.
+    /// `top`: a line along its top (none for a row that goes on from the one above); `first`, `last`: the table's
+    /// first and last rows, which round the frame's corners and close it.
+    Row {
+        edges: Vec<(usize, usize)>,
+        color: Hsla,
+        fill: Option<Hsla>,
+        top: bool,
+        first: bool,
+        last: bool,
+    },
 }
 
 /// A link: a click on its text opens `url`.
@@ -136,6 +161,8 @@ pub(crate) struct Presented {
     pub styles: Vec<(Range<usize>, GStyleSpan)>,
     /// The scale of each line (1 when none is given).
     pub scales: Vec<f32>,
+    /// How much taller each line's rows are than its text (1 when none is given).
+    pub spacings: Vec<f32>,
     pub marks: Vec<(usize, GMarkKind)>,
     pub links: Vec<(Range<usize>, SharedString)>,
 }
@@ -194,11 +221,21 @@ impl Presented {
             pieces,
             styles: Vec::new(),
             scales: Vec::new(),
+            spacings: Vec::new(),
             marks: Vec::new(),
             links: Vec::new(),
         };
         let lines = source.split('\n').count();
         presented.scales = vec![1.; lines];
+        presented.spacings = vec![1.; lines];
+        for spacing in presentation.spacings {
+            if let Some(factor) = presented.spacings.get_mut(spacing.line)
+                && spacing.factor.is_finite()
+                && spacing.factor > 0.
+            {
+                *factor = spacing.factor;
+            }
+        }
         for line in presentation.lines {
             if let Some(scale) = presented.scales.get_mut(line.line)
                 && line.scale.is_finite()
@@ -226,7 +263,41 @@ impl Presented {
             .marks
             .into_iter()
             .filter(|m| m.at <= source.len())
-            .map(|m| (presented.shown_start(m.at), m.kind))
+            .map(|m| {
+                let kind = match m.kind {
+                    // A row's edges: in the shown text, letters counted from where their place shows.
+                    GMarkKind::Row {
+                        edges,
+                        color,
+                        fill,
+                        top,
+                        first,
+                        last,
+                    } => GMarkKind::Row {
+                        edges: edges
+                            .into_iter()
+                            .filter(|(at, _)| *at <= source.len())
+                            .map(|(at, letters)| {
+                                let start = presented.shown_start(at);
+                                let further = presented.text[start..]
+                                    .char_indices()
+                                    .map(|(i, _)| i)
+                                    .chain([presented.text.len() - start])
+                                    .nth(letters)
+                                    .unwrap_or(presented.text.len() - start);
+                                (start + further, 0)
+                            })
+                            .collect(),
+                        color,
+                        fill,
+                        top,
+                        first,
+                        last,
+                    },
+                    kind => kind,
+                };
+                (presented.shown_start(m.at), kind)
+            })
             .collect();
         presented
     }
@@ -304,9 +375,14 @@ impl Presented {
                     None,
                 ]
             } else {
+                // Inside a replaced block: its nearer end (a click in a table's padding stays in its cell).
+                let nearer_start = offset > piece.shown.start
+                    && offset < piece.shown.end
+                    && offset - piece.shown.start < piece.shown.end - offset;
                 [
-                    (offset == piece.shown.start && !piece.lead).then_some(piece.source.start),
-                    (offset == piece.shown.end || offset > piece.shown.start)
+                    ((offset == piece.shown.start || nearer_start) && !piece.lead)
+                        .then_some(piece.source.start),
+                    (offset == piece.shown.end || (offset > piece.shown.start && !nearer_start))
                         .then_some(piece.source.end),
                 ]
             };
@@ -400,6 +476,50 @@ mod tests {
         assert_eq!(p.to_shown(17), 10);
         assert_eq!(p.to_shown(16), 10);
         assert_eq!(p.to_shown(11), 6);
+    }
+
+    #[test]
+    fn a_table_row_has_its_edges_in_the_shown_text() {
+        // `| ab | c |` shown as ` ab   c `, its edges after the padding.
+        let source = "| ab | c |";
+        let color = gpui::black();
+        let p = Presented::new(
+            source,
+            GPresentation {
+                segments: vec![
+                    GSegment::replaced(0..2, " "),
+                    GSegment::replaced(4..7, "   "),
+                    GSegment::replaced(8..10, " "),
+                ],
+                marks: vec![GMark {
+                    at: 0,
+                    kind: GMarkKind::Row {
+                        edges: vec![(0, 0), (4, 1), (8, 1)],
+                        color,
+                        fill: None,
+                        top: true,
+                        first: true,
+                        last: true,
+                    },
+                }],
+                ..Default::default()
+            },
+        );
+        assert_eq!(p.text, " ab   c ");
+        assert_eq!(
+            p.marks[0].1,
+            GMarkKind::Row {
+                edges: vec![(0, 0), (4, 0), (8, 0)],
+                color,
+                fill: None,
+                top: true,
+                first: true,
+                last: true,
+            }
+        );
+        // A click in the padding: the nearer end, the cell it pads.
+        assert_eq!(p.to_source(4), 4);
+        assert_eq!(p.to_source(5), 7);
     }
 
     #[test]

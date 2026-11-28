@@ -1284,6 +1284,7 @@ struct ShownText {
     text: String,
     styles: Vec<(Range<usize>, GStyleSpan)>,
     scales: Vec<f32>,
+    spacings: Vec<f32>,
     marked: Option<Range<usize>>,
     placeholder: bool,
 }
@@ -1294,6 +1295,7 @@ fn shown_text(input: &GTextInput) -> ShownText {
             text: input.placeholder.to_string(),
             styles: Vec::new(),
             scales: Vec::new(),
+            spacings: Vec::new(),
             marked: None,
             placeholder: true,
         };
@@ -1303,6 +1305,7 @@ fn shown_text(input: &GTextInput) -> ShownText {
             text: view.text.clone(),
             styles: view.styles.clone(),
             scales: view.scales.clone(),
+            spacings: view.spacings.clone(),
             marked: input
                 .marked_range
                 .as_ref()
@@ -1313,6 +1316,7 @@ fn shown_text(input: &GTextInput) -> ShownText {
             text: input.content.clone(),
             styles: Vec::new(),
             scales: Vec::new(),
+            spacings: Vec::new(),
             marked: input.marked_range.clone(),
             placeholder: false,
         },
@@ -1464,10 +1468,16 @@ fn shape(
     lines
 }
 
-/// The height of each line's rows: the field's line height, at the line's scale.
-fn heights(line_height: Pixels, lines: usize, scales: &[f32]) -> Vec<Pixels> {
+/// The height of each line's rows: the field's line height, at the line's scale, times its spacing (the text is
+/// centred in it).
+fn heights(line_height: Pixels, lines: usize, scales: &[f32], spacings: &[f32]) -> Vec<Pixels> {
     (0..lines)
-        .map(|index| (line_height * scales.get(index).copied().unwrap_or(1.)).round())
+        .map(|index| {
+            (line_height
+                * scales.get(index).copied().unwrap_or(1.)
+                * spacings.get(index).copied().unwrap_or(1.))
+            .round()
+        })
         .collect()
 }
 
@@ -1516,7 +1526,7 @@ impl Element for GTextElement {
                     _ => px(10_000.),
                 });
                 let lines = shape(&shown.text, &runs, Some(width), &shown.scales, window);
-                let heights = heights(line_height, lines.len(), &shown.scales);
+                let heights = heights(line_height, lines.len(), &shown.scales, &shown.spacings);
                 let height: Pixels = lines
                     .iter()
                     .zip(heights.iter())
@@ -1561,7 +1571,12 @@ impl Element for GTextElement {
         );
         let wrap = input.multi_line.then_some(bounds.size.width);
         let lines = Rc::new(shape(&shown.text, &runs, wrap, &shown.scales, window));
-        let line_heights = Rc::new(heights(line_height, lines.len(), &shown.scales));
+        let line_heights = Rc::new(heights(
+            line_height,
+            lines.len(),
+            &shown.scales,
+            &shown.spacings,
+        ));
         // Measured on the real text (the placeholder's positions mean nothing).
         let layout = TextLayout {
             lines: if placeholder {
@@ -1589,7 +1604,16 @@ impl Element for GTextElement {
         } else {
             layout.position(cursor)
         };
-        let (_, caret_height) = layout.row_at(caret_at.y + px(0.5));
+        let (caret_line, caret_height) = layout.row_at(caret_at.y + px(0.5));
+        // In a taller line (a spacing), the caret keeps the text's height, centred.
+        let caret_spacing = shown
+            .spacings
+            .get(caret_line)
+            .copied()
+            .unwrap_or(1.)
+            .max(1.);
+        let caret_text = (caret_height / caret_spacing).round();
+        let caret_inset = ((caret_height - caret_text) / 2.).round();
 
         // Scrolled so that the caret shows: sideways on one line, up and down on several. In several lines, only when
         // the caret has moved or the text changed: otherwise the wheel's scroll stays.
@@ -1639,8 +1663,8 @@ impl Element for GTextElement {
             .then(|| {
                 fill(
                     Bounds::new(
-                        origin + caret_at + point(px(0.), px(1.)),
-                        size(px(2.), caret_height - px(2.)),
+                        origin + caret_at + point(px(0.), caret_inset + px(1.)),
+                        size(px(2.), caret_text - px(2.)),
                     ),
                     colors.text_primary,
                 )
@@ -1648,6 +1672,7 @@ impl Element for GTextElement {
 
         // The presentation's marks and what a click does on them.
         let mut marks = Vec::new();
+        let mut grounds = Vec::new();
         let mut hot = Vec::new();
         if let Some(view) = view.filter(|_| !placeholder) {
             for (at, kind) in &view.marks {
@@ -1711,6 +1736,66 @@ impl Element for GTextElement {
                             BorderStyle::Solid,
                         )));
                     }
+                    GMarkKind::Row {
+                        edges,
+                        color,
+                        fill,
+                        top,
+                        first,
+                        last,
+                    } => {
+                        let xs: Vec<Pixels> =
+                            edges.iter().map(|(at, _)| layout.position(*at).x).collect();
+                        if let (Some(left), Some(right)) = (xs.first(), xs.last())
+                            && right > left
+                        {
+                            // The frame: its sides, its top line (not under a row it goes on from), its bottom line on
+                            // the last row; its corners rounded at the table's top and bottom.
+                            let row = Bounds::new(
+                                origin + point(*left, position.y),
+                                size(*right - *left, height),
+                            );
+                            let radius = px(6.);
+                            let corners = gpui::Corners {
+                                top_left: if *first { radius } else { px(0.) },
+                                top_right: if *first { radius } else { px(0.) },
+                                bottom_left: if *last { radius } else { px(0.) },
+                                bottom_right: if *last { radius } else { px(0.) },
+                            };
+                            if let Some(fill) = fill {
+                                grounds.push(quad(
+                                    row,
+                                    corners,
+                                    *fill,
+                                    px(0.),
+                                    gpui::transparent_black(),
+                                    BorderStyle::Solid,
+                                ));
+                            }
+                            marks.push(Drawn::Quad(quad(
+                                row,
+                                corners,
+                                gpui::transparent_black(),
+                                gpui::Edges {
+                                    top: if *top || *first { px(1.) } else { px(0.) },
+                                    right: px(1.),
+                                    bottom: if *last { px(1.) } else { px(0.) },
+                                    left: px(1.),
+                                },
+                                *color,
+                                BorderStyle::Solid,
+                            )));
+                            for x in &xs[1..xs.len() - 1] {
+                                marks.push(Drawn::Quad(gpui::fill(
+                                    Bounds::new(
+                                        origin + point(*x, position.y),
+                                        size(px(1.), height),
+                                    ),
+                                    *color,
+                                )));
+                            }
+                        }
+                    }
                     GMarkKind::Rule { color } => {
                         marks.push(Drawn::Quad(fill(
                             Bounds::new(
@@ -1731,6 +1816,8 @@ impl Element for GTextElement {
                 }
             }
         }
+        // A table's grounds, under the selection and the text.
+        selections.splice(0..0, grounds);
         // Only what shows is clicked.
         let hot: Vec<(Bounds<Pixels>, Hot)> = hot
             .into_iter()

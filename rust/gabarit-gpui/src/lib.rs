@@ -44,7 +44,9 @@ pub use menu::{
 };
 pub use motion::{GMotion, GMotionExt};
 pub use picker::GPicker;
-pub use presentation::{GLineStyle, GLink, GMark, GMarkKind, GPresentation, GSegment, GStyleSpan};
+pub use presentation::{
+    GLineSpacing, GLineStyle, GLink, GMark, GMarkKind, GPresentation, GSegment, GStyleSpan,
+};
 pub use relief::GPointer;
 pub use sheet::{GSheet, GSheetTitle};
 pub use text_field::{GFieldFrame, GTextField, GTextInput, GTextInputEvent};
