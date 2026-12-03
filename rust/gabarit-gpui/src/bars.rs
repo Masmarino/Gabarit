@@ -558,6 +558,10 @@ impl RenderOnce for GWindowHeader {
                             _ => "Close",
                         })
                         .hover(move |style| style.bg(hover))
+                        // Under Windows the system takes the first control area under the pointer, and the header (the area
+                        // that moves the window) is laid before its buttons: without this, a press on them is a press on
+                        // the title bar, and nothing minimizes or closes.
+                        .occlude()
                         // The window's own buttons keep the arrow, as the system draws them (Windows, GNOME).
                         .cursor(CursorStyle::Arrow)
                         .window_control_area(area)
