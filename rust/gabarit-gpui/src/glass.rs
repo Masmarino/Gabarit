@@ -185,7 +185,7 @@ impl GMaterial {
         let theme = cx.theme();
         // A panel stands off the ground by its tone, not by a light: darker than a light ground, lighter than a dark one
         // (the ink laid over it: dark on light, light on dark). What floats alone is as opaque, in the same shift.
-        let shifted = || Hsla { a: 1., ..mix(theme.glass_color(), theme.colors.ink, 0.07) };
+        let shifted = || Hsla { a: 1., ..mix(theme.flat_base(), theme.colors.ink, 0.07) };
         match self {
             GMaterial::Content { density, nested } => match (density, nested) {
                 (GGlassDensity::Thin, _) => ink_at(0.04, cx),

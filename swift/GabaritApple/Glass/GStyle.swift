@@ -58,7 +58,7 @@ struct GFlatSurface<S: Shape>: View {
         ZStack {
             // A panel stands off the ground by its tone: the ink laid over it (darker on a light ground, lighter on a
             // dark one); what floats alone is opaque, in the same shift.
-            if opaque { shape.fill(Color(ground.glass.opacity(1))) }
+            if opaque { shape.fill(Color(ground.flatBase)) }
             shape.fill(ink.opacity(trace))
             if line || contrast == .increased {
                 shape.stroke(contrast == .increased ? GColor.border : ink.opacity(GGlassValues.flatLine), lineWidth: 1)
@@ -106,3 +106,13 @@ struct GFlatRoundButtonStyle: ButtonStyle {
     }
 }
 #endif
+
+extension GGroundSpec {
+    /// What the flat surfaces are made from: the glass colour, except on a tinted ambiance, whose glass colour is a
+    /// near-black far from the ground's own tint (a gold ground would show black patches): the average of its stops.
+    var flatBase: GRGBA {
+        guard kind == .tinted, !stops.isEmpty else { return glass.opacity(1) }
+        let n = Double(stops.count)
+        return GRGBA(red: stops.map(\.red).reduce(0, +) / n, green: stops.map(\.green).reduce(0, +) / n, blue: stops.map(\.blue).reduce(0, +) / n, alpha: 1)
+    }
+}

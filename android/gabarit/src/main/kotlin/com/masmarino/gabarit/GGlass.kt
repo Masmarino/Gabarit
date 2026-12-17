@@ -137,7 +137,20 @@ internal fun gFlatFill(density: GGlassDensity): Color {
 
 /** The ground's glass colour shifted toward the ink by 7 %, opaque: what floats alone (a menu, a sheet, a bar). */
 @Composable
-internal fun gFlatOpaque(): Color = androidx.compose.ui.graphics.lerp(G.ground.glass.copy(alpha = 1f), G.colors.ink.copy(alpha = 1f), 0.07f)
+internal fun gFlatOpaque(): Color = androidx.compose.ui.graphics.lerp(gFlatBase(), G.colors.ink.copy(alpha = 1f), 0.07f)
+
+/**
+ * What flat surfaces are made from: the ground's glass colour, except on a tinted ambiance, whose glass colour is a
+ * near-black far from the ground's own tint (a gold ground would show black patches): the average of its stops.
+ */
+@Composable
+internal fun gFlatBase(): Color {
+    val ground = G.ground
+    if (ground.kind != GGlassKind.TINTED || ground.stops.isEmpty()) return ground.glass.copy(alpha = 1f)
+    val n = ground.stops.size
+    return Color(ground.stops.sumOf { it.red.toDouble() }.toFloat() / n, ground.stops.sumOf { it.green.toDouble() }.toFloat() / n,
+        ground.stops.sumOf { it.blue.toDouble() }.toFloat() / n)
+}
 
 /** The hairline of a flat surface (a true rim with high contrast). */
 @Composable

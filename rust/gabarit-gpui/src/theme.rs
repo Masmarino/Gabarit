@@ -251,6 +251,19 @@ impl GTheme {
         hsla(self.ground.glass)
     }
 
+    /// What the flat surfaces are made from (5.0): the ground's glass colour, except on a tinted ambiance, whose glass
+    /// colour is a near-black far from the ground's own tint (a gold ground would show black patches): the average of
+    /// its stops.
+    pub fn flat_base(&self) -> Hsla {
+        let g = &self.ground;
+        if g.kind != crate::tokens::GGlassKind::Tinted || g.stops.is_empty() {
+            return self.glass_color();
+        }
+        let n = g.stops.len() as f32;
+        let mean = |f: fn(&crate::tokens::GRgba) -> f32| g.stops.iter().map(f).sum::<f32>() / n;
+        hsla(crate::tokens::GRgba { red: mean(|c| c.red), green: mean(|c| c.green), blue: mean(|c| c.blue), alpha: 1.0 })
+    }
+
     /// The bars' colours: on the ground, or the dark frame's (`framed`).
     pub fn bar_colors(&self, framed: bool) -> GFrameColors {
         if framed { self.frame } else { self.bars }
