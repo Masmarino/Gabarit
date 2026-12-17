@@ -64,7 +64,7 @@ public extension View {
 
     /// A control of liquid glass in a capsule.
     func gLiquidControl(prominent: GProminentTint? = nil, hovering: Bool = false, pressed: Bool = false) -> some View {
-        modifier(GLiquidControl(shape: Capsule(), prominent: prominent, hovering: hovering, pressed: pressed))
+        modifier(GLiquidControl(shape: GControlShape(), prominent: prominent, hovering: hovering, pressed: pressed))
     }
 }
 
@@ -89,6 +89,25 @@ public struct GLiquidControl<S: Shape>: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
+        if GStyle.flat { flat(content) } else { glassBody(content) }
+    }
+
+    /// 5.0: the face is plain: the tint (the one thing to do), or the ink's trace and a hairline; held, a little more.
+    @ViewBuilder private func flat(_ content: Content) -> some View {
+        let ink = Color(GGroundToneCache.tone(of: ground).ink)
+        content
+            .background {
+                if let tint {
+                    shape.fill(tint.opacity(pressed ? 0.86 : hovering ? 0.94 : 1))
+                } else {
+                    shape.fill(ink.opacity(pressed ? 0.14 : hovering ? 0.10 : 0.06))
+                    shape.stroke(contrast == .increased ? GColor.border : ink.opacity(GGlassValues.flatLine), lineWidth: 1)
+                }
+            }
+            .animation(GAnimation.hover, value: hovering)
+    }
+
+    @ViewBuilder private func glassBody(_ content: Content) -> some View {
         content
             .background {
                 ZStack {

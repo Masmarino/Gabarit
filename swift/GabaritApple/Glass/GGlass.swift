@@ -58,6 +58,12 @@ public struct GGlass<S: InsettableShape>: ViewModifier {
         let spec = ground ?? (scheme == .dark ? GGroundValues.dark : GGroundValues.light)
         let tone = GGroundToneCache.tone(of: spec)
         let kind = spec.kind.values
+        if GStyle.flat {
+            // 5.0: a plain surface and its hairline; nothing seen through it, no light, no shadow.
+            content
+                .environment(\.gOnSurface, true)
+                .background { GFlatSurface(shape: shape, kind: .panel(density)) }
+        } else {
         content
             // What is in it is laid in a surface (4.1.1): on a light ground, its hollows and chips take an edge of ink.
             .environment(\.gOnSurface, true)
@@ -73,6 +79,7 @@ public struct GGlass<S: InsettableShape>: ViewModifier {
                 GGlassShadow(shape: shape, color: Color(tone.shade), far: kind.shadow, near: kind.shadowNear)
             }
             .overlay { GGlassRim(shape: shape, rim: kind.rim, edge: kind.rimEdge) }
+        }
     }
 }
 
@@ -269,7 +276,7 @@ public extension View {
 
     /// The liquid glass in a capsule.
     func gLiquidGlass(interactive: Bool = true, thin: Bool = false) -> some View {
-        modifier(GLiquidGlass(shape: Capsule(), interactive: interactive, thin: thin))
+        modifier(GLiquidGlass(shape: GControlShape(), interactive: interactive, thin: thin))
     }
 }
 
@@ -289,6 +296,10 @@ public struct GLiquidGlass<S: Shape>: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
+        if GStyle.flat {
+            // 5.0: what floats is a dense surface of the ground's glass; what is thin, the ink's trace.
+            content.background { GFlatSurface(shape: shape, kind: thin ? .control : .floating) }
+        } else {
         let glass = (thin ? Glass.clear : Glass.regular.tint(Color.white.opacity(tone.liquid * 0.5))).interactive(interactive)
         content
             .glassEffect(glass, in: shape)
@@ -297,6 +308,7 @@ public struct GLiquidGlass<S: Shape>: ViewModifier {
                     shape.stroke(GColor.border, lineWidth: 1).allowsHitTesting(false).accessibilityHidden(true)
                 }
             }
+        }
     }
 }
 
@@ -334,7 +346,12 @@ public struct GRoundButton: View {
     }
 
     public var body: some View {
-        if prominent {
+        if GStyle.flat {
+            Button(action: action) { prominent ? AnyView(prominentLabel.foregroundStyle(accent.map { Color($0.onAccent) } ?? GColor.onPrimary)) : AnyView(label.foregroundStyle(.gInk)) }
+                .buttonStyle(GFlatRoundButtonStyle(tint: prominent ? (accent.map { Color($0.accent) } ?? GColor.primary) : nil))
+                .help(title)
+                .accessibilityLabel(title)
+        } else if prominent {
             Button(action: action) { prominentLabel }
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.circle)
