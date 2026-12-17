@@ -139,7 +139,7 @@ fun GTabBar(tabs: List<GTab>, selection: String, onSelect: (String) -> Unit, mod
     }
     val colors = G.colors
     // It casts a shadow on the page above it.
-    Row(modifier.fillMaxWidth().zIndex(1f).shadow(6.dp).background(colors.surface).drawBehind {
+    Row(modifier.fillMaxWidth().zIndex(1f).gFlatShadow(6.dp).background(colors.surface).drawBehind {
         drawLine(colors.hairline, Offset(0f, 0.5f), Offset(size.width, 0.5f), 1.dp.toPx())
     }.windowInsetsPadding(WindowInsets.navigationBars)) {
         tabs.forEach { tab ->
@@ -209,7 +209,7 @@ fun GTopBar(
     val bar = @Composable {
         val text = if (inSheet) G.colors.textPrimary else GFrameColor.text
         CompositionLocalProvider(LocalContentColor provides text, LocalGFrameStyle provides GFrameStyle.Graphite) {
-            Box(modifier.fillMaxWidth().then(if (inSheet) Modifier else Modifier.zIndex(1f).shadow(6.dp).background(gFrameSheen))
+            Box(modifier.fillMaxWidth().then(if (inSheet) Modifier else Modifier.zIndex(1f).gFlatShadow(6.dp).background(gFrameSheen))
                 .then(if (statusBar) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
                 .heightIn(min = 56.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -306,7 +306,7 @@ fun GRail(modifier: Modifier = Modifier, style: GFrameStyle = LocalGFrameStyle.c
     }
     GScheme(dark = true) {
         CompositionLocalProvider(LocalGFrameStyle provides GFrameStyle.Graphite) {
-            Column(modifier.width(92.dp).fillMaxHeight().zIndex(1f).shadow(6.dp).background(gFrameSheen).padding(horizontal = 6.dp, vertical = 8.dp),
+            Column(modifier.width(92.dp).fillMaxHeight().zIndex(1f).gFlatShadow(6.dp).background(gFrameSheen).padding(horizontal = 6.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
         }
     }
@@ -337,7 +337,7 @@ fun GPageBand(icon: String, title: String, summary: String, accessory: @Composab
         return
     }
     val text = if (inSheet) G.colors.textPrimary else GFrameColor.text
-    Row(Modifier.fillMaxWidth().then(if (inSheet) Modifier else Modifier.zIndex(1f).shadow(6.dp).background(gFrameSheen))
+    Row(Modifier.fillMaxWidth().then(if (inSheet) Modifier else Modifier.zIndex(1f).gFlatShadow(6.dp).background(gFrameSheen))
         .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 18.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.size(48.dp).border(1.dp, if (inSheet) G.colors.hairline else GFrameColor.rim, RoundedCornerShape(GRadius.row)),
@@ -582,7 +582,7 @@ fun GCommandPalette(groups: List<GCommandGroup>, onDismiss: () -> Unit, prompt: 
         Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
             contentAlignment = Alignment.TopCenter) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 72.dp).widthIn(max = 620.dp).fillMaxWidth()
-                .shadow(24.dp, RoundedCornerShape(GRadius.glass)).background(G.surfaceOpaque, RoundedCornerShape(GRadius.glass))
+                .gFlatShadow(24.dp, RoundedCornerShape(GRadius.glass)).background(G.surfaceOpaque, RoundedCornerShape(GRadius.glass))
                 .border(gLiquidBorder(), RoundedCornerShape(GRadius.glass)).clip(RoundedCornerShape(GRadius.glass))
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
                 .semantics { paneTitle = name }
@@ -702,13 +702,14 @@ private fun GroundTabBar(tabs: List<GTab>, selection: String, onSelect: (String)
     val selected = gLiquidSelection()
     Box(modifier.fillMaxWidth().zIndex(1f).windowInsetsPadding(WindowInsets.navigationBars)
         .padding(horizontal = GSpacing.page, vertical = 8.dp)) {
-        GLiquidGlass(Modifier.fillMaxWidth(), backdrop = backdrop) {
+        // The tab bar keeps Liquid Glass and its pill in the flat style too (as on Apple).
+        GLiquidGlass(Modifier.fillMaxWidth(), shape = RoundedCornerShape(GRadius.full), backdrop = backdrop, keepGlass = true) {
             Row(Modifier.fillMaxWidth().padding(5.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 tabs.forEach { tab ->
                     val current = tab.id == selection
                     val tint = if (current) colors.accentText else colors.ink2
                     Column(
-                        Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(GRadius.pill))
+                        Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(GRadius.full))
                             .background(if (current) selected else Color.Transparent)
                             .clickable(role = Role.Tab) { onSelect(tab.id) }
                             .clearAndSetSemantics {

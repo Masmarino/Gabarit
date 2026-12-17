@@ -56,7 +56,10 @@ struct GFlatSurface<S: Shape>: View {
         let tone = GGroundToneCache.tone(of: ground)
         let ink = Color(tone.ink)
         ZStack {
-            shape.fill(fill(ink))
+            // A panel stands off the ground by its tone: the ink laid over it (darker on a light ground, lighter on a
+            // dark one); what floats alone is opaque, in the same shift.
+            if opaque { shape.fill(Color(ground.glass.opacity(1))) }
+            shape.fill(ink.opacity(trace))
             if line || contrast == .increased {
                 shape.stroke(contrast == .increased ? GColor.border : ink.opacity(GGlassValues.flatLine), lineWidth: 1)
             }
@@ -65,14 +68,20 @@ struct GFlatSurface<S: Shape>: View {
         .accessibilityHidden(true)
     }
 
-    private func fill(_ ink: Color) -> Color {
+    private var opaque: Bool {
         switch kind {
-        case .panel(.thin): Color(ground.glass.opacity(GGlassValues.flatSurface * 0.5))
-        case .panel(.regular): Color(ground.glass.opacity(GGlassValues.flatSurface))
-        case .panel(.thick): Color(ground.glass.opacity(1))
-        case .floating: Color(ground.glass.opacity(1))
-        case .control: ink.opacity(0.07)
-        case .chosen: ink.opacity(0.10)
+        case .panel(.thick), .floating: true
+        default: false
+        }
+    }
+
+    private var trace: Double {
+        switch kind {
+        case .panel(.thin): 0.04
+        case .panel(.regular): 0.07
+        case .panel(.thick), .floating: 0.07
+        case .control: 0.07
+        case .chosen: 0.10
         }
     }
 }

@@ -211,6 +211,9 @@ pub(crate) fn raised<E: Styled + ParentElement>(
 
 /// The soft shadow of a 3.x card on the page (`shadows::CARD`). A 4.0 card casts the glass's (`GMaterial::shadows`).
 pub fn card_shadow(cx: &App) -> Vec<BoxShadow> {
+    if cx.theme().flat {
+        return Vec::new();
+    }
     let card = shadows::CARD;
     vec![
         BoxShadow::new(px(card.x), px(card.y), cx.theme().colors.card_shadow)

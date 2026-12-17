@@ -53,9 +53,9 @@ public struct GBadge: View {
         .foregroundStyle(tone.map { AnyShapeStyle($0.tintText) } ?? AnyShapeStyle(.gInk2))
         .padding(.horizontal, GSpacing.xs + 2)
         .padding(.vertical, GSpacing.xxs / 2 + 1)
-        .background(tone?.tint ?? Color.clear, in: Capsule())
+        .background(tone?.tint ?? Color.clear, in: GControlShape())
         // Under the tint, the ground's glass colour: laid right on a bright ambiance, the label still holds 4.5:1.
-        .background(GGlassVeil(), in: Capsule())
+        .background(GGlassVeil(), in: GControlShape())
         .gLiquidGlass(interactive: false, thin: true)
     }
 }

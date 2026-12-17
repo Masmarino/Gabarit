@@ -50,7 +50,7 @@ struct GLensSegments<Value: Hashable>: View {
                                         .gLiquidControl(hovering: hovering, pressed: pressed)
                                         .matchedGeometryEffect(id: "lens", in: lens)
                                 } else if hovering {
-                                    Capsule().fill(GColor.hover)
+                                    GControlShape().fill(GColor.hover)
                                 }
                             }
                             .contentShape(Capsule())

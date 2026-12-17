@@ -169,6 +169,18 @@ fun GIcon(name: String, contentDescription: String?, modifier: Modifier = Modifi
  */
 @Composable
 fun Modifier.gRaised(shape: Shape, pressed: Boolean = false, onInk: Boolean = false): Modifier {
+    if (GStyle.flat) {
+        // 5.0: no volume, no light, no shade; held down, a trace of the ink (white on a dark button).
+        if (!pressed) return this
+        val trace = if (onInk) Color.White.copy(alpha = 0.18f) else G.colors.ink.copy(alpha = 0.12f)
+        return this.drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            onDrawWithContent {
+                drawContent()
+                drawOutline(outline, trace)
+            }
+        }
+    }
     if (pressed) {
         // Sunk: the shade falls from its top edge, a hair lower.
         val depth = if (onInk) 0.28f else 0.13f
@@ -205,6 +217,7 @@ fun Modifier.gRaised(shape: Shape, pressed: Boolean = false, onInk: Boolean = fa
  */
 @Composable
 internal fun Modifier.gResting(elevation: Dp, shape: Shape): Modifier {
+    if (GStyle.flat) return this
     if (G.grounds != null && G.colors.surface.alpha >= 1f) return this.shadow(elevation, shape, clip = false)
     val shade = Color.Black.copy(alpha = if (G.isDark) 0.09f else 0.035f)
     return this.drawBehind {
@@ -219,13 +232,13 @@ internal fun Modifier.gResting(elevation: Dp, shape: Shape): Modifier {
 
 /** What is on glows a little, in its colour (a switch, a selection). */
 fun Modifier.gGlow(color: Color, shape: Shape, radius: Dp = 5.dp): Modifier =
-    this.shadow(radius, shape, clip = false, ambientColor = color, spotColor = color)
+    if (GStyle.flat) this else this.shadow(radius, shape, clip = false, ambientColor = color, spotColor = color)
 
 /**
  * A slight hollow, for what holds a value (a field, a switch's track, a slider's): `fill` in `shape`, behind the view,
  * with the shade falling inside from its top edge.
  */
-fun Modifier.gHollow(fill: Color, shape: Shape, strength: Float = 0.12f): Modifier = drawWithCache {
+fun Modifier.gHollow(fill: Color, shape: Shape, strength: Float = 0.12f): Modifier = if (GStyle.flat) this.background(fill, shape) else drawWithCache {
     val edge = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
     // All but the shape, a hair lower: blurred and cut to the shape, only its shade on the inside remains.
     val outside = android.graphics.Path().apply {
@@ -441,7 +454,7 @@ fun GSwitch(isOn: Boolean, modifier: Modifier = Modifier, pressed: Boolean = fal
     val still = gReduceMotion()
     val track by animateColorAsState(if (isOn) colors.accent else colors.track, if (still) snap() else GMotion.quick(), label = "switch")
     val knob by animateDpAsState(if (isOn) 20.dp else 2.dp, if (still) snap() else GMotion.bouncy(), label = "switch")
-    val shape = RoundedCornerShape(GRadius.pill)
+    val shape = RoundedCornerShape(GRadius.full)
     val glass = G.grounds == null
     val glow = rememberGPressGlow(pressed && glass, grow = false)
     // From the white knob to the lens, on the press's pace.
@@ -455,7 +468,7 @@ fun GSwitch(isOn: Boolean, modifier: Modifier = Modifier, pressed: Boolean = fal
     ) {
         // Held down, the knob stretches towards the middle.
         val stretch = if (pressed && !still) 4.dp else 0.dp
-        val knobShape = RoundedCornerShape(GRadius.pill)
+        val knobShape = RoundedCornerShape(GRadius.full)
         if (lens > 0f) {
             Box(Modifier.offset(x = if (isOn) knob - stretch else knob, y = 2.dp).size(width = 24.dp + stretch, height = 24.dp)
                 .graphicsLayer { val s = 1f + 0.12f * lens; scaleX = s; scaleY = s }

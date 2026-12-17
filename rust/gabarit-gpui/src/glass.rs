@@ -47,7 +47,7 @@ use crate::button::ClickHandler;
 use crate::controls::ChangeHandler;
 use crate::ground::{GBackdrop, GGroundPaint, paint_backdrop};
 use crate::relief::GPointer;
-use crate::theme::{ActiveTheme, GTextExt, alpha};
+use crate::theme::{ActiveTheme, GTextExt, alpha, mix};
 use crate::tokens::{glass, radius, text};
 
 /// The content glass's densities.
@@ -183,15 +183,17 @@ impl GMaterial {
     /// tooltip) is as dense as a sheet.
     fn flat_tint(self, cx: &App) -> Hsla {
         let theme = cx.theme();
-        let surface = |opacity: f32| alpha(theme.glass_color(), opacity);
+        // A panel stands off the ground by its tone, not by a light: darker than a light ground, lighter than a dark one
+        // (the ink laid over it: dark on light, light on dark). What floats alone is as opaque, in the same shift.
+        let shifted = || Hsla { a: 1., ..mix(theme.glass_color(), theme.colors.ink, 0.07) };
         match self {
             GMaterial::Content { density, nested } => match (density, nested) {
-                (GGlassDensity::Thin, _) => surface(glass::FLAT_SURFACE * 0.5),
-                (GGlassDensity::Regular, false) => surface(glass::FLAT_SURFACE),
-                (GGlassDensity::Thick, false) => surface(1.),
+                (GGlassDensity::Thin, _) => ink_at(0.04, cx),
+                (GGlassDensity::Regular, false) => ink_at(0.07, cx),
+                (GGlassDensity::Thick, false) => shifted(),
                 (_, true) => ink_at(0.05, cx),
             },
-            GMaterial::Liquid { nested: false } => surface(1.),
+            GMaterial::Liquid { nested: false } => shifted(),
             GMaterial::Liquid { nested: true } => ink_at(0.08, cx),
             GMaterial::LiquidThin { .. } => ink_at(0.06, cx),
             GMaterial::Hollow => ink_at(0.05, cx),
@@ -1018,7 +1020,17 @@ impl gpui::Element for GInGlass {
 }
 
 /// The glass's layer, over the whole of its parent (which must be `relative`): put it first among its children.
+/// Flat style (5.0): no capsule. A radius beyond the panels' (`radius::GLASS`) is a control's: it takes `radius::PILL`.
+pub(crate) fn flat_radius(radius: Pixels) -> Pixels {
+    if crate::theme::is_flat() && radius > px(crate::tokens::radius::GLASS) && radius < px(crate::tokens::radius::FULL) {
+        px(crate::tokens::radius::PILL)
+    } else {
+        radius
+    }
+}
+
 pub fn glass_layer(material: GMaterial, radius: Pixels) -> impl IntoElement {
+    let radius = flat_radius(radius);
     canvas(
         |_, _, _| {},
         move |bounds, _, window, cx| paint_glass(material, radius, bounds, window, cx),
@@ -1031,6 +1043,7 @@ pub fn glass_layer(material: GMaterial, radius: Pixels) -> impl IntoElement {
 
 /// Lays a glass on `base` (a `div`): its shape, its shadow, its layer (first child: add the content after).
 pub fn glass_on(base: Div, material: GMaterial, radius: Pixels, cx: &App) -> Div {
+    let radius = if cx.theme().flat { flat_radius(radius) } else { radius };
     // No `relative()`: it would undo an `absolute()` laid on it (GPUI lays absolute children on their parent).
     base.rounded(radius)
         .shadow(material.shadows(cx))
