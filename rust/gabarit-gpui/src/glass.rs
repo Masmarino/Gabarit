@@ -147,11 +147,14 @@ impl GMaterial {
         let theme = cx.theme();
         if let GMaterial::Tinted { tint, .. } = self {
             // Dense, it is the tint itself: its text was chosen for it at its usual opacity, and holds on more of it.
-            return if theme.reduce_transparency {
+            return if theme.reduce_transparency || theme.flat {
                 Hsla { a: 1., ..tint }
             } else {
                 alpha(tint, glass::CONTROL_PROMINENT)
             };
+        }
+        if theme.flat {
+            return self.flat_tint(cx);
         }
         if theme.reduce_transparency {
             return alpha(theme.glass_color(), glass::REDUCED);
@@ -175,8 +178,43 @@ impl GMaterial {
         }
     }
 
+    /// Its surface in the flat style (5.0): a panel is the ground's glass colour, dense; what commands and lies on a
+    /// panel (a button, a chip, a field, the chosen row) is the ink's trace over it; what floats alone (a menu, a
+    /// tooltip) is as dense as a sheet.
+    fn flat_tint(self, cx: &App) -> Hsla {
+        let theme = cx.theme();
+        let surface = |opacity: f32| alpha(theme.glass_color(), opacity);
+        match self {
+            GMaterial::Content { density, nested } => match (density, nested) {
+                (GGlassDensity::Thin, _) => surface(glass::FLAT_SURFACE * 0.5),
+                (GGlassDensity::Regular, false) => surface(glass::FLAT_SURFACE),
+                (GGlassDensity::Thick, false) => surface(1.),
+                (_, true) => ink_at(0.05, cx),
+            },
+            GMaterial::Liquid { nested: false } => surface(1.),
+            GMaterial::Liquid { nested: true } => ink_at(0.08, cx),
+            GMaterial::LiquidThin { .. } => ink_at(0.06, cx),
+            GMaterial::Hollow => ink_at(0.05, cx),
+            GMaterial::Selected => ink_at(0.10, cx),
+            GMaterial::Tinted { tint, .. } => Hsla { a: 1., ..tint },
+        }
+    }
+
+    /// Its hairline in the flat style: the ink at `FLAT_LINE`; none for a trace of ink laid on a panel that is the
+    /// chosen one or the tinted one (they are their own edge).
+    fn flat_line(self, cx: &App) -> Option<Hsla> {
+        match self {
+            GMaterial::Selected | GMaterial::Tinted { .. } => None,
+            GMaterial::Content { density: GGlassDensity::Thin, .. } => None,
+            _ => Some(ink_at(glass::FLAT_LINE, cx)),
+        }
+    }
+
     /// Its shadows, under it (`shadow.glass`, two layers; the liquid's, short): CSS's blurs halved, as GPUI's.
     pub fn shadows(self, cx: &App) -> Vec<BoxShadow> {
+        if cx.theme().flat {
+            return Vec::new();
+        }
         let colors = &cx.theme().colors;
         // Laid in a light glass (4.1.1), what floats takes a contact shadow under it as well (its backdrop hides it
         // inside). A card's, under a glass that lets it through, is painted outside its edge (`paint_nested_edge`).
@@ -278,7 +316,8 @@ pub fn paint_lit_glass(
     cx: &mut App,
 ) {
     let corners = Corners::all(radius).clamp_radii_for_quad_size(bounds.size);
-    if let Some(backdrop) = material.backdrop() {
+    let flat = cx.theme().flat;
+    if !flat && let Some(backdrop) = material.backdrop() {
         paint_backdrop(&GGroundPaint::of(cx), backdrop, bounds, corners, window);
     }
     let light = light.clamp(0., 1.);
@@ -301,6 +340,14 @@ pub fn paint_lit_glass(
         window.paint_quad(press);
     }
     let theme = cx.theme();
+    if flat {
+        // The edge is a hairline (the stronger border when the system asks for more contrast), no light, no shadow.
+        let line = if theme.increase_contrast { Some(theme.colors.border) } else { material.flat_line(cx) };
+        if let Some(line) = line {
+            window.paint_quad(outline(bounds, line, gpui::BorderStyle::Solid).corner_radii(corners));
+        }
+        return;
+    }
     if theme.increase_contrast {
         window.paint_quad(
             outline(bounds, theme.colors.border, gpui::BorderStyle::Solid).corner_radii(corners),

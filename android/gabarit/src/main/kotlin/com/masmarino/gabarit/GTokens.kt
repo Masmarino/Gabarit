@@ -249,9 +249,10 @@ object GRadius {
     val xl = 14.dp
     val xxl = 16.dp
     val xxxl = 20.dp
-    val row = 14.dp
-    val glass = 22.dp
-    val pill = 100.dp
+    val row = 8.dp
+    val glass = 12.dp
+    val pill = 8.dp
+    val full = 9999.dp
 }
 
 /** The spacing; page and gap at the phone's steps. */
@@ -283,6 +284,9 @@ object GGlassValues {
     const val saturationLiquid = 1.9f
     const val brightnessLiquid = 1.06f
     const val reduced = 0.94f
+    const val flatSurface = 0.94f
+    const val flatLine = 0.14f
+    const val flatLineStrong = 0.28f
     const val shadowY = 18f
     const val shadowBlur = 40f
     const val shadowSpread = -18f

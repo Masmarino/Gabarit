@@ -246,6 +246,7 @@ def glass_constants() -> list[tuple[str, float]]:
     out = [("blurContent", GLASS["blur"]["content"]), ("blurLiquid", GLASS["blur"]["liquid"]),
            ("saturationContent", GLASS["saturation"]["content"]), ("saturationLiquid", GLASS["saturation"]["liquid"]),
            ("brightnessLiquid", GLASS["brightness"]["liquid"]), ("reduced", GLASS["reduced"])]
+    out += [(f"flat{camel(name)}", value) for name, value in GLASS["flat"].items() if name != "_"]
     out += [(f"shadow{camel(name)}", value) for name, value in GLASS["shadow"].items()]
     out += [(f"ink{camel(name)}", value) for name, value in GLASS["ink"].items()]
     out += [(f"control{camel(name)}", value) for name, value in GLASS["control"].items() if name != "_"]

@@ -101,6 +101,14 @@ pub(crate) fn overlay(radius: Pixels) -> Div {
 /// appearances.
 pub(crate) fn raised_layers(radius: Pixels, on_ink: bool, live: Live, cx: &App) -> Vec<AnyElement> {
     let colors = &cx.theme().colors;
+    if cx.theme().flat {
+        // Flat (5.0): no volume, no light, no shade; a hover lays a trace of ink (white on a dark button), a press more.
+        let trace = |opacity: f32| if on_ink { white(opacity * 1.5) } else { alpha(Hsla { a: 1., ..colors.ink }, opacity) };
+        return vec![
+            live.layer(1, overlay(radius).bg(trace(0.06)), 0.0, 1.0, 0.0).into_any_element(),
+            live.layer(5, overlay(radius).bg(trace(0.12)), 0.0, 0.0, 1.0).into_any_element(),
+        ];
+    }
     let top_light = if on_ink {
         white(0.32)
     } else {
@@ -171,6 +179,9 @@ pub(crate) fn raised_layers(radius: Pixels, on_ink: bool, live: Live, cx: &App) 
 
 /// The raised relief's shadow: tight, wider under the pointer, none held down.
 pub(crate) fn raised_shadow(hovering: bool, cx: &App) -> Vec<BoxShadow> {
+    if cx.theme().flat {
+        return Vec::new();
+    }
     let raised = shadows::RAISED;
     let (blur, y) = if hovering {
         (raised.radius + 2.0, raised.y + 1.0)
@@ -259,6 +270,7 @@ pub fn surface_card(radius: Pixels, cx: &App) -> Div {
 
 /// A slight hollow, for what holds a value (a field, a track): an inner shadow from the top edge (`gHollow`).
 pub fn hollow(strength: f32) -> BoxShadow {
+    let strength = if crate::theme::is_flat() { 0. } else { strength };
     BoxShadow::new(px(0.), px(1.), black(strength))
         .blur_radius(px(1.5))
         .inset()
@@ -266,7 +278,8 @@ pub fn hollow(strength: f32) -> BoxShadow {
 
 /// What is on glows a little, in its colour (`gGlow`).
 pub fn glow(color: Hsla, radius: f32) -> BoxShadow {
-    BoxShadow::new(px(0.), px(0.), alpha(color, 0.45)).blur_radius(px(radius))
+    let strength = if crate::theme::is_flat() { 0. } else { 0.45 };
+    BoxShadow::new(px(0.), px(0.), alpha(color, strength)).blur_radius(px(radius))
 }
 
 /// The glow of a translucent ground (a selection's tint): SwiftUI's shadow follows what is drawn, as faint as the
@@ -290,6 +303,9 @@ pub fn floating_shadow() -> Vec<BoxShadow> {
 
 /// The shadow one of the frame's bars casts on the page below it (`gBarShadow`). `up`: from a bar at the bottom.
 pub fn bar_shadow(up: bool) -> Vec<BoxShadow> {
+    if crate::theme::is_flat() {
+        return Vec::new();
+    }
     let bar = shadows::BAR;
     vec![
         BoxShadow::new(
