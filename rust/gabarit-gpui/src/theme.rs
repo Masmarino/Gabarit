@@ -261,7 +261,10 @@ impl GTheme {
         }
         let n = g.stops.len() as f32;
         let mean = |f: fn(&crate::tokens::GRgba) -> f32| g.stops.iter().map(f).sum::<f32>() / n;
-        hsla(crate::tokens::GRgba { red: mean(|c| c.red), green: mean(|c| c.green), blue: mean(|c| c.blue), alpha: 1.0 })
+        // What the eye sees: the stops with the glass colour's veil laid over them (the tone's).
+        let (v, k) = (self.tone.veil, g.glass);
+        let seen = |avg: f32, glass: f32| avg * (1.0 - v) + glass * v;
+        hsla(crate::tokens::GRgba { red: seen(mean(|c| c.red), k.red), green: seen(mean(|c| c.green), k.green), blue: seen(mean(|c| c.blue), k.blue), alpha: 1.0 })
     }
 
     /// The bars' colours: on the ground, or the dark frame's (`framed`).

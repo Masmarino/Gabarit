@@ -186,6 +186,11 @@ impl GMaterial {
         // A panel stands off the ground by its tone, not by a light: darker than a light ground, lighter than a dark one
         // (the ink laid over it: dark on light, light on dark). What floats alone is as opaque, in the same shift.
         let shifted = || Hsla { a: 1., ..mix(theme.flat_base(), theme.colors.ink, 0.07) };
+        // Sur une ambiance teintée, tout ce qui se pose sur le fond (contrôle, panneau) a le ton des cartes : celui du fond,
+        // décalé de 7 % vers l'encre (plus sombre en clair, plus clair en sombre).
+        if theme.ground.kind == crate::tokens::GGlassKind::Tinted && !matches!(self, GMaterial::Selected | GMaterial::Tinted { .. }) {
+            return Hsla { a: 1., ..mix(theme.flat_base(), theme.colors.ink, 0.02) };
+        }
         match self {
             GMaterial::Content { density, nested } => match (density, nested) {
                 (GGlassDensity::Thin, _) => ink_at(0.04, cx),

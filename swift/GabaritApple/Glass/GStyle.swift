@@ -58,14 +58,24 @@ struct GFlatSurface<S: Shape>: View {
         ZStack {
             // A panel stands off the ground by its tone: the ink laid over it (darker on a light ground, lighter on a
             // dark one); what floats alone is opaque, in the same shift.
-            if opaque { shape.fill(Color(ground.flatBase)) }
-            shape.fill(ink.opacity(trace))
+            if tinted {
+                // On a tinted ambiance everything that lies on the ground is the ground's own tone, 2 % toward the ink.
+                shape.fill(Color(ground.flatBase(tone: tone).mixed(with: tone.ink, 0.02)))
+            } else {
+                if opaque { shape.fill(Color(ground.flatBase(tone: tone))) }
+                shape.fill(ink.opacity(trace))
+            }
             if line || contrast == .increased {
                 shape.stroke(contrast == .increased ? GColor.border : ink.opacity(GGlassValues.flatLine), lineWidth: 1)
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private var tinted: Bool {
+        if case .chosen = kind { return false }
+        return ground.kind == .tinted
     }
 
     private var opaque: Bool {
@@ -109,10 +119,19 @@ struct GFlatRoundButtonStyle: ButtonStyle {
 
 extension GGroundSpec {
     /// What the flat surfaces are made from: the glass colour, except on a tinted ambiance, whose glass colour is a
-    /// near-black far from the ground's own tint (a gold ground would show black patches): the average of its stops.
-    var flatBase: GRGBA {
+    /// near-black far from the ground's own tint (a gold ground would show black patches): the average of its stops
+    /// with the tone's veil laid over it, as the eye sees the ground.
+    func flatBase(tone: GGroundTone) -> GRGBA {
         guard kind == .tinted, !stops.isEmpty else { return glass.opacity(1) }
-        let n = Double(stops.count)
-        return GRGBA(red: stops.map(\.red).reduce(0, +) / n, green: stops.map(\.green).reduce(0, +) / n, blue: stops.map(\.blue).reduce(0, +) / n, alpha: 1)
+        let n = Double(stops.count), v = tone.veil
+        func seen(_ average: Double, _ over: Double) -> Double { average * (1 - v) + over * v }
+        return GRGBA(red: seen(stops.map(\.red).reduce(0, +) / n, glass.red), green: seen(stops.map(\.green).reduce(0, +) / n, glass.green),
+                     blue: seen(stops.map(\.blue).reduce(0, +) / n, glass.blue), alpha: 1)
+    }
+}
+
+extension GRGBA {
+    func mixed(with other: GRGBA, _ amount: Double) -> GRGBA {
+        GRGBA(red: red + (other.red - red) * amount, green: green + (other.green - green) * amount, blue: blue + (other.blue - blue) * amount, alpha: 1)
     }
 }
