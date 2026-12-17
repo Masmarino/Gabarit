@@ -960,6 +960,12 @@
     "saturation": { "content": 1.5, "liquid": 1.9 },
     "brightness": { "liquid": 1.06 },
     "reduced": 0.94,
+    "flat": {
+      "_": "5.0: the flat style, Gabarit's default. A glass is a plain surface: the ground's glass colour at \"surface\" (dense, nothing seen through it), no blur, no light on its edge, no shadow; the edge is a hairline of the ink at \"line\" (the ink at \"lineStrong\" on what is chosen or focused). The old look (the 4.x glass) stays one switch away: GTheme.flat = false.",
+      "surface": 0.94,
+      "line": 0.14,
+      "lineStrong": 0.28
+    },
     "control": {
       "_": "The controls on liquid glass (4.1): pressed, a glass lights up (white over it at \"pressLight\") and grows by \"pressScale\", on the \"bouncy\" spring; the prominent glass (the main button, the chosen chip) is the accent (or the ink) at \"prominent\"; a field is a hollow of thin glass, its shade at the kind's \"hollow\" inside its top edge. Laid in a light surface (a sheet, a card, thick glass), white on white loses its edges (4.1.1): what floats keeps its light on top and takes the ink at its bottom edge and a contact shadow; a field's hollow takes the ink under its top edge and the light at its bottom; a form's card takes the ink at its bottom edge only (the values: each platform's \"nested\" constants).",
       "pressScale": 1.04,
@@ -988,9 +994,10 @@
     "xl": 14,
     "xxl": 16,
     "xxxl": 20,
-    "row": 14,
-    "glass": 22,
-    "pill": 100
+    "row": 8,
+    "glass": 12,
+    "pill": 8,
+    "full": 9999
   },
   "spacing": {
     "xxs": 4,

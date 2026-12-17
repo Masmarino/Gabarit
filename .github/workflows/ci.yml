@@ -39,16 +39,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - run: apt-get update && apt-get install -y --no-install-recommends python3 libgtk-4-dev libxml2-utils
+      - run: apt-get update && apt-get install -y --no-install-recommends python3
       - run: python3 -m py_compile tools/*.py
       - run: python3 tools/tokens.py --check
-      - run: python3 tools/xaml_check.py
-      - run: python3 tools/states_check.py
       - run: swift test
-      - run: swift build --product GabaritGtk
-      - run: swift build
-        working-directory: galerie/gtk
-      - run: xmllint --noout swift/GabaritWinUI/Resources/*.xaml
 
   android:
     name: Android library and its gallery

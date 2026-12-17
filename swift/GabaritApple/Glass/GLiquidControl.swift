@@ -64,7 +64,7 @@ public extension View {
 
     /// A control of liquid glass in a capsule.
     func gLiquidControl(prominent: GProminentTint? = nil, hovering: Bool = false, pressed: Bool = false) -> some View {
-        modifier(GLiquidControl(shape: Capsule(), prominent: prominent, hovering: hovering, pressed: pressed))
+        modifier(GLiquidControl(shape: GControlShape(), prominent: prominent, hovering: hovering, pressed: pressed))
     }
 }
 
@@ -75,13 +75,16 @@ public struct GLiquidControl<S: Shape>: ViewModifier {
     let prominent: GProminentTint?
     let hovering: Bool
     let pressed: Bool
+    /// The real liquid glass even in the flat style (the buttons of the flow: Continue, Next, Skip).
+    var keepGlass = false
     @Environment(\.gGroundTone) private var tone
     @Environment(\.gResolvedGround) private var ground
     @Environment(\.gAccentTone) private var accent
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(shape: S, prominent: GProminentTint? = nil, hovering: Bool = false, pressed: Bool = false) {
+    public init(shape: S, prominent: GProminentTint? = nil, hovering: Bool = false, pressed: Bool = false, keepGlass: Bool = false) {
+        self.keepGlass = keepGlass
         self.shape = shape
         self.prominent = prominent
         self.hovering = hovering
@@ -89,6 +92,25 @@ public struct GLiquidControl<S: Shape>: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
+        if GStyle.flat && !keepGlass { flat(content) } else { glassBody(content) }
+    }
+
+    /// 5.0: the face is plain: the tint (the one thing to do), or the ink's trace and a hairline; held, a little more.
+    @ViewBuilder private func flat(_ content: Content) -> some View {
+        let ink = Color(GGroundToneCache.tone(of: ground).ink)
+        content
+            .background {
+                if let tint {
+                    shape.fill(tint.opacity(pressed ? 0.86 : hovering ? 0.94 : 1))
+                } else {
+                    shape.fill(ink.opacity(pressed ? 0.14 : hovering ? 0.10 : 0.06))
+                    shape.stroke(contrast == .increased ? GColor.border : ink.opacity(GGlassValues.flatLine), lineWidth: 1)
+                }
+            }
+            .animation(GAnimation.hover, value: hovering)
+    }
+
+    @ViewBuilder private func glassBody(_ content: Content) -> some View {
         content
             .background {
                 ZStack {
@@ -148,6 +170,20 @@ struct GGlassHollow<S: InsettableShape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
+        if GStyle.flat {
+            // 5.0: the ink's trace and a hairline, nothing hollowed.
+            let ink = Color(GGroundToneCache.tone(of: ground).ink)
+            content.background {
+                ZStack {
+                    shape.fill(ink.opacity(0.05))
+                    shape.strokeBorder(ink.opacity(GGlassValues.flatLine), lineWidth: 1)
+                }
+                .allowsHitTesting(false)
+            }
+        } else { glass(content) }
+    }
+
+    @ViewBuilder private func glass(_ content: Content) -> some View {
         let tone = GGroundToneCache.tone(of: ground)
         let fill = reduceTransparency ? Color(ground.glass.opacity(GGlassValues.reduced)) : ground.glassColor(.thin)
         let shade = nested ? Color(tone.ink).opacity(GNestedEdgeValues.hollowShadow) : Color(tone.shade).opacity(ground.kind.values.hollow)

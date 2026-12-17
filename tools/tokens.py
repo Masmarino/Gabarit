@@ -8,8 +8,6 @@ Generated, never to be edited by hand:
 - web: projects/gabarit/src/lib/tokens/_palette.scss and _themes.scss (the "web" set of roles);
 - Swift: swift/GabaritCommon/GTokens.swift (plain values, every platform) and
   swift/GabaritApple/GTokens+SwiftUI.swift (SwiftUI colours, fonts, animations);
-- GTK: swift/GabaritGtk/Resources/gabarit-light.css, gabarit-dark.css (colours) and gabarit.css (text);
-- WinUI: swift/GabaritWinUI/Resources/Gabarit.xaml;
 - Compose: android/gabarit/src/main/kotlin/com/masmarino/gabarit/GTokens.kt, GText.kt and GSymbols.kt;
 - Rust (GPUI): rust/gabarit-gpui/src/tokens.rs (plain values, no UI framework; IBM Plex embedded);
 - the ground and the glass (4.0): every ambiance's tone (tone()), in each of the files above, plus the web's
@@ -246,6 +244,7 @@ def glass_constants() -> list[tuple[str, float]]:
     out = [("blurContent", GLASS["blur"]["content"]), ("blurLiquid", GLASS["blur"]["liquid"]),
            ("saturationContent", GLASS["saturation"]["content"]), ("saturationLiquid", GLASS["saturation"]["liquid"]),
            ("brightnessLiquid", GLASS["brightness"]["liquid"]), ("reduced", GLASS["reduced"])]
+    out += [(f"flat{camel(name)}", value) for name, value in GLASS["flat"].items() if name != "_"]
     out += [(f"shadow{camel(name)}", value) for name, value in GLASS["shadow"].items()]
     out += [(f"ink{camel(name)}", value) for name, value in GLASS["ink"].items()]
     out += [(f"control{camel(name)}", value) for name, value in GLASS["control"].items() if name != "_"]
@@ -638,237 +637,8 @@ def swift_grounds() -> list[str]:
     return lines
 
 
-# MARK: GTK
-
-def gtk_color(value: str) -> str:
-    hexa, opacity, _ = resolve(value)
-    return f"#{hexa}" if opacity == 1 else f"alpha(#{hexa}, {opacity})"
-
-
-def gtk_colors(key: str) -> str:
-    lines = [f"/* {HEADER} */", f"/* The colours by role, {key} appearance: load this file or the other one, then gabarit.css. */"]
-    lines += [f"@define-color g_{n} {gtk_color(PALETTE[n])};" for n in PALETTE]
-    lines += [f"@define-color g_{name} {gtk_color(v[key])};" for name, v in APPS.items()]
-    return "\n".join(lines) + "\n"
-
-
 WEIGHTS = {"regular": (400, "Normal"), "medium": (500, "Medium"), "semibold": (600, "SemiBold")}
-
-
 PLEX_LINE = 1.3
-
-
-def gtk_text() -> str:
-    lines = [f"/* {HEADER} */", "/* The text styles, at the computer's sizes. */"]
-    for name, t in TOKENS["text"].items():
-        family = TOKENS["families"][t["family"]]["name"]
-        # The line's height as the font gives it (IBM Plex: ascender 1025, descender 275, per 1000), set in points:
-        # left to Pango, ascent and descent are each rounded up to the pixel, a point or two taller than on the Mac.
-        line = round(t["desktop"] * PLEX_LINE, 2)
-        lines.append(f".g-{name} {{ font-family: \"{family}\"; font-size: {t['desktop']}px; "
-                     f"font-weight: {WEIGHTS[t['weight']][0]}; line-height: {line:g}px; }}")
-    return "\n".join(lines) + "\n"
-
-
-# MARK: WinUI
-
-def xaml_color(value: str) -> str:
-    hexa, opacity, _ = resolve(value)
-    return f"#{round(opacity * 255):02X}{hexa}"
-
-
-# WinUI's control resources and the role (or "role/opacity", or a CSS colour) each one takes: every state, so the
-# system's accent or grey never flashes on a press.
-WINUI_CONTROLS = {
-    "ToggleSwitchFillOn": "accent", "ToggleSwitchFillOnPointerOver": "accent", "ToggleSwitchFillOnPressed": "accent",
-    "ToggleSwitchFillOff": "track", "ToggleSwitchFillOffPointerOver": "track", "ToggleSwitchFillOffPressed": "track",
-    "ToggleSwitchStrokeOff": "border/0.35", "ToggleSwitchStrokeOffPointerOver": "border/0.7",
-    "ToggleSwitchStrokeOffPressed": "border/0.35",
-    "ToggleSwitchStrokeOn": "accent", "ToggleSwitchStrokeOnPointerOver": "accent", "ToggleSwitchStrokeOnPressed": "accent",
-    "ToggleSwitchKnobFillOn": "#FFFFFF", "ToggleSwitchKnobFillOff": "#FFFFFF", "ToggleSwitchKnobFillOnPointerOver": "#FFFFFF",
-    "ToggleSwitchKnobFillOffPointerOver": "#FFFFFF", "ToggleSwitchKnobFillOnPressed": "#FFFFFF",
-    "ToggleSwitchKnobFillOffPressed": "#FFFFFF",
-    "TextControlBackground": "background", "TextControlBackgroundPointerOver": "background",
-    "TextControlBackgroundFocused": "background", "TextControlBorderBrush": "hairline",
-    "TextControlBorderBrushPointerOver": "border/0.7", "TextControlBorderBrushFocused": "accent",
-    "TextControlBorderBrushDisabled": "hairline",
-    "TextControlForeground": "textPrimary", "TextControlForegroundFocused": "textPrimary",
-    "TextControlPlaceholderForeground": "textDiscret", "TextControlPlaceholderForegroundFocused": "textDiscret",
-    "ComboBoxBackground": "background", "ComboBoxBackgroundPointerOver": "hover", "ComboBoxBackgroundPressed": "track",
-    "ComboBoxBorderBrush": "hairline", "ComboBoxBorderBrushPointerOver": "accent", "ComboBoxBorderBrushPressed": "accent",
-    "ComboBoxForeground": "textPrimary", "ComboBoxDropDownBackground": "surface", "ComboBoxDropDownBorderBrush": "hairline",
-    "SliderTrackFill": "track", "SliderTrackFillPointerOver": "track", "SliderTrackFillPressed": "track",
-    "SliderTrackValueFill": "accent", "SliderTrackValueFillPointerOver": "accent", "SliderTrackValueFillPressed": "accent",
-    "SliderOuterThumbBackground": "#FFFFFF", "SliderThumbBackground": "#FFFFFF",
-    "SliderThumbBackgroundPointerOver": "#FFFFFF", "SliderThumbBackgroundPressed": "#FFFFFF",
-    "ListViewItemBackgroundPointerOver": "rowHover", "ListViewItemBackgroundPressed": "hover",
-    "ListViewItemBackgroundSelected": "selectedFill", "ListViewItemBackgroundSelectedPointerOver": "selectedFill",
-    "ListViewItemBackgroundSelectedPressed": "selectedFill", "ListViewItemForegroundSelected": "accentText",
-}
-
-# Gabarit's own brushes beyond the roles, per theme: a role at an opacity, or a role laid on another (solid, so the
-# page never shows through a button).
-WINUI_BRUSHES = {
-    "GBorderSoft": "border/0.6", "GBorderStrong": "border/0.8", "GBorderHover": "border/0.5", "GAccentRim": "accent/0.7",
-    "GSuccessTint": "success/0.14", "GWarningTint": "warning/0.14", "GErrorTint": "error/0.14", "GInfoTint": "info/0.14",
-    "GPrimaryPressed": ("primaryHover", "background", 0.85), "GErrorHover": ("error", "background", 0.9),
-    "GErrorPressed": ("error", "background", 0.8),
-}
-
-# The frame (rail, band, window header) is dark in both themes: its brushes are the same in Light and Dark, and take
-# the system's colours in a contrast theme (the second value). Its accent is the dark appearance's. GFrame itself is
-# a role of the apps' set, already written with the others.
-WINUI_FRAME = {
-    "GOnFrame": ("graphite100", "WindowText"),
-    "GOnFrameSecondary": ("graphite300", "WindowText"), "GOnFrameDiscret": ("graphite400", "WindowText"),
-    "GOnFrameAccent": ("rust400", "Highlight"), "GFrameLine": ("graphite700/0.7", "WindowText"),
-    "GFrameRim": ("graphite700", "WindowText"), "GFrameHover": ("graphite100/0.05", "Window"),
-    "GFrameSelected": ("graphite100/0.09", "Window"), "GFrameCloseHover": ("graphite100/0.12", "Window"),
-    # The system's caption buttons, under the pointer and held down: solid, AppWindowTitleBar ignores the alpha there.
-    "GFrameCaptionHover": (("graphite100", "graphite950", 0.05), "Window"),
-    "GFrameCaptionPressed": (("graphite100", "graphite950", 0.12), "Window"),
-}
-
-# A field's padding: with its 1-point rim and a line of body text (17), 30 high, as on the Mac (GControlMetrics.height).
-WINUI_FIELD_PADDING = "10,5,10,6"
-
-# A contrast theme (Windows' high contrast): every role becomes one of the system's colours.
-WINUI_HIGH_CONTRAST = {
-    "background": "Window", "surface": "Window", "sidebar": "Window", "hover": "Window", "rowHover": "Window",
-    "track": "GrayText", "border": "WindowText", "hairline": "WindowText", "textPrimary": "WindowText",
-    "textSecondary": "WindowText", "textDiscret": "WindowText", "primary": "ButtonText", "primaryHover": "Highlight",
-    "onPrimary": "ButtonFace", "accent": "Highlight", "accentText": "Hotlight", "frame": "Window",
-    "selectedFill": "Highlight",
-    # The glass (4.0): a ground under text, its rims and shadows drawn as the text.
-    "groundVeil": "Window", "glassThin": "Window", "glassRegular": "Window", "glassThick": "Window",
-    "glassLiquid": "Window", "ink": "WindowText", "ink2": "WindowText", "ink3": "WindowText",
-}
-
-# The accent's shades WinUI's own controls read (Fluent): Gabarit's rust, darker for the light theme's fills.
-WINUI_ACCENT = {"Light1": "rust400", "Light2": "rust300", "Light3": "rust300",
-                "Dark1": "rust500", "Dark2": "rust600", "Dark3": "rust600"}
-
-
-def winui_value(value: str, theme: str) -> str:
-    """A role of the apps' set (light or dark), with an opacity, or a colour as it is."""
-    if value.startswith("#"):
-        return value
-    role, _, alpha = value.partition("/")
-    base = APPS[role][theme]
-    if not alpha:
-        return base
-    hexa, opacity, name = resolve(base)
-    return f"{name or '#' + hexa}/{float(alpha) * opacity}"
-
-
-def blend(top: str, under: str, opacity: float) -> str:
-    """`top` at `opacity` laid on `under`, as one solid colour (#RRGGBB)."""
-    (a, _, _), (b, _, _) = resolve(top), resolve(under)
-    mix = [round(int(a[i:i + 2], 16) * opacity + int(b[i:i + 2], 16) * (1 - opacity)) for i in (0, 2, 4)]
-    return "#" + "".join(f"{c:02X}" for c in mix)
-
-
-def winui_brush(value, theme: str) -> str:
-    if isinstance(value, tuple):
-        top, under, opacity = value
-        return xaml_color(blend(APPS[top][theme], APPS[under][theme], opacity))
-    return xaml_color(winui_value(value, theme))
-
-
-def winui_font(family: str, weight: str) -> str:
-    """A family's key for a weight: each weight is its own file, WinUI would otherwise draw a false bold."""
-    files = TOKENS["families"][family]["files"]
-    first = next(iter(files))
-    return f"GFont{camel(family)}" + ("" if weight == first else camel(weight))
-
-
-def winui_ground(key: str) -> list[str]:
-    """The ground (4.0) as a brush: its linear gradient (WinUI draws the light apart, a RadialGradientBrush)."""
-    a = AMBIANCES[key]
-    angle = math.radians(a["angle"])
-    dx, dy = math.sin(angle) / 2, -math.cos(angle) / 2
-    start, end = f"{0.5 - dx:.3f},{0.5 - dy:.3f}", f"{0.5 + dx:.3f},{0.5 + dy:.3f}"
-    lines = ["            <!-- The ground (4.0). -->",
-             f'            <LinearGradientBrush x:Key="GGroundBrush" StartPoint="{start}" EndPoint="{end}">']
-    count = len(a["stops"])
-    lines += [f'                <GradientStop Color="{xaml_color(stop)}" Offset="{index / (count - 1):.3f}"/>'
-              for index, stop in enumerate(a["stops"])]
-    l = a["light"]
-    lines += ["            </LinearGradientBrush>",
-              f'            <RadialGradientBrush x:Key="GGroundLightBrush" Center="{l["x"]},{l["y"]}" '
-              f'GradientOrigin="{l["x"]},{l["y"]}" RadiusX="{l["radius"]}" RadiusY="{l["radius"]}">',
-              f'                <GradientStop Color="{xaml_color(hexa_opacity(l["color"], l["strength"]))}" Offset="0"/>',
-              f'                <GradientStop Color="{xaml_color(hexa_opacity(l["color"], 0))}" Offset="1"/>',
-              "            </RadialGradientBrush>"]
-    return lines
-
-
-def winui() -> str:
-    lines = ['<?xml version="1.0" encoding="utf-8"?>', f"<!-- {HEADER} -->",
-             '<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"',
-             '                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">',
-             "    <ResourceDictionary.ThemeDictionaries>"]
-    for theme, key in (("Light", "light"), ("Dark", "dark")):
-        lines.append(f'        <ResourceDictionary x:Key="{theme}">')
-        for name, v in APPS.items():
-            lines.append(f'            <Color x:Key="G{camel(name)}Color">{xaml_color(v[key])}</Color>')
-            lines.append(f'            <SolidColorBrush x:Key="G{camel(name)}Brush" Color="{xaml_color(v[key])}"/>')
-        lines += [f'            <SolidColorBrush x:Key="{name}Brush" Color="{winui_brush(value, key)}"/>'
-                  for name, value in WINUI_BRUSHES.items()]
-        lines.append("            <!-- The frame: dark in both appearances. -->")
-        lines += [f'            <SolidColorBrush x:Key="{name}Brush" Color="{xaml_color(blend(*value) if isinstance(value, tuple) else value)}"/>'
-                  for name, (value, _) in WINUI_FRAME.items()]
-        lines.append("            <!-- WinUI's own controls in Gabarit's colours (lightweight styling): no template redrawn. -->")
-        for control_key, value in WINUI_CONTROLS.items():
-            lines.append(f'            <SolidColorBrush x:Key="{control_key}" Color="{winui_brush(value, key)}"/>')
-        lines += winui_ground(key)
-        lines.append(f'            <Color x:Key="SystemAccentColor">{xaml_color(APPS["accent"][key])}</Color>')
-        lines += [f'            <Color x:Key="SystemAccentColor{shade}">{xaml_color(colour)}</Color>'
-                  for shade, colour in WINUI_ACCENT.items()]
-        lines.append("        </ResourceDictionary>")
-    # High contrast: the roles take the system's colours; WinUI's own controls keep their own contrast look.
-    lines.append('        <ResourceDictionary x:Key="HighContrast">')
-    for name in APPS:
-        system = f"SystemColor{WINUI_HIGH_CONTRAST.get(name, 'WindowText')}Color"
-        lines.append(f'            <StaticResource x:Key="G{camel(name)}Color" ResourceKey="{system}"/>')
-        lines.append(f'            <SolidColorBrush x:Key="G{camel(name)}Brush" Color="{{ThemeResource {system}}}"/>')
-    for name, value in WINUI_BRUSHES.items():
-        role = (value[0] if isinstance(value, tuple) else value).partition("/")[0]
-        # A tint is a ground under text: the window's colour.
-        system = f"SystemColor{'Window' if name.endswith('Tint') else WINUI_HIGH_CONTRAST.get(role, 'WindowText')}Color"
-        lines.append(f'            <SolidColorBrush x:Key="{name}Brush" Color="{{ThemeResource {system}}}"/>')
-    lines += [f'            <SolidColorBrush x:Key="{name}Brush" Color="{{ThemeResource SystemColor{system}Color}}"/>'
-              for name, (_, system) in WINUI_FRAME.items()]
-    lines += ['            <SolidColorBrush x:Key="GGroundBrush" Color="{ThemeResource SystemColorWindowColor}"/>',
-              '            <SolidColorBrush x:Key="GGroundLightBrush" Color="Transparent"/>']
-    lines += ["        </ResourceDictionary>", "    </ResourceDictionary.ThemeDictionaries>"]
-    text = TOKENS["families"]["text"]
-    body = TOKENS["text"]["body"]["desktop"]
-    lines += [f'    <CornerRadius x:Key="ControlCornerRadius">{TOKENS["radius"]["sm"]}</CornerRadius>',
-              "    <!-- WinUI's own controls at the Mac's sizes: body text, fields 30 high. -->",
-              f'    <x:Double x:Key="ControlContentThemeFontSize">{body}</x:Double>',
-              '    <x:Double x:Key="TextControlThemeMinHeight">30</x:Double>',
-              f'    <Thickness x:Key="TextControlThemePadding">{WINUI_FIELD_PADDING}</Thickness>',
-              f'    <CornerRadius x:Key="OverlayCornerRadius">{TOKENS["radius"]["md"]}</CornerRadius>',
-              f'    <FontFamily x:Key="ContentControlThemeFontFamily">{WINUI_FONTS}/{text["files"]["regular"]}#{text["name"]}</FontFamily>']
-    lines += [f'    <Color x:Key="GPalette{camel(name)}">{xaml_color(name)}</Color>' for name in PALETTE]
-    lines += [f'    <SolidColorBrush x:Key="GPalette{camel(name)}Brush" Color="{xaml_color(name)}"/>' for name in PALETTE]
-    for name, value in TOKENS["radius"].items():
-        lines.append(f'    <x:Double x:Key="GRadius{camel(name)}">{value}</x:Double>')
-        lines.append(f'    <CornerRadius x:Key="GCornerRadius{camel(name)}">{value}</CornerRadius>')
-    lines += [f'    <x:Double x:Key="GSpacing{camel(name)}">{value}</x:Double>' for name, value in TOKENS["spacing"].items()]
-    lines += [f'    <x:Double x:Key="GOpacity{camel(name)}">{value}</x:Double>' for name, value in TOKENS["opacity"].items()]
-    for name, f in TOKENS["families"].items():
-        for weight, file in f["files"].items():
-            lines.append(f'    <FontFamily x:Key="{winui_font(name, weight)}">{WINUI_FONTS}/{file}#{f["name"]}</FontFamily>')
-    for name, t in TOKENS["text"].items():
-        lines += [f'    <Style x:Key="GText{camel(name)}" TargetType="TextBlock">',
-                  f'        <Setter Property="FontFamily" Value="{{StaticResource {winui_font(t["family"], t["weight"])}}}"/>',
-                  f'        <Setter Property="FontSize" Value="{t["desktop"]}"/>',
-                  f'        <Setter Property="FontWeight" Value="{WEIGHTS[t["weight"]][1]}"/>',
-                  "    </Style>"]
-    lines.append("</ResourceDictionary>")
-    return "\n".join(lines) + "\n"
 
 
 # MARK: Compose
@@ -1036,35 +806,6 @@ object GSymbols {{
 
 
 # MARK: Symbols
-
-def winui_icon_key(symbol: str) -> str:
-    """A symbol's XAML key: XAML names take letters, digits and "_" only (GIcon_lock, GIcon_arrow_triangle_2_circlepath)."""
-    return "GIcon_" + symbol.replace(".", "_")
-
-
-def winui_icons() -> str:
-    """Phosphor's icons for WinUI: its two fonts, a FontIcon's styles, each SF Symbol's character (`GIcon.<name>`)."""
-    lines = ['<?xml version="1.0" encoding="utf-8"?>', f"<!-- {HEADER} -->",
-             "<!-- The apps write SF Symbols' names; WinUI draws Phosphor's icons (MIT), from its fonts:",
-             '         <FontIcon Style="{StaticResource GIconStyle}" Glyph="{StaticResource GIcon_bell}"/>',
-             '     filled ("lock.fill"): GIconFillStyle and the name without ".fill". FontSize: the Mac\'s size × 1.25',
-             "     (Phosphor leaves more room around its drawings than SF Symbols). -->",
-             '<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"',
-             '                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">',
-             f'    <FontFamily x:Key="GIconFont">{WINUI_FONTS}/Phosphor.ttf#Phosphor</FontFamily>',
-             f'    <FontFamily x:Key="GIconFillFont">{WINUI_FONTS}/Phosphor-Fill.ttf#Phosphor-Fill</FontFamily>',
-             '    <Style x:Key="GIconStyle" TargetType="FontIcon">',
-             '        <Setter Property="FontFamily" Value="{StaticResource GIconFont}"/>',
-             '        <Setter Property="FontSize" Value="20"/>',
-             '        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw"/>',
-             "    </Style>",
-             '    <Style x:Key="GIconFillStyle" TargetType="FontIcon" BasedOn="{StaticResource GIconStyle}">',
-             '        <Setter Property="FontFamily" Value="{StaticResource GIconFillFont}"/>',
-             "    </Style>"]
-    lines += [f'    <x:String x:Key="{winui_icon_key(sf)}">&#x{GLYPHS[ph]};</x:String>' for sf, ph in SYMBOLS.items()]
-    lines.append("</ResourceDictionary>")
-    return "\n".join(lines) + "\n"
-
 
 def swift_symbols() -> str:
     entries = "\n".join(f'        "{sf}": "{ph}",' for sf, ph in SYMBOLS.items())
@@ -1371,11 +1112,6 @@ OUTPUTS = {
     "projects/gabarit/ground/ground-tokens.ts": web_ground_ts,
     "swift/GabaritCommon/GTokens.swift": swift_common,
     "swift/GabaritApple/GTokens+SwiftUI.swift": swift_apple,
-    "swift/GabaritGtk/Resources/gabarit-light.css": lambda: gtk_colors("light"),
-    "swift/GabaritGtk/Resources/gabarit-dark.css": lambda: gtk_colors("dark"),
-    "swift/GabaritGtk/Resources/gabarit.css": gtk_text,
-    "swift/GabaritWinUI/Resources/Gabarit.xaml": winui,
-    "swift/GabaritWinUI/Resources/Icons.xaml": winui_icons,
     "android/gabarit/src/main/kotlin/com/masmarino/gabarit/GTokens.kt": kotlin,
     "android/gabarit/src/main/kotlin/com/masmarino/gabarit/GText.kt": kotlin_text,
     "android/gabarit/src/main/kotlin/com/masmarino/gabarit/GSymbols.kt": kotlin_symbols,

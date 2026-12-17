@@ -564,8 +564,6 @@ brings at run time; their tests compare it with the generator's.
 | `projects/gabarit/src/lib/tokens/_palette.scss`, `_themes.scss`   | the web (its own set of roles, `web`)   |
 | `swift/GabaritCommon/GTokens.swift`                               | Swift, every platform: plain values     |
 | `swift/GabaritApple/GTokens+SwiftUI.swift`                        | SwiftUI: `GColor`, `GFont`, `GAnimation` |
-| `swift/GabaritGtk/Resources/gabarit-light.css`, `-dark.css`, `gabarit.css` | GTK 4                          |
-| `swift/GabaritWinUI/Resources/Gabarit.xaml`                       | WinUI 3                                 |
 | `projects/gabarit/src/lib/tokens/_grounds.scss`                    | the web: every ambiance, as a mixin     |
 | `android/gabarit/src/main/kotlin/com/masmarino/gabarit/GTokens.kt`, `GText.kt`, `GSymbols.kt`, `GMotion.kt` | Jetpack Compose |
 | `rust/gabarit-gpui/src/tokens.rs`                                 | GPUI (gabarit-gpui)                     |
@@ -608,42 +606,10 @@ The windows (Mac): `GWindow` (a secondary window without macOS's decoration, Gab
 The quick search (⌘K): `gCommandPalette(isPresented:prompt:groups:)`, `GCommandPalette`, `GCommandItem`,
 `GCommandGroup`, `GCommandKButton`; its matching, `GCommandSearch`, is in `GabaritCommon` for every platform.
 
-`GabaritGtk` (Linux) builds the same components with GTK 4's widgets, dressed by Gabarit's style sheets
-(`swift/GabaritGtk/Resources`: the generated colours and text styles, and `components.css`), at the Mac's sizes and
-line heights. Call `GGtk.install()` once at launch (IBM Plex through fontconfig, Gabarit's icons, light or dark as
-GNOME prefers), then use:
-
-- icons: the apps write the Mac's names (SF Symbols: `gIcon("bell")`, `"lock.fill"`); GTK draws Phosphor's icon
-  (MIT, 2.1.1, regular and filled) that `tokens/symbols.json` gives (generated into `GSymbols`, in `GabaritCommon` for
-  WinUI too). `tools/phosphor.py <@phosphor-icons/core folder> <@phosphor-icons/web folder>` imports the icons (and
-  WinUI's fonts); a new SF name goes into `symbols.json`;
-
-- controls: `gButton` (an optional icon), `gCloseButton`, `gSwitchRow`, `gTextField`, `gPicker` (menu or chips),
-  `gSlider`, `gStepper`;
-- forms: `gForm` (a reading width of 680 at most, `gClamp`), `gPageTitle`, `gFormSection`, `gValueRow`, `gRowButton`,
-  `gFormButtons`, `gSheetButton`, `gSidebarRow`, `gNavTabs`;
-- feedback: `gBadge`, `gToast`, `gEmptyState`, `gSkeleton`, `gTypingDots`;
-- menus: `gMenuItem`, `gMenuList`, `gMenuButton`;
-- windows, as on the Mac: `gAppShell` (the rail from top to bottom, the band over the page with the desktop's window
-  buttons, the page under a rounded corner; `gAppShellContent` alone), `gRailItem`, `gRailButton`,
-  `gRailSquareButton`, `gCommandKButton`, `gBandTitle`, `gPageBand`; `gWindow` (a secondary window: `gWindowHeader`,
-  its cross, Escape closes it);
-- over a page: `gSheet` and `gSheetTitle` (a modal window), `gErrorAlert`, and, in a `gOverlayHost`, `gShowToast` and
-  the quick search, `gCommandPalette` (Ctrl + K with `gCommandShortcut`);
-- for screen readers: titles are headings (`gLabel(heading:)`), `gNew` gives a widget its role, `gAccessibleLabel`,
-  `gAccessibleText`, `gAccessibleState` and `gAccessibleHidden` its name, value and states, `gAnnounce` says a
-  sentence (only through AT-SPI: GTK 4.14 crashes when another accessibility context is asked to announce).
-
-Its gallery draws the Mac gallery's sections, plus the quick search, to PNG files at twice their size, light and dark,
-to compare side by side: `galerie/gtk/capture.sh <folder>` builds it in a Linux image with GTK 4 (Podman).
-
-`GabaritWinUI` (Windows) is a set of XAML resources for WinUI 3 (Swift or C#): `Gabarit.xaml`, generated (the
-colours, light and dark, and WinUI's own controls in Gabarit's colours), and `Controls.xaml` (the buttons, the switch, the close
-cross, the windows' dark header, the rail, cards), with `Icons.xaml`, generated: Phosphor's fonts and each SF name's
-character (`GIcon_bell`; `GSymbols.glyph(for:)` in Swift). See `swift/GabaritWinUI/README.md`.
+Windows and Linux (5.0): the desktop app is drawn by `gabarit-gpui` (`rust/`), which replaces the GTK 4 and WinUI 3 packages of 4.x.
 
 The gallery draws every component, light and dark, to PNG files at twice their size, to compare a pre-release with the
-previous one, and the Mac with Linux: `cd galerie/apple && swift run GabaritGallery <folder>`.
+previous one: `cd galerie/apple && swift run GabaritGallery <folder>`.
 
 Android (Jetpack Compose) is in `android/`: the `gabarit` library, the iPhone's components at the finger's sizes
 (`GTheme`, `G.colors`, `G.type`; `GButton`, `GIconButton`, `GCloseButton`, `GToggleRow`, `GTextField`,
@@ -669,7 +635,7 @@ JitPack builds it from the tags (`jitpack.yml`):
 
 ```kotlin
 // settings.gradle.kts: maven("https://jitpack.io") { content { includeGroup("com.github.Masmarino") } }
-implementation("com.github.Masmarino:Gabarit:4.4.1")
+implementation("com.github.Masmarino:Gabarit:5.0.0")
 ```
 
 Its gallery draws the Mac gallery's sections, light and dark (and on `aurore` and `dore`), on the JVM (Robolectric) to `android/gabarit/build/galerie`:
@@ -686,9 +652,8 @@ header is on the page's grey, the dark frame is for pages. Apple: `gRaised`, `gC
 Under the pointer and held down, on the desktop: what can be pressed rises towards the pointer (a wider shadow, more
 light) and sinks when held (its own shade from the top edge, the `press` veil); a switch's knob stretches, a slider's grows.
 On Apple, `GLive { hovering, pressed in … }` with `GLiveStyle` reads both. Each control's states are drawn side by side by
-the galleries (`states-*.png`, forced with `gPointerPreview` on the Mac, with GTK's state flags on Linux), and
-`swift run GabaritGallery --live` opens a window to try them with the real pointer. `tools/states_check.py` (CI) checks
-that every GTK selector and WinUI template answers.
+the galleries (`states-*.png`, forced with `gPointerPreview` on the Mac), and
+`swift run GabaritGallery --live` opens a window to try them with the real pointer.
 
 How they answer: every clickable thing has a hovered state (`GHover`), the pointing hand on the Mac (`gPointer`), the
 keyboard's focus (the switch's row is a button, the slider moves with the arrows), one dimming when disabled

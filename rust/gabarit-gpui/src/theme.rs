@@ -126,6 +126,9 @@ pub struct GTheme {
     pub reduce_transparency: bool,
     /// "Increase contrast": the glass's light on its edge becomes a real outline (`border`).
     pub increase_contrast: bool,
+    /// The flat style (5.0, the default): a glass is a plain surface with a hairline edge: nothing seen through it, no
+    /// blur, no light on its edge, no shadow. `false`: the glass of 4.x ([`set_flat`]).
+    pub flat: bool,
 }
 
 impl Global for GTheme {}
@@ -150,6 +153,7 @@ impl GTheme {
             reduce_motion: false,
             reduce_transparency: false,
             increase_contrast: false,
+            flat: true,
         }
     }
 
@@ -335,6 +339,7 @@ fn replace(mut theme: GTheme, cx: &mut App) {
         theme.reduce_motion = current.reduce_motion;
         theme.reduce_transparency = current.reduce_transparency;
         theme.increase_contrast = current.increase_contrast;
+        theme.flat = current.flat;
     }
     cx.set_global(theme);
     cx.refresh_windows();
@@ -378,6 +383,22 @@ pub fn set_ground(ground: Option<GGroundSpec>, appearance: GAppearance, cx: &mut
 pub fn set_reduce_transparency(reduce: bool, cx: &mut App) {
     if cx.theme().reduce_transparency != reduce {
         cx.global_mut::<GTheme>().reduce_transparency = reduce;
+        cx.refresh_windows();
+    }
+}
+
+/// Whether the theme in force is the flat one: for what is drawn without an `App` at hand (a glow, a hollow).
+pub(crate) static FLAT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub(crate) fn is_flat() -> bool {
+    FLAT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The flat style (the default) or the glass of 4.x. Redraws.
+pub fn set_flat(flat: bool, cx: &mut App) {
+    FLAT.store(flat, std::sync::atomic::Ordering::Relaxed);
+    if cx.theme().flat != flat {
+        cx.global_mut::<GTheme>().flat = flat;
         cx.refresh_windows();
     }
 }

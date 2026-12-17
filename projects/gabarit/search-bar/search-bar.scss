@@ -28,7 +28,7 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   // A capsule of liquid glass on the ground (4.0): it commands, it is not a field of a form. Open, it thickens and
   // takes the ring of what has the focus.
   border: none;
-  border-radius: var(--gbt-radius-search, #{$trigger-height * 0.5});
+  border-radius: var(--gbt-radius-search, #{search-radius()});
   @include glass.liquid-glass;
   transition:
     width 0.35s $easing,
@@ -217,12 +217,21 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
+@function search-radius() {
+  @if glass.$flat {
+    @return glass.$radius-row;
+  }
+  @return $trigger-height * 0.5;
+}
+
 .gbt-sb-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  @if not glass.$flat {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
   z-index: 999;
   animation: gbt-search-bar-fade-in 0.2s $easing-std both;
 }

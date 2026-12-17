@@ -1,5 +1,7 @@
 package com.masmarino.gabarit
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.Dp
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
@@ -112,6 +114,34 @@ import kotlin.math.sin
 
 /** The content glass's densities: thin (a large panel on a quiet ground), regular (a card), thick (a sheet, a chosen row). */
 enum class GGlassDensity { Thin, Regular, Thick }
+
+/**
+ * The look of Gabarit's surfaces (5.0). Flat (the default): a glass is a plain surface, its tone a little off the
+ * ground's (darker on a light ground, lighter on a dark one: the ink laid over it), a hairline of the ink for its
+ * edge; no blur, no light, no shadow. `GStyle.flat = false`: 4.x's glass. Set it once, when the app starts.
+ */
+object GStyle {
+    @Volatile var flat: Boolean = true
+}
+
+/** A flat surface's colour at a density: the ink's trace over the ground, or (what floats alone) as opaque. */
+@Composable
+internal fun gFlatFill(density: GGlassDensity): Color {
+    val ink = G.colors.ink
+    return when (density) {
+        GGlassDensity.Thin -> ink.copy(alpha = 0.04f)
+        GGlassDensity.Regular -> ink.copy(alpha = 0.07f)
+        GGlassDensity.Thick -> gFlatOpaque()
+    }
+}
+
+/** The ground's glass colour shifted toward the ink by 7 %, opaque: what floats alone (a menu, a sheet, a bar). */
+@Composable
+internal fun gFlatOpaque(): Color = androidx.compose.ui.graphics.lerp(G.ground.glass.copy(alpha = 1f), G.colors.ink.copy(alpha = 1f), 0.07f)
+
+/** The hairline of a flat surface (a true rim with high contrast). */
+@Composable
+internal fun gFlatLine(): Color = if (G.highContrast) G.colors.border else G.colors.ink.copy(alpha = GGlassValues.flatLine)
 
 /** A content glass's shadow: a panel's (wide and soft, with a near one), the near one only (a row), none. */
 enum class GGlassShadow { Panel, Near, None }
@@ -498,6 +528,17 @@ private fun Modifier.gGlassOf(density: GGlassDensity, shape: Shape, shadows: Lis
         else -> colors.glassThick
     }
     val saturate = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(GGlassValues.saturationContent) }) }
+    if (GStyle.flat) {
+        val fill = gFlatFill(density)
+        val flatLine = gFlatLine()
+        return this.drawWithCache {
+            val path = shape.createOutline(size, layoutDirection, this).path()
+            onDrawBehind {
+                drawPath(path, fill)
+                drawPath(path, flatLine, style = Stroke(1.dp.toPx()))
+            }
+        }
+    }
     return this.onGloballyPositioned { position.value = it.positionInWindow() }.drawWithCache {
         val path = shape.createOutline(size, layoutDirection, this).path()
         val shade = shadowPainter(shape, path, shadows)
@@ -575,7 +616,8 @@ fun Modifier.gLiquidGlass(
     shape: Shape = RoundedCornerShape(GRadius.pill),
     backdrop: GBackdrop? = null,
     shadow: Boolean = true,
-): Modifier = gLiquidGlassOf(shape, backdrop, shadow)
+    keepGlass: Boolean = false,
+): Modifier = gLiquidGlassOf(shape, backdrop, shadow, keepGlass = keepGlass)
 
 /** `gLiquidGlass`, its white at `white` times the ground's (a thin glass: less); `tint`: the glass's own colour over it. */
 @Composable
@@ -586,6 +628,7 @@ internal fun Modifier.gLiquidGlassOf(
     white: Float = 1f,
     tint: Color = Color.Transparent,
     light: () -> Float = { 0f },
+    keepGlass: Boolean = false,
 ): Modifier {
     val colors = G.colors
     val reduced = G.reduceTransparency
@@ -598,6 +641,24 @@ internal fun Modifier.gLiquidGlassOf(
     val filter = remember { ColorFilter.colorMatrix(gLiquidMatrix()) }
     val shadows = if (shadow) listOf(GShadow(GGlassValues.shadowLiquidY, GGlassValues.shadowLiquidBlur, GGlassValues.shadowLiquidSpread,
         colors.liquidShadow)) else emptyList()
+    if (GStyle.flat && !keepGlass) {
+        // 5.0: what floats is a plain surface, as opaque as a sheet; held down, it lights a little; tinted, the tint.
+        val fill = if (white < 1f) colors.ink.copy(alpha = 0.06f) else gFlatOpaque()
+        val line = gFlatLine()
+        return this.drawWithCache {
+            val path = shape.createOutline(size, layoutDirection, this).path()
+            onDrawWithContent {
+                clipPath(path) {
+                    drawRect(fill)
+                    val lit = light()
+                    if (lit > 0f) drawRect(colors.ink.copy(alpha = lit))
+                    if (tint.alpha > 0f) drawRect(tint)
+                }
+                drawContent()
+                if (tint.alpha < 0.5f) drawPath(path, line, style = Stroke(1.dp.toPx()))
+            }
+        }
+    }
     return this.onGloballyPositioned { position.value = it.positionInWindow() }.drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
         val path = outline.path()
@@ -651,9 +712,10 @@ fun GLiquidGlass(
     shape: Shape = RoundedCornerShape(GRadius.pill),
     backdrop: GBackdrop? = null,
     contentAlignment: Alignment = Alignment.CenterStart,
+    keepGlass: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Box(modifier.gLiquidGlass(shape, backdrop), contentAlignment = contentAlignment) {
+    Box(modifier.gLiquidGlass(shape, backdrop, keepGlass = keepGlass), contentAlignment = contentAlignment) {
         CompositionLocalProvider(LocalContentColor provides G.colors.ink, LocalGOnLiquid provides true) { content() }
     }
 }
@@ -691,6 +753,23 @@ internal fun Modifier.gLiquidLens(
         GShadow(GNestedValues.passageY, GNestedValues.passageBlur, 0f, ink.copy(alpha = GNestedValues.passage)),
         GShadow(GNestedValues.contactY, GNestedValues.contactBlur, 0f, colors.glassShadowNear)) else emptyList())
     val bottomInk = ink.copy(alpha = GNestedValues.floatBottom)
+    if (GStyle.flat) {
+        // 5.0: on a panel, a control is the ink's trace and a hairline; held down, a little more; tinted, the tint.
+        val line = gFlatLine()
+        return this.drawWithCache {
+            val path = shape.createOutline(size, layoutDirection, this).path()
+            onDrawWithContent {
+                clipPath(path) {
+                    drawRect(ink.copy(alpha = if (shadow) 0.07f else 0.05f))
+                    val lit = light()
+                    if (lit > 0f) drawRect(ink.copy(alpha = lit))
+                    if (tint.alpha > 0f) drawRect(tint)
+                }
+                drawContent()
+                if (tint.alpha < 0.5f) drawPath(path, line, style = Stroke(1.dp.toPx()))
+            }
+        }
+    }
     return this.drawWithCache {
         val path = shape.createOutline(size, layoutDirection, this).path()
         val shade = shadowPainter(shape, path, shadows)
@@ -795,6 +874,17 @@ fun Modifier.gGlassHollow(shape: Shape): Modifier {
     val nested = gNestedLight()
     val inner = colors.ink.copy(alpha = GNestedValues.hollowShade)
     val trace = colors.ink.copy(alpha = GNestedValues.hollowTrace)
+    if (GStyle.flat) {
+        val flatFill = colors.ink.copy(alpha = 0.05f)
+        val line = gFlatLine()
+        return this.drawWithCache {
+            val edge = shape.createOutline(size, layoutDirection, this).path()
+            onDrawBehind {
+                drawPath(edge, flatFill)
+                drawPath(edge, line, style = Stroke(1.dp.toPx()))
+            }
+        }
+    }
     return this.drawWithCache {
         val edge = shape.createOutline(size, layoutDirection, this).path()
         // All but the shape, a hair lower: blurred and cut to the shape, only its shade on the inside remains.
@@ -1080,3 +1170,7 @@ internal fun Modifier.gGlassSlice(first: Boolean, last: Boolean, density: GGlass
         }
     }
 }
+
+/** A shadow, except in the flat style (5.0), where surfaces cast none. */
+internal fun Modifier.gFlatShadow(elevation: Dp, shape: Shape = androidx.compose.ui.graphics.RectangleShape): Modifier =
+    if (GStyle.flat) this else this.shadow(elevation, shape, clip = false)

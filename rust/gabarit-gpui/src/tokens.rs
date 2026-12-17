@@ -348,9 +348,10 @@ pub mod radius {
     pub const XL: f32 = 14.0;
     pub const XXL: f32 = 16.0;
     pub const XXXL: f32 = 20.0;
-    pub const ROW: f32 = 14.0;
-    pub const GLASS: f32 = 22.0;
-    pub const PILL: f32 = 100.0;
+    pub const ROW: f32 = 8.0;
+    pub const GLASS: f32 = 12.0;
+    pub const PILL: f32 = 8.0;
+    pub const FULL: f32 = 9999.0;
 }
 
 pub mod spacing {
@@ -381,6 +382,9 @@ pub mod glass {
     pub const SATURATION_LIQUID: f32 = 1.9;
     pub const BRIGHTNESS_LIQUID: f32 = 1.06;
     pub const REDUCED: f32 = 0.94;
+    pub const FLAT_SURFACE: f32 = 0.94;
+    pub const FLAT_LINE: f32 = 0.14;
+    pub const FLAT_LINE_STRONG: f32 = 0.28;
     pub const SHADOW_Y: f32 = 18.0;
     pub const SHADOW_BLUR: f32 = 40.0;
     pub const SHADOW_SPREAD: f32 = -18.0;

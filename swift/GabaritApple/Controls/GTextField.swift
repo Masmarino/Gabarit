@@ -47,7 +47,7 @@ public struct GFieldFrame: ViewModifier {
     }
 
     private func framed(_ content: Content) -> some View {
-        let shape = multiline ? AnyInsettableShape(RoundedRectangle(cornerRadius: GRadius.row, style: .continuous)) : AnyInsettableShape(Capsule())
+        let shape = multiline ? AnyInsettableShape(RoundedRectangle(cornerRadius: GRadius.row, style: .continuous)) : AnyInsettableShape(GControlShape())
         let rim: AnyShapeStyle = focused ? AnyShapeStyle(.gAccent) : contrast == .increased ? AnyShapeStyle(.gInk)
             : AnyShapeStyle(hovering || preview != nil ? GColor.border.opacity(0.35) : Color.clear)
         return content
@@ -131,7 +131,7 @@ public extension View {
     /// rim (4.1).
     func gFieldBox() -> some View {
         textFieldStyle(.plain)
-            .gGlassHollow(in: Capsule())
+            .gGlassHollow(in: GControlShape())
     }
 }
 

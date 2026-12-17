@@ -67,7 +67,7 @@ public struct GButtonStyle: ButtonStyle {
             .foregroundStyle(glassForeground(configuration.role))
             .padding(.horizontal, compact ? 14 : 18)
             .frame(minHeight: compact ? GControlMetrics.button : 44)
-            .modifier(GLiquidControl(shape: Capsule(), prominent: prominent, hovering: hovering, pressed: pressed))
+            .modifier(GLiquidControl(shape: Capsule(), prominent: prominent, hovering: hovering, pressed: pressed, keepGlass: true))
             .modifier(GDestructiveWash(active: configuration.role == .destructive && prominent == nil, hovering: hovering, pressed: pressed))
             .opacity(isEnabled ? 1 : GOpacity.disabled)
             .contentShape(Capsule())

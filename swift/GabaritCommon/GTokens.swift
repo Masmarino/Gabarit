@@ -152,9 +152,10 @@ public enum GRadius {
     public static let xl: Double = 14
     public static let xxl: Double = 16
     public static let xxxl: Double = 20
-    public static let row: Double = 14
-    public static let glass: Double = 22
-    public static let pill: Double = 100
+    public static let row: Double = 8
+    public static let glass: Double = 12
+    public static let pill: Double = 8
+    public static let full: Double = 9999
 }
 
 public enum GSpacing {
@@ -225,6 +226,9 @@ public enum GGlassValues {
     public static let saturationLiquid: Double = 1.9
     public static let brightnessLiquid: Double = 1.06
     public static let reduced: Double = 0.94
+    public static let flatSurface: Double = 0.94
+    public static let flatLine: Double = 0.14
+    public static let flatLineStrong: Double = 0.28
     public static let shadowY: Double = 18
     public static let shadowBlur: Double = 40
     public static let shadowSpread: Double = -18
