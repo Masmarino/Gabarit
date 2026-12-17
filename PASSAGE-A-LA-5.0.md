@@ -29,6 +29,7 @@ l'on voit change partout. Pour garder la 4.x, un seul réglage, posé une fois a
 - **GPUI :** `gabarit_gpui::set_flat(false, cx)` (ou `GTheme.flat = false`), au démarrage.
 - **Apple :** `GStyle.flat = false` avant la première vue.
 - **Android :** `GStyle.flat = false` avant `setContent`.
+- **Web :** `$flat: false` à la première charge des jetons (`@use '@masmarino/gabarit/tokens' with ($flat: false);`). Les mixins `glass`, `liquid-glass`, `floating-glass`, `prominent-glass`, `glass-hollow` et le relief (`raised`, `ink`…) deviennent plats ; la 4.x reste dans `glass-4`, `liquid-glass-4`, `glass-hollow-4`.
 - Les rayons de 4.x ne reviennent pas avec le réglage : ce sont des jetons. Pour les retrouver, épingler la 4.4.1.
 
 ## Ce qui est supprimé
@@ -46,7 +47,8 @@ l'on voit change partout. Pour garder la 4.x, un seul réglage, posé une fois a
 - Apple : `GStyle`, `GControlShape`, `GFlatSurface`, `GFlatRoundButtonStyle`.
 - Android : `GStyle`, `gFlatFill`, `gFlatOpaque`, `gFlatLine`, `gFlatShadow`.
 
+- Web : `$radius-pill` vaut 8 px en plat (onglets, segmenté, saisie, recherche) ; l'interrupteur et le curseur gardent leur forme. Les histoires Storybook qui écrivent le verre en ligne n'ont pas été refaites.
+
 ## Ce qui reste à faire avant la publication
 
-- Le web (`projects/gabarit`, flou et ombres des onglets, de la recherche, du segmenté, du curseur, de l'interrupteur) ;
 - la validation à la main par Florian, sur Mac, Windows et Linux (le bureau GPUI).

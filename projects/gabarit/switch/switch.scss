@@ -89,13 +89,18 @@
 
 // Held down or dragged (4.1): the knob turns to liquid glass, lit, over the track it lets through.
 .gbt-switch:not(.gbt-switch--disabled):active .gbt-switch__thumb {
-  background: glass.$press-glow, var(--gbt-glass-liquid);
-  -webkit-backdrop-filter: var(--gbt-liquid-blur);
-  backdrop-filter: var(--gbt-liquid-blur);
-  box-shadow: var(--gbt-depth-liquid);
+  @if glass.$flat {
+    // 5.0: flat, the knob only stretches (below).
+    background: var(--gbt-knob);
+  } @else {
+    background: glass.$press-glow, var(--gbt-glass-liquid);
+    -webkit-backdrop-filter: var(--gbt-liquid-blur);
+    backdrop-filter: var(--gbt-liquid-blur);
+    box-shadow: var(--gbt-depth-liquid);
 
-  @media (prefers-reduced-motion: no-preference) {
-    scale: glass.$press-scale;
+    @media (prefers-reduced-motion: no-preference) {
+      scale: glass.$press-scale;
+    }
   }
 
   @media (prefers-reduced-transparency: reduce) {

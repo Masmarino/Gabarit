@@ -4,6 +4,11 @@
 // ring) and on the tables.
 //
 // The colours are tokens (`_themes.scss`, generated): these mixins only compose them.
+//
+// 5.0: the flat style is the default. The glasses are plain surfaces (the ink laid over the ground: a tone darker than a
+// light ground, lighter than a dark one), a hairline, no blur, no shadow, no rim of light; the radii are small. The
+// ground stays. To keep 4.x's look: `@use '@masmarino/gabarit/tokens' with ($flat: false);`.
+$flat: true !default;
 
 // On the ground, and on the glass laid on it: the text keeps 7:1 and an edge 3:1 at the ground's worst point
 // (contrast.spec.ts). The discreet text takes a deeper shade, the status texts the one they have on their tint.
@@ -81,6 +86,44 @@ $nested-hollow:
 // The content glass: a panel, a card, a sheet. `$density`: thin, regular or thick (a sheet, a drawer).
 // `$shadow: false` for a glass laid in another glass (no second shadow under it).
 @mixin glass($density: regular, $shadow: true) {
+  @if $flat {
+    @include flat-surface(flat-trace($density), $density == thick);
+  } @else {
+    @include glass-4($density, $shadow);
+  }
+}
+
+// The flat surfaces. `$trace`: the ink's share over the ground; `$opaque`: over the window's own colour, for what floats.
+$flat-line: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 14%, transparent);
+$flat-line-strong: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 28%, transparent);
+
+@function flat-trace($density) {
+  @if $density == thin {
+    @return 4%;
+  }
+  @return 7%;
+}
+
+@mixin flat-surface($trace, $opaque: false, $line: $flat-line) {
+  @if $opaque {
+    background: linear-gradient(ink-share($trace), ink-share($trace)), var(--bg-principal);
+  } @else {
+    background: ink-share($trace);
+  }
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: $line;
+  @include on-ground;
+  @media (prefers-contrast: more) {
+    box-shadow: $flat-line-strong;
+  }
+}
+
+@function ink-share($share) {
+  @return color-mix(in srgb, var(--text-primary) $share, transparent);
+}
+
+@mixin glass-4($density: regular, $shadow: true) {
   $depth: 0 0 transparent;
   @if $shadow {
     $depth: var(--gbt-depth-glass);
@@ -99,6 +142,14 @@ $nested-hollow:
 // menu, a popover, a tooltip, a toast). Never the content. `$fill: thick` for what floats over the page and holds
 // text to be read (a menu, a list of options): it keeps the liquid's light and blur, with the dense fill.
 @mixin liquid-glass($fill: liquid) {
+  @if $flat {
+    @include flat-surface(7%, $fill == thick);
+  } @else {
+    @include liquid-glass-4($fill);
+  }
+}
+
+@mixin liquid-glass-4($fill: liquid) {
   background: var(--gbt-glass-#{$fill});
   -webkit-backdrop-filter: var(--gbt-liquid-blur);
   backdrop-filter: var(--gbt-liquid-blur);
@@ -112,15 +163,22 @@ $nested-hollow:
 // rises above the panels.
 @mixin floating-glass {
   @include liquid-glass(thick);
-  @include holds-controls;
-  box-shadow: var(--gbt-depth-liquid), var(--gbt-depth-glass);
-  @include edged-when-asked((var(--gbt-depth-liquid), var(--gbt-depth-glass)));
+  @if $flat {
+    box-shadow: $flat-line-strong;
+  } @else {
+    @include holds-controls;
+    box-shadow: var(--gbt-depth-liquid), var(--gbt-depth-glass);
+    @include edged-when-asked((var(--gbt-depth-liquid), var(--gbt-depth-glass)));
+  }
 }
 
 // The four radii of the components (4.1, the rule in tokens/gabarit.json's "radius"): a capsule for what commands, the
 // glass's for what holds, the row's for what lies in a glass, md for the small things; avatars are circles. Inside
 // another shape a radius is the outer one less the gap (concentric), never less than md.
 $radius-pill: 999px;
+@if $flat {
+  $radius-pill: var(--site-border-radius);
+}
 $radius-glass: var(--gbt-radius-glass);
 $radius-row: var(--gbt-radius-row);
 $radius-md: var(--site-border-radius);
@@ -228,21 +286,39 @@ $liquid-rims:
 // A control in liquid glass (a button, a chip, the lens of a segmented control): the clear glass, the ground's ink.
 @mixin liquid-control {
   @include liquid-glass;
-  // In a light glass (4.1.1, `holds-controls`), the ink at its bottom edge and a contact shadow.
-  box-shadow: var(--gbt-depth-liquid), $nested-float;
+  @if not $flat {
+    // In a light glass (4.1.1, `holds-controls`), the ink at its bottom edge and a contact shadow.
+    box-shadow: var(--gbt-depth-liquid), $nested-float;
+  }
   color: var(--text-primary);
 }
 
 // The thin liquid glass of a chip, a label, a segmented control's track: the liquid's fill and light, no shadow under.
 @mixin liquid-thin {
   @include liquid-glass;
-  box-shadow: $liquid-rims;
-  @include edged-when-asked($liquid-rims);
+  @if $flat {
+    background: ink-share(5%);
+  } @else {
+    box-shadow: $liquid-rims;
+    @include edged-when-asked($liquid-rims);
+  }
 }
 
 // The prominent glass: tinted (the ink by default, or an ambiance's own accent), its text in `--text-on-primary` (or
 // the accent's ink). Dense when asked: the plain tint.
 @mixin prominent-glass($tint: $main) {
+  @if $flat {
+    background: #{$tint};
+    color: $on-main;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  } @else {
+    @include prominent-glass-4($tint);
+  }
+}
+
+@mixin prominent-glass-4($tint: $main) {
   background: color-mix(in srgb, #{$tint} #{$prominent}, transparent);
   color: $on-main;
   -webkit-backdrop-filter: var(--gbt-liquid-blur);
@@ -259,9 +335,13 @@ $liquid-rims:
 
 // Held down: the glass lights up and grows a little; with less motion asked, only the light.
 @mixin liquid-pressed {
-  background-image: $press-glow;
-  @media (prefers-reduced-motion: no-preference) {
-    transform: scale($press-scale);
+  @if $flat {
+    background-image: linear-gradient(ink-share(8%), ink-share(8%));
+  } @else {
+    background-image: $press-glow;
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale($press-scale);
+    }
   }
 }
 
@@ -282,6 +362,19 @@ $liquid-rims:
 // contrast asked, its edge stays. A form's card unsets the hollow (`--gbt-field-*`). In a light glass the hollow
 // deepens (`$nested-hollow`), its glass unchanged, no line at rest.
 @mixin glass-hollow {
+  @if $flat {
+    background: var(--gbt-field-ground, #{ink-share(5%)});
+    border: 1px solid var(--gbt-field-border, transparent);
+    box-shadow: var(--gbt-field-hollow, #{$flat-line});
+    @media (prefers-contrast: more) {
+      border-color: var(--gbt-field-border, var(--border-color));
+    }
+  } @else {
+    @include glass-hollow-4;
+  }
+}
+
+@mixin glass-hollow-4 {
   background: var(--gbt-field-ground, var(--gbt-glass-thin));
   border: 1px solid var(--gbt-field-border, transparent);
   box-shadow: var(

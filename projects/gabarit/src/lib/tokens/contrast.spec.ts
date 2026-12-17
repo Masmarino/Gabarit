@@ -707,8 +707,8 @@ describe('the ground and its glasses', () => {
     expect(onLiquid).toContain('--text-discret: var(--gbt-liquid-text);')
     // The ground and both glasses take them.
     expect(mixinBody('ground')).toContain('@include on-ground;')
-    expect(mixinBody('glass')).toContain('@include on-ground;')
-    expect(mixinBody('liquid-glass')).toContain('@include on-liquid;')
+    expect(mixinBody('glass-4')).toContain('@include on-ground;')
+    expect(mixinBody('liquid-glass-4')).toContain('@include on-liquid;')
   })
 
   for (const theme of ['light', 'dark'] as const) {
@@ -857,15 +857,15 @@ describe('the ground and its glasses', () => {
             new RegExp(`--gbt-nested-${name}: light-dark\\([^;]+, transparent\\);`),
           )
         }
-        expect(mixinBody('glass')).toContain('@include holds-controls;')
+        expect(mixinBody('glass-4')).toContain('@include holds-controls;')
         expect(mixinBody('floating-glass')).toContain('@include holds-controls;')
         expect(mixinBody('liquid-control')).toContain('$nested-float')
-        expect(mixinBody('glass-hollow')).toContain('$nested-hollow,')
+        expect(mixinBody('glass-hollow-4')).toContain('$nested-hollow,')
         // No line at rest, and the glass is the 4.1.0's.
-        expect(mixinBody('glass-hollow')).toContain(
+        expect(mixinBody('glass-hollow-4')).toContain(
           'border: 1px solid var(--gbt-field-border, transparent);',
         )
-        expect(mixinBody('glass-hollow')).toContain(
+        expect(mixinBody('glass-hollow-4')).toContain(
           'background: var(--gbt-field-ground, var(--gbt-glass-thin));',
         )
       })

@@ -1,3 +1,5 @@
+@use 'glass';
+
 // Gabarit's depth, a little of it, as on the apps: one light from above. What can be pressed has some volume, rises towards
 // the pointer and sinks when held; what holds a value is slightly hollow. The recipes are tokens (`_themes.scss`), so
 // they follow the themes' colours.
@@ -9,24 +11,46 @@
   }
 }
 
+// 5.0: flat by default (`$flat`, `_glass.scss`): no sheen, no shadow; the pointer and the press are a veil of ink.
+
 @mixin raised {
-  background-image: var(--gbt-sheen);
-  box-shadow: var(--gbt-depth-raised);
+  @if glass.$flat {
+    background-image: none;
+    box-shadow: none;
+  } @else {
+    background-image: var(--gbt-sheen);
+    box-shadow: var(--gbt-depth-raised);
+  }
 }
 
 @mixin raised-hover {
-  background-image: var(--gbt-sheen-hover);
-  box-shadow: var(--gbt-depth-raised-hover);
+  @if glass.$flat {
+    background-image: linear-gradient(glass.ink-share(5%), glass.ink-share(5%));
+    box-shadow: none;
+  } @else {
+    background-image: var(--gbt-sheen-hover);
+    box-shadow: var(--gbt-depth-raised-hover);
+  }
 }
 
 @mixin ink {
-  background-image: var(--gbt-sheen);
-  box-shadow: var(--gbt-depth-ink);
+  @if glass.$flat {
+    background-image: none;
+    box-shadow: none;
+  } @else {
+    background-image: var(--gbt-sheen);
+    box-shadow: var(--gbt-depth-ink);
+  }
 }
 
 @mixin ink-hover {
-  background-image: var(--gbt-sheen-hover);
-  box-shadow: var(--gbt-depth-ink-hover);
+  @if glass.$flat {
+    background-image: linear-gradient(glass.ink-share(10%), glass.ink-share(10%));
+    box-shadow: none;
+  } @else {
+    background-image: var(--gbt-sheen-hover);
+    box-shadow: var(--gbt-depth-ink-hover);
+  }
 }
 
 // Held down: its own shade falls from the top edge. `$ink`: on a dark ground, a stronger one.
@@ -42,8 +66,13 @@
 
 // A surface under the pointer: its ground stays, under the veil.
 @mixin surface-hover {
-  background-image: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--gbt-sheen-hover);
-  box-shadow: var(--gbt-depth-raised-hover);
+  @if glass.$flat {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+    box-shadow: none;
+  } @else {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--gbt-sheen-hover);
+    box-shadow: var(--gbt-depth-raised-hover);
+  }
 }
 
 @mixin surface-sunk {
