@@ -280,7 +280,8 @@ public struct GCommandKButton: View {
                 .foregroundStyle(hovering ? GFrameColor.text : GFrameColor.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(pressed ? GFrameColor.selected : hovering ? GFrameColor.hover : .clear, in: .rect(cornerRadius: GRadius.sm))
-                .overlay { RoundedRectangle(cornerRadius: GRadius.sm).strokeBorder(GFrameColor.rim, lineWidth: 1) }
+                // 5.0: as the desktop's rail, no box at rest: the magnifier and the shortcut.
+                .overlay { if !GStyle.flat { RoundedRectangle(cornerRadius: GRadius.sm).strokeBorder(GFrameColor.rim, lineWidth: 1) } }
                 .contentShape(Rectangle())
             }
         }
