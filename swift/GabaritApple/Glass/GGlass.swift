@@ -62,6 +62,7 @@ public struct GGlass<S: InsettableShape>: ViewModifier {
             // 5.0: a plain surface and its hairline; nothing seen through it, no light, no shadow.
             content
                 .environment(\.gOnSurface, true)
+                .contentShape(shape)
                 .background { GFlatSurface(shape: shape, kind: .panel(density)) }
         } else {
         content
@@ -270,8 +271,10 @@ public extension View {
     /// answers the finger and the pointer (`interactive`). In a `GGlassGroup`, neighbouring glasses melt into each other.
     /// `thin` (4.1): the system's clear glass, what is under it seen as it is (a label, a segmented control's track), so
     /// the text that holds on the ground holds on it.
-    func gLiquidGlass<S: Shape>(in shape: S, interactive: Bool = true, thin: Bool = false) -> some View {
-        modifier(GLiquidGlass(shape: shape, interactive: interactive, thin: thin))
+    /// `keepGlass` (5.0): the system's liquid glass even in the flat style, for what the design keeps in glass (a bar's
+    /// round buttons, the calls of a conversation).
+    func gLiquidGlass<S: Shape>(in shape: S, interactive: Bool = true, thin: Bool = false, keepGlass: Bool = false) -> some View {
+        modifier(GLiquidGlass(shape: shape, interactive: interactive, thin: thin, keepGlass: keepGlass))
     }
 
     /// The liquid glass in a capsule.
@@ -286,19 +289,22 @@ public struct GLiquidGlass<S: Shape>: ViewModifier {
     let shape: S
     let interactive: Bool
     var thin: Bool
+    var keepGlass = false
     @Environment(\.gGroundTone) private var tone
     @Environment(\.colorSchemeContrast) private var contrast
 
-    public init(shape: S, interactive: Bool = true, thin: Bool = false) {
+    public init(shape: S, interactive: Bool = true, thin: Bool = false, keepGlass: Bool = false) {
+        self.keepGlass = keepGlass
         self.shape = shape
         self.interactive = interactive
         self.thin = thin
     }
 
     public func body(content: Content) -> some View {
-        if GStyle.flat {
+        if GStyle.flat && !keepGlass {
             // 5.0: what floats is a dense surface of the ground's glass; what is thin, the ink's trace.
-            content.background { GFlatSurface(shape: shape, kind: thin ? .control : .floating) }
+            // The surface does not take touches: the shape is the control's touch area (as the system glass was).
+            content.contentShape(shape).background { GFlatSurface(shape: shape, kind: thin ? .control : .floating) }
         } else {
         let glass = (thin ? Glass.clear : Glass.regular.tint(Color.white.opacity(tone.liquid * 0.5))).interactive(interactive)
         content
