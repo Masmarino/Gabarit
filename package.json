@@ -1,6 +1,6 @@
 {
   "name": "gabarit-workspace",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "private": true,
   "packageManager": "npm@12.2.0",
   "engines": {

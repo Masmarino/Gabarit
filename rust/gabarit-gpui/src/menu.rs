@@ -780,7 +780,7 @@ impl RenderOnce for GMenu {
         );
 
         let above = self.above.map(|element| {
-            card_material(div(), px(100.), cx)
+            card_material(div(), px(crate::tokens::radius::FULL), cx)
                 .flex()
                 .items_center()
                 .px(px(6.))
