@@ -1270,14 +1270,6 @@ struct A11yText {
     disabled: bool,
 }
 
-impl IntoElement for GTextElement {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 /// What the element draws: the text shown (the placeholder when the field is empty), its styles and its lines'
 /// scales, and the composition under way.
 struct ShownText {

@@ -87,19 +87,19 @@ sombre de la 3.x (`framed()`) et les boutons de fenêtre de Windows gardent les 
 
 ## GPUI : la version
 
-GPUI est épinglé à la révision **`d2a4fb6ded7c470be25d1541281da3882495b65b`** de Zed (8 novembre 2026), par la crate
-**`gpui-pre = "=0.3.12"`** de crates.io. La crate `gpui` publiée par Zed (0.2.2) n'a pas bougé depuis octobre 2025 :
+GPUI est épinglé à la révision **`344bcda06a42124147911e689684d48a8853ef6b`** de Zed (décembre 2026), par la crate
+**`gpui-pre = "=0.3.16"`** de crates.io. La crate `gpui` publiée par Zed (0.2.2) n'a pas bougé depuis octobre 2025 :
 elle ne suit pas Zed. `gpui-pre` est le même code, publié chaque semaine depuis le dépôt de Zed par l'équipe de
 gpui-component (Longbridge) ; son `Cargo.toml` dit de quelle révision (`package.metadata.gpui-pre.zed-rev`). Elle évite
 de cloner tout le dépôt de Zed (plusieurs gigaoctets) et donne une version exacte. Si cette publication s'arrêtait, on
 passe à une dépendance git sur la même révision de Zed, sans rien changer d'autre.
 
-Pour monter de version : changer `=0.3.12` dans `Cargo.toml` (les deux lignes `gpui-pre` et `gpui-pre-platform`), puis
+Pour monter de version : changer `=0.3.16` dans `Cargo.toml` (les deux lignes `gpui-pre` et `gpui-pre-platform`), puis
 relancer les tests et la galerie, et regarder les captures.
 
 ## Les correctifs de GPUI
 
-`correctifs/gpui-pre-wgpu` est la crate `gpui-pre-wgpu` 0.3.12 de crates.io (le texte et le dessin de GPUI sous Linux),
+`correctifs/gpui-pre-wgpu` est la crate `gpui-pre-wgpu` 0.3.16 de crates.io (le texte et le dessin de GPUI sous Linux),
 avec un correctif, dans `src/cosmic_text_system.rs` (les passages marqués `GABARIT`) : **les émojis en couleur**. Sans
 lui, ❤, 😂, ⏱ ou ☀ sortent en noir et blanc sous Linux : IBM Plex ne les a pas, et cosmic-text prend la première de
 ses polices de repli qui les a, dans un ordre fixe où DejaVu Sans (et Noto Sans Symbols) passent avant Noto Color

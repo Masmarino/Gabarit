@@ -185,11 +185,19 @@ impl GMaterial {
         let theme = cx.theme();
         // A panel stands off the ground by its tone, not by a light: darker than a light ground, lighter than a dark one
         // (the ink laid over it: dark on light, light on dark). What floats alone is as opaque, in the same shift.
-        let shifted = || Hsla { a: 1., ..mix(theme.flat_base(), theme.colors.ink, 0.07) };
+        let shifted = || Hsla {
+            a: 1.,
+            ..mix(theme.flat_base(), theme.colors.ink, 0.07)
+        };
         // Sur une ambiance teintée, tout ce qui se pose sur le fond (contrôle, panneau) a le ton des cartes : celui du fond,
         // décalé de 7 % vers l'encre (plus sombre en clair, plus clair en sombre).
-        if theme.ground.kind == crate::tokens::GGlassKind::Tinted && !matches!(self, GMaterial::Selected | GMaterial::Tinted { .. }) {
-            return Hsla { a: 1., ..mix(theme.flat_base(), theme.colors.ink, 0.02) };
+        if theme.ground.kind == crate::tokens::GGlassKind::Tinted
+            && !matches!(self, GMaterial::Selected | GMaterial::Tinted { .. })
+        {
+            return Hsla {
+                a: 1.,
+                ..mix(theme.flat_base(), theme.colors.ink, 0.02)
+            };
         }
         match self {
             GMaterial::Content { density, nested } => match (density, nested) {
@@ -212,7 +220,10 @@ impl GMaterial {
     fn flat_line(self, cx: &App) -> Option<Hsla> {
         match self {
             GMaterial::Selected | GMaterial::Tinted { .. } => None,
-            GMaterial::Content { density: GGlassDensity::Thin, .. } => None,
+            GMaterial::Content {
+                density: GGlassDensity::Thin,
+                ..
+            } => None,
             _ => Some(ink_at(glass::FLAT_LINE, cx)),
         }
     }
@@ -349,9 +360,14 @@ pub fn paint_lit_glass(
     let theme = cx.theme();
     if flat {
         // The edge is a hairline (the stronger border when the system asks for more contrast), no light, no shadow.
-        let line = if theme.increase_contrast { Some(theme.colors.border) } else { material.flat_line(cx) };
+        let line = if theme.increase_contrast {
+            Some(theme.colors.border)
+        } else {
+            material.flat_line(cx)
+        };
         if let Some(line) = line {
-            window.paint_quad(outline(bounds, line, gpui::BorderStyle::Solid).corner_radii(corners));
+            window
+                .paint_quad(outline(bounds, line, gpui::BorderStyle::Solid).corner_radii(corners));
         }
         return;
     }
@@ -578,11 +594,7 @@ pub fn paint_edge_light(
 
 /// Half the outline, half a point in, from one side's middle round the top (or the bottom) to the other's: a stroke
 /// of one point.
-fn edge_half(
-    bounds: Bounds<Pixels>,
-    corners: Corners<Pixels>,
-    upper: bool,
-) -> Option<gpui::Path<Pixels>> {
+fn edge_half(bounds: Bounds<Pixels>, corners: Corners<Pixels>, upper: bool) -> Option<gpui::Path> {
     let inset = 0.5;
     let (x0, y0) = (
         f32::from(bounds.origin.x) + inset,
@@ -803,9 +815,9 @@ fn flat_hover(cx: &App) -> f32 {
         .collect();
     let mut veil = FLAT_HOVER;
     while veil > 0.
-        && unders
-            .iter()
-            .any(|under| contrast(ink, laid(ink, veil as f64, *under)) < glass::TEXT_MINIMUM as f64 + 0.02)
+        && unders.iter().any(|under| {
+            contrast(ink, laid(ink, veil as f64, *under)) < glass::TEXT_MINIMUM as f64 + 0.02
+        })
     {
         veil -= 0.01;
     }
@@ -1009,14 +1021,6 @@ impl GInGlass {
     }
 }
 
-impl IntoElement for GInGlass {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 impl gpui::Element for GInGlass {
     type RequestLayoutState = AnyElement;
     type PrepaintState = ();
@@ -1070,7 +1074,10 @@ impl gpui::Element for GInGlass {
 /// The glass's layer, over the whole of its parent (which must be `relative`): put it first among its children.
 /// Flat style (5.0): no capsule. A radius beyond the panels' (`radius::GLASS`) is a control's: it takes `radius::PILL`.
 pub(crate) fn flat_radius(radius: Pixels) -> Pixels {
-    if crate::theme::is_flat() && radius > px(crate::tokens::radius::GLASS) && radius < px(crate::tokens::radius::FULL) {
+    if crate::theme::is_flat()
+        && radius > px(crate::tokens::radius::GLASS)
+        && radius < px(crate::tokens::radius::FULL)
+    {
         px(crate::tokens::radius::PILL)
     } else {
         radius
@@ -1091,7 +1098,11 @@ pub fn glass_layer(material: GMaterial, radius: Pixels) -> impl IntoElement {
 
 /// Lays a glass on `base` (a `div`): its shape, its shadow, its layer (first child: add the content after).
 pub fn glass_on(base: Div, material: GMaterial, radius: Pixels, cx: &App) -> Div {
-    let radius = if cx.theme().flat { flat_radius(radius) } else { radius };
+    let radius = if cx.theme().flat {
+        flat_radius(radius)
+    } else {
+        radius
+    };
     // No `relative()`: it would undo an `absolute()` laid on it (GPUI lays absolute children on their parent).
     base.rounded(radius)
         .shadow(material.shadows(cx))

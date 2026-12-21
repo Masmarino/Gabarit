@@ -1683,69 +1683,73 @@ fn main() {
             KeyBinding::new("shift-tab", FocusPrevious, None),
         ]);
         let bounds = Bounds::centered(None, size(px(1100.), px(height)), cx);
-        let window = cx
-            .open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(bounds)),
-                    titlebar: Some(TitlebarOptions {
-                        title: Some(match std::env::var("GABARIT_TEXTE").as_deref() {
-                            Ok("cleartype") => "Gabarit — ClearType".into(),
-                            Ok("gris") => "Gabarit — lissage en gris".into(),
-                            _ => "Gabarit".into(),
-                        }),
-                        appears_transparent: true,
-                        traffic_light_position: Some(point(px(18.), px(18.))),
+        let window = cx.open_window(
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                titlebar: Some(TitlebarOptions {
+                    title: Some(match std::env::var("GABARIT_TEXTE").as_deref() {
+                        Ok("cleartype") => "Gabarit — ClearType".into(),
+                        Ok("gris") => "Gabarit — lissage en gris".into(),
+                        _ => "Gabarit".into(),
                     }),
-                    ..Default::default()
-                },
-                move |window, cx| {
-                    match appearance {
-                        Some(appearance) => theme::set_appearance(appearance, cx),
-                        None => theme::follow_system_appearance(window, cx),
+                    appears_transparent: true,
+                    traffic_light_position: Some(point(px(18.), px(18.))),
+                }),
+                ..Default::default()
+            },
+            move |window, cx| {
+                match appearance {
+                    Some(appearance) => theme::set_appearance(appearance, cx),
+                    None => theme::follow_system_appearance(window, cx),
+                }
+                if let Some(spec) = ground {
+                    theme::set_ground(ground, GAppearance::Light, cx);
+                    let accent = tokens::grounds::accent(spec.name).filter(|_| own_accent);
+                    if accent.is_some() {
+                        theme::set_accent(accent, cx);
                     }
-                    if let Some(spec) = ground {
-                        theme::set_ground(ground, GAppearance::Light, cx);
-                        let accent = tokens::grounds::accent(spec.name).filter(|_| own_accent);
-                        if accent.is_some() {
-                            theme::set_accent(accent, cx);
-                        }
+                }
+                cx.new(|cx| {
+                    let mut gallery = Gallery::new(page, cx);
+                    gallery.sheet_open = open_sheet;
+                    if measure_list {
+                        gallery.measure = Some(Measure {
+                            started: Instant::now(),
+                            last: None,
+                            render_start: Rc::new(RefCell::new(None)),
+                            intervals: Vec::new(),
+                            cpu: Rc::new(RefCell::new(Vec::new())),
+                            speed: 3000.,
+                        });
                     }
-                    cx.new(|cx| {
-                        let mut gallery = Gallery::new(page, cx);
-                        gallery.sheet_open = open_sheet;
-                        if measure_list {
-                            gallery.measure = Some(Measure {
-                                started: Instant::now(),
-                                last: None,
-                                render_start: Rc::new(RefCell::new(None)),
-                                intervals: Vec::new(),
-                                cpu: Rc::new(RefCell::new(Vec::new())),
-                                speed: 3000.,
-                            });
-                        }
-                        gallery
+                    gallery
+                })
+            },
+        );
+        cx.spawn(async move |cx| {
+            let window = window.await.expect("the window opens");
+            cx.update(|cx| {
+                stage("window open");
+                // The time to the first frame, said in the journal each time; with --measure-start, it quits there.
+                window
+                    .update(cx, move |_, window, _| {
+                        window.on_next_frame(move |_, cx| {
+                            say(&format!(
+                                "first frame: {:.1} ms after the start of main",
+                                launched.elapsed().as_secs_f64() * 1000.
+                            ));
+                            if measure_start {
+                                cx.quit();
+                            }
+                        });
                     })
-                },
-            )
-            .expect("the window opens");
-        stage("window open");
-        // The time to the first frame, said in the journal each time; with --measure-start, it quits there.
-        window
-            .update(cx, move |_, window, _| {
-                window.on_next_frame(move |_, cx| {
-                    say(&format!(
-                        "first frame: {:.1} ms after the start of main",
-                        launched.elapsed().as_secs_f64() * 1000.
-                    ));
-                    if measure_start {
-                        cx.quit();
-                    }
-                });
-            })
-            .ok();
-        window
-            .update(cx, |gallery, window, cx| window.focus(&gallery.focus, cx))
-            .ok();
+                    .ok();
+                window
+                    .update(cx, |gallery, window, cx| window.focus(&gallery.focus, cx))
+                    .ok();
+            });
+        })
+        .detach();
         cx.activate(true);
     });
 }
