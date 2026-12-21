@@ -2043,8 +2043,10 @@ impl RenderOnce for GFieldFrame {
             radius::PILL
         });
         let veil = alpha(colors.ink, 0.04);
+        let edge = alpha(colors.ink, 0.34);
         div()
             .id("g-field")
+            .group("g-field")
             .relative()
             .flex()
             .items_center()
@@ -2057,12 +2059,23 @@ impl RenderOnce for GFieldFrame {
                 crate::glass::GMaterial::hollow(),
                 shape,
             ))
-            .when(self.preview_hover && !focused, |this| this.bg(veil))
+            // Under the pointer, a veil and an edge over its glass (a ground under it would not show).
+            .when(!focused && !disabled, |this| {
+                this.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .size_full()
+                        .rounded(shape)
+                        .border_1()
+                        .border_color(alpha(colors.ink, 0.))
+                        .when(self.preview_hover, |this| this.bg(veil).border_color(edge))
+                        .group_hover("g-field", move |style| style.bg(veil).border_color(edge)),
+                )
+            })
             .when(focused, |this| {
                 this.border(px(1.5)).border_color(colors.accent)
-            })
-            .when(!focused && !disabled, |this| {
-                this.hover(move |style| style.bg(veil))
             })
             .when(!disabled, |this| this.cursor(CursorStyle::IBeam))
             // A click on the padding too puts the caret in the field.

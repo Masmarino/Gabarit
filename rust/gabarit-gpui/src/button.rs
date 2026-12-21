@@ -255,6 +255,10 @@ impl GButton {
             GMaterial::Tinted { .. } => white(0.14),
             _ => crate::glass::hover_light(cx),
         };
+        let edge = match material {
+            GMaterial::Tinted { .. } => alpha(ink, 0.),
+            _ => crate::glass::hover_edge(cx),
+        };
         let height = if self.compact {
             metrics::BUTTON
         } else {
@@ -295,9 +299,13 @@ impl GButton {
                     .left_0()
                     .size_full()
                     .rounded(shape)
-                    .when(live.hovered() && !pressed, |this| this.bg(veil))
+                    .border_1()
+                    .border_color(alpha(ink, 0.))
+                    .when(live.hovered() && !pressed, |this| {
+                        this.bg(veil).border_color(edge)
+                    })
                     .when(follows, |this| {
-                        this.group_hover("g-button", move |style| style.bg(veil))
+                        this.group_hover("g-button", move |style| style.bg(veil).border_color(edge))
                     }),
             );
         if follows {

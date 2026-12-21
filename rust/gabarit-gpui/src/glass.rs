@@ -779,9 +779,52 @@ pub fn thin_glass_ink(cx: &App) -> Hsla {
     alpha(ink, opacity)
 }
 
+/// The ink's veil under the pointer, on a flat surface, and its edge's.
+const FLAT_HOVER: f32 = 0.09;
+const FLAT_HOVER_EDGE: f32 = 0.34;
+
+/// That veil on the current ground: [`FLAT_HOVER`], or less where it would take the ink under 4.5:1 at the ground's worst
+/// points (some ambiances: there, the edge says it).
+fn flat_hover(cx: &App) -> f32 {
+    use crate::tone::{contrast, laid, worst_points};
+    let theme = cx.theme();
+    let rgb = |c: Hsla| {
+        let c = c.to_rgb();
+        [c.r as f64, c.g as f64, c.b as f64]
+    };
+    let (ink, glass_rgb) = (rgb(theme.colors.ink), rgb(theme.glass_color()));
+    let unders: Vec<[f64; 3]> = worst_points(&theme.ground)
+        .into_iter()
+        .flat_map(|point| {
+            let veiled = laid(glass_rgb, theme.tone.veil as f64, point);
+            // The whole of the liquid's white, and the thin glass's half.
+            [1., 0.5].map(|part| laid([1.; 3], theme.tone.liquid as f64 * part, veiled))
+        })
+        .collect();
+    let mut veil = FLAT_HOVER;
+    while veil > 0.
+        && unders
+            .iter()
+            .any(|under| contrast(ink, laid(ink, veil as f64, *under)) < glass::TEXT_MINIMUM as f64 + 0.02)
+    {
+        veil -= 0.01;
+    }
+    veil.max(0.)
+}
+
+/// The edge a flat control or field takes under the pointer (5.0.3); none on 4.x's glass.
+pub fn hover_edge(cx: &App) -> Hsla {
+    let edge = if cx.theme().flat { FLAT_HOVER_EDGE } else { 0. };
+    alpha(cx.theme().colors.ink, edge)
+}
+
 /// The light a control's clear glass takes under the pointer (4.1): white at 0.6 of the press's ([`press_light`]), a
-/// glass that brightens rather than a veil that greys it.
+/// glass that brightens rather than a veil that greys it. In the flat style (5.0.3) the surface is plain, and white on it
+/// did not show: a veil of the ink.
 pub fn hover_light(cx: &App) -> Hsla {
+    if cx.theme().flat {
+        return alpha(cx.theme().colors.ink, flat_hover(cx));
+    }
     crate::theme::white(press_light(cx) * 0.6)
 }
 
