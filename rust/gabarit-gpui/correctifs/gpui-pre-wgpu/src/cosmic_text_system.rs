@@ -317,7 +317,7 @@ impl CosmicTextSystemState {
     ) -> Result<Arc<[(FontId, SharedString)]>> {
         if chain
             .iter()
-            .any(|(font_id, _)| self.loaded_fonts[font_id.0].is_known_emoji_font)
+            .any(|(font_id, _)| self.loaded_fonts[font_id.0].has_color_glyphs)
         {
             return Ok(chain);
         }
@@ -325,7 +325,7 @@ impl CosmicTextSystemState {
             .font_system
             .db()
             .faces()
-            .filter(|face| check_is_known_emoji_font(&face.post_script_name))
+            .filter(|face| face.post_script_name == "NotoColorEmoji")
             .find_map(|face| Some((face.id, face.families.first()?.0.clone())));
         let Some((database_id, family)) = emoji else {
             return Ok(chain);
@@ -346,7 +346,7 @@ impl CosmicTextSystemState {
             self.loaded_fonts.push(LoadedFont {
                 font,
                 features: cosmic_font_features(features)?,
-                is_known_emoji_font: true,
+                has_color_glyphs: has_color_glyphs(self.font_system.db(), database_id),
                 user_fallback_chain: Arc::from(Vec::new()),
             });
             self.loaded_font_ids_by_key.insert(key, font_id);
@@ -392,7 +392,7 @@ impl CosmicTextSystemState {
             self.font_system.get_font_matches(&primary_attributes);
 
             for (fallback_id, fallback_name) in &*properties.fallback_chain {
-                let is_emoji = self.loaded_fonts[fallback_id.0].is_known_emoji_font;
+                let is_emoji = self.loaded_fonts[fallback_id.0].has_color_glyphs;
                 let fallback_attributes =
                     properties.fallback_attributes(*fallback_id, fallback_name, is_emoji);
                 self.font_system.get_font_matches(&fallback_attributes);
@@ -775,7 +775,7 @@ impl CosmicTextSystemState {
                 .fallback_chain
                 .iter()
                 .map(|(font_id, family_name)| {
-                    let is_emoji = self.loaded_fonts[font_id.0].is_known_emoji_font;
+                    let is_emoji = self.loaded_fonts[font_id.0].has_color_glyphs;
                     properties.fallback_attributes(*font_id, family_name, is_emoji)
                 })
                 .collect();
