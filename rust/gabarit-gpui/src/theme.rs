@@ -264,7 +264,12 @@ impl GTheme {
         // What the eye sees: the stops with the glass colour's veil laid over them (the tone's).
         let (v, k) = (self.tone.veil, g.glass);
         let seen = |avg: f32, glass: f32| avg * (1.0 - v) + glass * v;
-        hsla(crate::tokens::GRgba { red: seen(mean(|c| c.red), k.red), green: seen(mean(|c| c.green), k.green), blue: seen(mean(|c| c.blue), k.blue), alpha: 1.0 })
+        hsla(crate::tokens::GRgba {
+            red: seen(mean(|c| c.red), k.red),
+            green: seen(mean(|c| c.green), k.green),
+            blue: seen(mean(|c| c.blue), k.blue),
+            alpha: 1.0,
+        })
     }
 
     /// The bars' colours: on the ground, or the dark frame's (`framed`).
@@ -475,10 +480,35 @@ pub fn black(opacity: f32) -> Hsla {
     }
 }
 
+/// The text and display families in use, when the app replaces IBM Plex (a reading font); see [`set_families`].
+static FAMILIES: std::sync::RwLock<Option<(&'static str, &'static str)>> =
+    std::sync::RwLock::new(None);
+
+/// Replaces the text and display families everywhere `g_text` is used (`None`: IBM Plex again). The monospaced family
+/// stays. The app registers the font files first, draws them at IBM Plex's scale, and refreshes its windows after.
+pub fn set_families(families: Option<(&'static str, &'static str)>) {
+    *FAMILIES.write().unwrap_or_else(|e| e.into_inner()) = families;
+}
+
+/// Whether [`set_families`] put other families in place of IBM Plex.
+pub fn families_replaced() -> bool {
+    FAMILIES.read().unwrap_or_else(|e| e.into_inner()).is_some()
+}
+
+/// The name of a family in use: the token's, or the one [`set_families`] put in its place.
+pub fn family(family: tokens::GFamily) -> &'static str {
+    let families = *FAMILIES.read().unwrap_or_else(|e| e.into_inner());
+    match (family, families) {
+        (tokens::GFamily::Text, Some((text, _))) => text,
+        (tokens::GFamily::Display, Some((_, display))) => display,
+        _ => family.name(),
+    }
+}
+
 /// The text styles, at the computer's sizes (as the Mac): `.g_text(text::BODY)`.
 pub trait GTextExt: Styled + Sized {
     fn g_text(self, style: GTextStyle) -> Self {
-        self.font_family(SharedString::new_static(style.family.name()))
+        self.font_family(SharedString::new_static(family(style.family)))
             .font_weight(weight(style.weight))
             .text_size(px(style.desktop))
             .line_height(px(style.desktop * tokens::LINE_HEIGHT))
@@ -492,5 +522,21 @@ pub fn weight(weight: GWeight) -> FontWeight {
         GWeight::Regular => FontWeight::NORMAL,
         GWeight::Medium => FontWeight::MEDIUM,
         GWeight::Semibold => FontWeight::SEMIBOLD,
+    }
+}
+
+#[cfg(test)]
+mod family_tests {
+    use super::*;
+
+    #[test]
+    fn a_reading_font_replaces_text_and_titles_but_not_code() {
+        use tokens::GFamily::{Display, Mono, Text};
+        set_families(Some(("Reading", "Reading Narrow")));
+        let replaced = [family(Text), family(Display), family(Mono)];
+        set_families(None);
+        assert_eq!(replaced, ["Reading", "Reading Narrow", Mono.name()]);
+        assert_eq!(family(Text), Text.name());
+        assert!(!families_replaced());
     }
 }

@@ -899,10 +899,11 @@ impl RenderOnce for GRailItem {
                         )
                     }),
             )
+            // A reading font is wider: its bold would touch the edges, the ground alone says the current page.
             .child(
                 div()
                     .g_text(text::CAPTION_2)
-                    .font_weight(if self.current {
+                    .font_weight(if self.current && !crate::theme::families_replaced() {
                         gpui::FontWeight::SEMIBOLD
                     } else {
                         gpui::FontWeight::MEDIUM
