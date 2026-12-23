@@ -1,6 +1,7 @@
 #if canImport(SwiftUI)
 @_exported import GabaritCommon
 import CoreText
+import Observation
 import SwiftUI
 
 // What turns the plain values of GabaritCommon into SwiftUI's colours, fonts and animations.
@@ -28,7 +29,7 @@ public extension Color {
 public extension Font {
     /// A text style of Gabarit at a given size, scaling with the system style it is tied to.
     init(_ style: GTextStyle, size: Double) {
-        let font = Font.custom(style.family.rawValue, size: size, relativeTo: Font.TextStyle(gabarit: style.system))
+        let font = Font.custom(style.family.name, size: size, relativeTo: Font.TextStyle(gabarit: style.system))
         switch style.weight {
         case .regular: self = font
         case .medium: self = font.weight(.medium)
@@ -71,6 +72,50 @@ public extension View {
     func gShadow(_ shadow: GShadowSpec) -> some View {
         self.shadow(color: Color(shadow.color), radius: shadow.radius, x: shadow.x, y: shadow.y)
     }
+}
+
+/// The text and display families an app draws with instead of IBM Plex. Observed: a view that read a font of Gabarit is
+/// drawn again when they change.
+@Observable
+final class GReplacedFamilies: @unchecked Sendable {
+    static let shared = GReplacedFamilies()
+
+    struct Families: Equatable { let text: String, display: String }
+
+    @ObservationIgnored private let lock = NSLock()
+    @ObservationIgnored private var value: Families?
+
+    var families: Families? {
+        get {
+            access(keyPath: \.families)
+            return lock.withLock { value }
+        }
+        set {
+            guard lock.withLock({ value }) != newValue else { return }
+            withMutation(keyPath: \.families) { lock.withLock { value = newValue } }
+        }
+    }
+}
+
+public extension GFamily {
+    /// The family drawn for this one: IBM Plex, or the app's own (`GFonts.setFamilies`). The mono one never changes.
+    var name: String {
+        switch self {
+        case .text: GReplacedFamilies.shared.families?.text ?? rawValue
+        case .display: GReplacedFamilies.shared.families?.display ?? rawValue
+        case .mono: rawValue
+        }
+    }
+}
+
+public extension GFonts {
+    /// 5.1: draws every text of Gabarit in the app's own families (a reading font, say), which the app registers
+    /// itself; `resetFamilies()` goes back to IBM Plex. The sizes do not change.
+    static func setFamilies(text: String, display: String) {
+        GReplacedFamilies.shared.families = .init(text: text, display: display)
+    }
+
+    static func resetFamilies() { GReplacedFamilies.shared.families = nil }
 }
 
 /// The IBM Plex fonts shipped with Gabarit: register them once, at launch, before the first text is drawn.

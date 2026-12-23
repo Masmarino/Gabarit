@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 
 // Gabarit's theme for Compose (4.0): one ground runs under the whole screen, bars included, and two glasses lie on it
 // (the content glass for panels, the liquid glass for what commands and floats). Light is the edge of things: no lines
@@ -138,6 +139,8 @@ fun Modifier.gPageGround(): Modifier = composed {
  * - `reduceTransparency`: dense glass (`GGlassValues.reduced`); by default when the battery saver is on.
  * - `highContrast`: the glass's light becomes a true rim; by default as the system's contrast (Android 14) or its
  *   high-contrast text.
+ * - `type` (5.1): the app's own text styles (`GTypography().withFamilies(…)` for a reading font); null: those around it,
+ *   Gabarit's by default.
  * - `accent` (4.2): the app's own accent, over the ground's (`GGroundSpec.accent`); null: the ground's, or Gabarit's
  *   rust. With one, the accent, its text (links, the chosen tab), the selection, the focus ring, the tinted and the
  *   prominent glass, and the primary buttons (`primary`, the ink on them `onPrimary`) take it, their roles computed on
@@ -151,15 +154,16 @@ fun GTheme(
     reduceTransparency: Boolean = gSystemReduceTransparency(),
     highContrast: Boolean = gSystemHighContrast(),
     accent: Color? = null,
+    type: GTypography? = null,
     content: @Composable () -> Unit,
 ) {
-    GScheme(dark, grounds, ground, reduceTransparency, highContrast, accent, content)
+    GScheme(dark, grounds, ground, reduceTransparency, highContrast, accent, type, content)
 }
 
 /**
  * A part always light or always dark (the graphite frame): Gabarit's theme, forced. `ground`: as `GTheme`'s; by
  * default the mode's own ground. The accessibility settings are kept from the theme around it. `accent`: as `GTheme`'s;
- * by default the accent around it (the ground's own, if it brings one).
+ * by default the accent around it (the ground's own, if it brings one). `type`: as `GTheme`'s.
  */
 @Composable
 fun GScheme(
@@ -169,6 +173,7 @@ fun GScheme(
     reduceTransparency: Boolean = LocalReduceTransparency.current,
     highContrast: Boolean = LocalHighContrast.current,
     accent: Color? = null,
+    type: GTypography? = null,
     content: @Composable () -> Unit,
 ) {
     val spec = ground ?: if (dark) GGrounds.dark else GGrounds.light
@@ -183,7 +188,7 @@ fun GScheme(
     else base.copy(background = if (grounds.gradient != null) Color.Transparent else grounds.background, sidebar = grounds.sidebar,
         surface = grounds.surface, track = grounds.track, hairline = grounds.hairline)
     val surface = grounds?.surfaceOpaque ?: colors.glassThick.compositeOver(spec.middle)
-    val type = GTypography()
+    val texts = type ?: LocalTypography.current
     val material = (if (isDark) darkColorScheme() else lightColorScheme()).copy(
         primary = colors.primary, onPrimary = colors.onPrimary,
         secondary = colors.accent, onSecondary = colors.onPrimary,
@@ -198,13 +203,13 @@ fun GScheme(
         scrim = Color.Black.copy(alpha = 0.35f),
     )
     val materialType = Typography(
-        displayLarge = type.largeTitle, displayMedium = type.largeTitle, displaySmall = type.title,
-        headlineLarge = type.title, headlineMedium = type.title2, headlineSmall = type.title3,
-        titleLarge = type.title3, titleMedium = type.headline, titleSmall = type.subheadline,
-        bodyLarge = type.body, bodyMedium = type.callout, bodySmall = type.footnote,
-        labelLarge = type.callout, labelMedium = type.caption, labelSmall = type.caption2,
+        displayLarge = texts.largeTitle, displayMedium = texts.largeTitle, displaySmall = texts.title,
+        headlineLarge = texts.title, headlineMedium = texts.title2, headlineSmall = texts.title3,
+        titleLarge = texts.title3, titleMedium = texts.headline, titleSmall = texts.subheadline,
+        bodyLarge = texts.body, bodyMedium = texts.callout, bodySmall = texts.footnote,
+        labelLarge = texts.callout, labelMedium = texts.caption, labelSmall = texts.caption2,
     )
-    CompositionLocalProvider(LocalColors provides colors, LocalTypography provides type, LocalDark provides isDark,
+    CompositionLocalProvider(LocalColors provides colors, LocalTypography provides texts, LocalDark provides isDark,
         LocalGrounds provides grounds, LocalGround provides spec, LocalGroundTone provides tone, LocalAccentTone provides accentTone,
         LocalReduceTransparency provides reduceTransparency, LocalHighContrast provides highContrast) {
         MaterialTheme(colorScheme = material, typography = materialType) {
@@ -304,3 +309,13 @@ fun gSystemHighContrast(): Boolean {
     // The high-contrast text's setting: readable, though not in the public API.
     return Settings.Secure.getInt(context.contentResolver, "high_text_contrast_enabled", 0) == 1
 }
+
+/** These text styles in other families (a reading font); the sizes and weights stay, and so does the mono family. */
+fun GTypography.withFamilies(text: FontFamily, display: FontFamily = text): GTypography = copy(
+    largeTitle = largeTitle.copy(fontFamily = display), title = title.copy(fontFamily = display),
+    title2 = title2.copy(fontFamily = display), title3 = title3.copy(fontFamily = display),
+    headline = headline.copy(fontFamily = text), subheadline = subheadline.copy(fontFamily = text),
+    body = body.copy(fontFamily = text), callout = callout.copy(fontFamily = text),
+    footnote = footnote.copy(fontFamily = text), caption = caption.copy(fontFamily = text),
+    caption2 = caption2.copy(fontFamily = text), display = this.display.copy(fontFamily = display),
+)
