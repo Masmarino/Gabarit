@@ -1399,6 +1399,8 @@ pub enum GMenuPlacement {
     Above,
     /// Above, their right edges together.
     AboveRight,
+    /// Above, their middles together (kept inside the window).
+    AboveCenter,
 }
 
 /// Records the trigger's bounds (for a menu laid by it).
@@ -1478,6 +1480,11 @@ pub(crate) fn host_overlay(
                 GMenuPlacement::AboveRight => {
                     (Anchor::TopRight, Anchor::BottomRight, point(px(0.), -gap))
                 }
+                GMenuPlacement::AboveCenter => (
+                    Anchor::TopCenter,
+                    Anchor::BottomCenter,
+                    point(px(0.), -gap),
+                ),
             };
             anchored()
                 .attach(trigger, corner)
