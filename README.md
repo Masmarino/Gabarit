@@ -636,7 +636,9 @@ shaped as Material's `Icon` (24 square, the glyph filling its box). An app's col
 5.2, the iPhone's pages at the finger's sizes: `GMenuRow(title, icon, color)`, `GFormToggleRow`, `GSheetPage`,
 `GLazyForm`, `GPageHeader`, `GPageBar`, `GBarButton`, `GContentSheet` and `GSheetHeader`, `GValidation`, `GTitledPage`
 (the title that folds), `GSheetHeight`; `gGlassCard`; `GButtonLook.Capsule`, the buttons as on the iPhone
-(`LocalGButtonLook provides GButtonLook.Capsule`: the default stays glass); `LocalGWords`, Gabarit's own words in the app's language. Under an ambience, the opaque
+(`LocalGButtonLook provides GButtonLook.Capsule`: the default stays glass); `LocalGWords`, Gabarit's own words in the app's language. Under
+`GButtonLook.Capsule`, every control (the bars' round buttons, the chips, the segmented control) stays true liquid glass
+even under the flat panels; `GFormRow` and `GChoiceRow` take a `leading` picture. Under an ambience, the opaque
 surfaces (`G.colors.surface`, `background`, `hairline`) take the ground's tone, and `Modifier.gGroundFade()` lays the ground
 itself over what scrolls under a floating header.
 

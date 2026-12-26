@@ -105,13 +105,16 @@ fun GSheetBarButton(icon: String, title: String, onClick: () -> Unit) {
     }
 }
 
-/** A page's bar button: 36, in liquid glass; in a sheet, the size of its bar. `isOn`: a ground and an icon in the accent. */
+/**
+ * A page's bar button: 36, in true liquid glass, as the iPhone's bar; in a sheet, the size of its bar. `isOn`: a ground and an
+ * icon in the accent. `backdrop`: what scrolls under the bar, blurred by the glass.
+ */
 @Composable
-fun GBarButton(icon: String, title: String, isOn: Boolean = false, onClick: () -> Unit) {
+fun GBarButton(icon: String, title: String, isOn: Boolean = false, backdrop: GBackdrop? = null, onClick: () -> Unit) {
     val onLiquid = LocalGOnLiquid.current
     if (LocalGInSheet.current && !isOn && !onLiquid) { GSheetBarButton(icon, title, onClick); return }
     val on = LocalGWords.current.on
-    Box(Modifier.size(36.dp).then(if (onLiquid) Modifier else Modifier.gLiquidGlass(CircleShape, shadow = false)).clip(CircleShape)
+    Box(Modifier.size(36.dp).then(if (onLiquid) Modifier else Modifier.gLiquidGlass(CircleShape, backdrop, shadow = false, keepGlass = true)).clip(CircleShape)
         .then(if (isOn) Modifier.background(G.colors.accent.copy(alpha = 0.2f)) else Modifier)
         .clickable(role = Role.Button, onClick = onClick).semantics {
             contentDescription = title

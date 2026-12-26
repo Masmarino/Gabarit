@@ -804,6 +804,7 @@ internal fun Modifier.gLiquidLens(
     tint: Color = Color.Transparent,
     light: () -> Float = { 0f },
     floats: Boolean = false,
+    keepGlass: Boolean = false,
 ): Modifier {
     val colors = G.colors
     val contrast = G.highContrast
@@ -814,7 +815,7 @@ internal fun Modifier.gLiquidLens(
         GShadow(GNestedValues.passageY, GNestedValues.passageBlur, 0f, ink.copy(alpha = GNestedValues.passage)),
         GShadow(GNestedValues.contactY, GNestedValues.contactBlur, 0f, colors.glassShadowNear)) else emptyList())
     val bottomInk = ink.copy(alpha = GNestedValues.floatBottom)
-    if (GStyle.flat) {
+    if (GStyle.flat && !keepGlass) {
         // 5.0: on a panel, a control is the ink's trace and a hairline; held down, a little more; tinted, the tint.
         val line = gFlatLine()
         return this.drawWithCache {
@@ -854,6 +855,10 @@ internal fun Modifier.gLiquidLens(
     }
 }
 
+/** The controls are the iPhone's (5.2, `GButtonLook.Capsule`): true liquid glass, even under the flat panels. */
+@Composable
+internal fun gRealGlass(): Boolean = LocalGButtonLook.current == GButtonLook.Capsule && G.grounds == null
+
 /** Where a control lies: on the ground, on a content glass (a lens), or on liquid glass (no glass on glass). */
 internal enum class GControlPlace { Ground, Glass, Liquid }
 
@@ -890,7 +895,8 @@ internal fun rememberGPressGlow(pressed: Boolean, grow: Boolean = true): GPressG
  * glass on glass). Held down (`pressed`), it grows a little and lights up. `tint`: a tinted glass's colour (the
  * prominent glass: the accent or the ink at `controlProminent`). Dense with `G.reduceTransparency`, a true rim with
  * `G.highContrast`. In a light surface on a light glass (4.1.1), a clear glass that `floats` (a chip, a glass button, a
- * menu's face; not a track) takes the glass's edge (`gLiquidLens`'s `floats`).
+ * menu's face; not a track) takes the glass's edge (`gLiquidLens`'s `floats`). Under `GButtonLook.Capsule` (5.2), it stays
+ * true liquid glass under the flat panels too, as the iPhone's controls.
  */
 @Composable
 internal fun Modifier.gControlGlass(shape: Shape, pressed: Boolean, tint: Color = Color.Transparent, thin: Boolean = false,
@@ -898,6 +904,7 @@ internal fun Modifier.gControlGlass(shape: Shape, pressed: Boolean, tint: Color 
     val glow = rememberGPressGlow(pressed, grow)
     val grown = this.graphicsLayer { scaleX = glow.scale; scaleY = glow.scale }
     val colors = G.colors
+    val real = gRealGlass()
     return when (gControlPlace()) {
         GControlPlace.Liquid -> grown.drawWithCache {
             val path = shape.createOutline(size, layoutDirection, this).path()
@@ -912,9 +919,10 @@ internal fun Modifier.gControlGlass(shape: Shape, pressed: Boolean, tint: Color 
             val white = if (G.reduceTransparency) G.ground.glass.copy(alpha = GGlassValues.reduced) else colors.glassLiquid
             val edged = floats && tint.alpha == 0f && G.ground.kind == GGlassKind.LIGHT
             grown.gLiquidLens(shape, if (thin) white.copy(alpha = white.alpha * 0.6f) else white, shadow = !thin, tint = tint,
-                light = { glow.light }, floats = edged)
+                light = { glow.light }, floats = edged, keepGlass = real)
         }
-        GControlPlace.Ground -> grown.gLiquidGlassOf(shape, shadow = !thin, white = if (thin) 0.6f else 1f, tint = tint, light = { glow.light })
+        GControlPlace.Ground -> grown.gLiquidGlassOf(shape, shadow = !thin, white = if (thin) 0.6f else 1f, tint = tint, light = { glow.light },
+            keepGlass = real)
     }
 }
 

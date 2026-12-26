@@ -220,7 +220,8 @@ fun GFormSectionTitle(title: String, modifier: Modifier = Modifier) {
 
 /**
  * A card's row: an icon (the Mac's name), its title and detail, what sits on the right (`trailing`); red if it
- * destroys. Touched if `onClick`; `divider`: the fine line under it.
+ * destroys. Touched if `onClick`; `divider`: the fine line under it. `leading` (5.2): what sits before the title in place of
+ * the icon, a person's picture for example.
  */
 @Composable
 fun GFormRow(
@@ -232,6 +233,7 @@ fun GFormRow(
     divider: Boolean = false,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = G.colors
@@ -243,7 +245,8 @@ fun GFormRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (icon != null) Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+        if (leading != null) leading()
+        else if (icon != null) Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             GIcon(icon, size = 17f, color = if (destructive) tint else colors.textSecondary)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -256,16 +259,19 @@ fun GFormRow(
     }
 }
 
-/** A choice among a card's rows (an inline picker): its name, the rust tick on the right of the current one. */
+/** A choice among a card's rows (an inline picker): its name, the rust tick on the right of the current one; `leading` (5.2): a picture before it. */
 @Composable
-fun GChoiceRow(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, divider: Boolean = false) {
+fun GChoiceRow(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, divider: Boolean = false,
+               leading: (@Composable () -> Unit)? = null) {
     val colors = G.colors
     Row(
         modifier.fillMaxWidth().gRowDivider(divider).semantics { this.selected = selected }
             .clickable(role = Role.RadioButton, onClick = onClick)
             .heightIn(min = GFormMetrics.rowHeight).padding(GFormMetrics.rowPadding),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (leading != null) leading()
         Text(title, style = G.type.body, color = colors.textPrimary, modifier = Modifier.weight(1f))
         if (selected) GIcon("checkmark", size = 15f, weight = FontWeight.SemiBold, color = colors.accent)
     }
@@ -498,7 +504,7 @@ private fun <T> GGlassSegments(options: List<T>, selection: T, title: (T) -> Str
             Box(Modifier.matchParentSize().wrapContentWidth(Alignment.Start)) {
                 Box(Modifier.offset { IntOffset(x.roundToInt(), 0) }.width(with(density) { width.toDp() }).fillMaxHeight()
                     .graphicsLayer { scaleX = glow.scale; scaleY = glow.scale }
-                    .gLiquidLens(shape, lensWhite, light = { glow.light }))
+                    .gLiquidLens(shape, lensWhite, light = { glow.light }, keepGlass = gRealGlass()))
             }
         }
         Row(Modifier.then(if (equal) Modifier.fillMaxWidth() else Modifier), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
