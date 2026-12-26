@@ -46,10 +46,11 @@ enum Page {
     Menus,
     Text,
     List,
+    Charts,
 }
 
 impl Page {
-    const ALL: [Page; 10] = [
+    const ALL: [Page; 11] = [
         Page::Glass,
         Page::Controls,
         Page::States,
@@ -60,6 +61,7 @@ impl Page {
         Page::Menus,
         Page::Text,
         Page::List,
+        Page::Charts,
     ];
 
     fn name(self) -> &'static str {
@@ -74,6 +76,7 @@ impl Page {
             Page::Menus => "menus",
             Page::Text => "text",
             Page::List => "list",
+            Page::Charts => "charts",
         }
     }
 
@@ -89,6 +92,7 @@ impl Page {
             Page::Menus => "Menus",
             Page::Text => "Text input",
             Page::List => "Long list",
+            Page::Charts => "Charts",
         }
     }
 
@@ -104,6 +108,7 @@ impl Page {
             Page::Menus => "dots-three",
             Page::Text => "translate",
             Page::List => "chats-circle",
+            Page::Charts => "sparkle",
         }
     }
 }
@@ -1103,6 +1108,113 @@ impl Gallery {
             .into_any_element()
     }
 
+    /// What an app measures over time: two parts of a load, traffic both ways, and the small forms.
+    fn charts(&self, cx: &mut Context<Self>) -> AnyElement {
+        let xs: Vec<f32> = (0..=120).map(|i| i as f32 / 120.).collect();
+        let wave = |period: f32, height: f32| -> Vec<f32> {
+            xs.iter()
+                .enumerate()
+                // A hole: nothing was measured there, nothing is drawn.
+                .map(|(i, x)| match i {
+                    70..=78 => f32::NAN,
+                    _ => ((x * period).sin() * 0.5 + 0.6) * height,
+                })
+                .collect()
+        };
+        let load = |id: &'static str| {
+            GChart::new(
+                id,
+                "Load",
+                xs.clone(),
+                vec![
+                    GChartSeries::new("Apps", GChartColor::Blue, wave(21., 40.)),
+                    GChartSeries::new("System", GChartColor::Orange, wave(47., 12.)),
+                ],
+                100.,
+            )
+            .stacked()
+        };
+        let traffic = GChart::new(
+            "traffic",
+            "Traffic",
+            xs.clone(),
+            vec![
+                GChartSeries::new("Received", GChartColor::Aqua, wave(33., 8.)),
+                GChartSeries::new("Sent", GChartColor::Orange, wave(17., 3.)),
+            ],
+            10.,
+        );
+        let percent = |v: f32| format!("{v:.0}%");
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(18.))
+            .max_w(px(640.))
+            .child(
+                GCard::new(cx).p(px(16.)).child(
+                    load("load")
+                        .ticks(vec![
+                            (1., "100%".into()),
+                            (0.5, "50%".into()),
+                            (0., "0".into()),
+                        ])
+                        .times(["5 min ago", "now"].map(Into::into).to_vec())
+                        .readout(|x| format!("{:.0} s ago", (1. - x) * 300.), percent),
+                ),
+            )
+            .child(
+                GCard::new(cx).p(px(16.)).child(
+                    traffic
+                        .mirrored()
+                        .ticks(vec![
+                            (1., "10 MB/s".into()),
+                            (0.5, "0".into()),
+                            (0., "10 MB/s".into()),
+                        ])
+                        .readout(
+                            |x| format!("{:.0} s ago", (1. - x) * 300.),
+                            |v| format!("{v:.1} MB/s"),
+                        ),
+                ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(18.))
+                    .child(GGauge::new("Used", 0.57, "57%", GChartColor::Magenta).size(84.))
+                    .child(
+                        div().w(px(220.)).child(
+                            GMetricTile::new(
+                                "tile",
+                                "sparkle",
+                                "Processor",
+                                "38%",
+                                GChartColor::Blue,
+                            )
+                            .chart(load("tile-chart").spark(26.))
+                            .selected(true)
+                            .on_click(|_, _, _| {}),
+                        ),
+                    )
+                    .child(div().flex_1().child(GColumns::new(
+                        "Cores",
+                        vec![0.6, 0.5, 0.3, 0.1],
+                        GChartColor::Blue,
+                    ))),
+            )
+            .child(GSegmentedBar::new(
+                "Memory",
+                vec![(0.4, GChartColor::Yellow), (0.2, GChartColor::Violet)],
+            ))
+            .child(GLegendRow::new("Apps", "7.9 GB").color(GChartColor::Yellow))
+            .child(
+                GUsageRow::new(GAvatar::new("Safari").size(18.), "Safari", "42%")
+                    .share(0.8, GChartColor::Blue),
+            )
+            .into_any_element()
+    }
+
     fn feedback(&self, _cx: &mut Context<Self>) -> AnyElement {
         let toasts = self.toasts.clone();
         div()
@@ -1474,6 +1586,7 @@ impl Render for Gallery {
             Page::Menus => self.menus(cx),
             Page::Text => self.text(cx),
             Page::List => self.list(cx),
+            Page::Charts => self.charts(cx),
         };
         let content = if self.page == Page::List {
             div()

@@ -29,6 +29,7 @@ carte graphique : la base de l'app de bureau SkollN (Windows, Linux, Mac). Le re
 | `src/bars.rs`           | `GWindowHeader`, `GBarTitle`, `GNavTabs`, `GPageBand`, `GRailItem`, `GSidebarRow` : sur le sol, ou sur le cadre sombre (`framed()`). |
 | `src/feedback.rs`       | `GBadge`, `GBanner`, `GToastCenter`, bulle d'aide, `GSkeleton`, `GTypingDots`, `GEmptyState`, `GUnreadBadge`. |
 | `src/list.rs`           | `GLongList` (la liste virtualisée, sa barre de défilement), `GMessageRow`, `GInsetList` (sans séparateurs). |
+| `src/chart.rs`          | Les graphes (5.3) : `GChart` (superposé, empilé, dos à dos ; les valeurs au survol ; un trou là où rien n'est mesuré), `GMetricTile`, `GGauge`, `GColumns`, `GSegmentedBar`, `GLegendRow`, `GUsageRow`. |
 | `src/avatar.rs`         | `GAvatar` : photo ou initiales sur la couleur de la personne, anneau, non-lus, présence (`GPresence`), à deux.                                   |
 | `src/bin/galerie.rs`    | La galerie : tous les composants, en clair et en sombre, sur le sol (`--ground aurore` : une ambiance).   |
 | `fonts/`, `icons/`      | IBM Plex (SIL OFL, copie de celles de GabaritApple) ; les icônes Phosphor utiles (MIT), et quatre dessinées pour Gabarit. |
@@ -145,7 +146,7 @@ de texte a son état dans une entité : `cx.new(|cx| GTextInput::new(cx).multi_l
 ```sh
 cd rust/gabarit-gpui
 cargo run --bin galerie                          # la galerie, dans l'apparence du système
-cargo run --bin galerie -- --page states --dark  # une page : glass, controls, states, forms, frame, feedback, sheet, menus, text, list
+cargo run --bin galerie -- --page states --dark  # une page : glass, controls, states, forms, frame, feedback, sheet, menus, text, list, charts
 cargo run --bin galerie -- --page glass --ground aurore   # sur une ambiance de tokens::grounds
 cargo test                                       # jetons et saisie
 ./capture.sh                                     # les captures de chaque page, clair et sombre, dans captures/

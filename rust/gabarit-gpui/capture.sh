@@ -6,7 +6,7 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$here/captures}; shift 2>/dev/null || true
-pages=${*:-"glass controls states forms frame feedback sheet menus text list"}
+pages=${*:-"glass controls states forms frame feedback sheet menus text list charts"}
 mkdir -p "$out"
 tools=$(mktemp -d)
 cat > "$tools/window.swift" <<'SWIFT'

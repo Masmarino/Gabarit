@@ -9,6 +9,7 @@ pub mod assets;
 pub mod avatar;
 pub mod bars;
 pub mod button;
+pub mod chart;
 pub mod controls;
 pub mod corners;
 pub mod feedback;
@@ -38,6 +39,10 @@ pub use assets::{GAssets, icon};
 pub use avatar::{GAvatar, GPresence};
 pub use bars::{GBarTitle, GNavTabs, GPageBand, GRailItem, GSidebarRow, GWindowHeader};
 pub use button::{GButton, GButtonVariant, GCloseButton};
+pub use chart::{
+    GChart, GChartColor, GChartSeries, GColumns, GFigure, GGauge, GLegendRow, GMetricTile, GRings,
+    GSegmentedBar, GUsageRow,
+};
 pub use controls::{GCheckbox, GSlider, GStepper, GToggle};
 pub use corners::GCorners;
 pub use feedback::{

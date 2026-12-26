@@ -1445,6 +1445,8 @@ impl RenderOnce for GGlassButton {
 pub struct GGlassTabs {
     id: ElementId,
     tabs: Vec<SharedString>,
+    icons: Vec<&'static str>,
+    dense: bool,
     selected: usize,
     on_change: Option<ChangeHandler<usize>>,
 }
@@ -1458,9 +1460,24 @@ impl GGlassTabs {
         GGlassTabs {
             id: id.into(),
             tabs: tabs.into_iter().map(Into::into).collect(),
+            icons: Vec::new(),
+            dense: false,
             selected,
             on_change: None,
         }
+    }
+
+    /// Small tabs, beside a panel's title (5.3).
+    pub fn dense(mut self) -> Self {
+        self.dense = true;
+        self
+    }
+
+    /// An icon instead of each tab's title (5.3), which stays for a screen reader: many tabs in a narrow panel, which
+    /// share its width.
+    pub fn icons(mut self, icons: impl IntoIterator<Item = &'static str>) -> Self {
+        self.icons = icons.into_iter().collect();
+        self
     }
 
     pub fn on_change(mut self, handler: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
@@ -1541,24 +1558,33 @@ impl RenderOnce for GGlassTabs {
             .items_center()
             .gap(px(2.))
             .p(px(3.))
+            .when(!self.icons.is_empty(), |this| this.w_full())
             .children(self.tabs.into_iter().enumerate().map(|(index, title)| {
                 let current = index == self.selected;
                 let handler = self.on_change.clone();
+                let ink = if current { colors.ink } else { colors.ink_2 };
+                let content = match self.icons.get(index) {
+                    Some(name) => crate::assets::icon(name, px(16.), ink).into_any_element(),
+                    None => gpui::Text::new_inaccessible(title.clone()).into_any_element(),
+                };
+                let wide = !self.icons.is_empty();
+                let dense = self.dense;
                 div()
                     .id(("g-glass-tab", index))
                     .relative()
-                    .px(px(14.))
-                    .py(px(5.))
+                    .when(wide, |this| this.flex_1().flex().justify_center())
+                    .when(!wide, |this| this.px(px(if dense { 7. } else { 14. })))
+                    .py(px(if dense { 2. } else { 5. }))
                     .rounded(tab_radius)
-                    .g_text(text::CALLOUT)
+                    .g_text(if dense { text::CAPTION } else { text::CALLOUT })
                     .font_weight(if current {
                         gpui::FontWeight::SEMIBOLD
                     } else {
                         gpui::FontWeight::MEDIUM
                     })
-                    .text_color(if current { colors.ink } else { colors.ink_2 })
+                    .text_color(ink)
                     .role(Role::Tab)
-                    .aria_label(title.clone())
+                    .aria_label(title)
                     .aria_selected(current)
                     .when(current && sliding.is_none(), |this| {
                         this.child(glass_layer(GMaterial::liquid(), tab_radius))
@@ -1570,7 +1596,7 @@ impl RenderOnce for GGlassTabs {
                                 this.on_click(move |_, window, cx| handler(index, window, cx))
                             })
                     })
-                    .child(div().relative().child(gpui::Text::new_inaccessible(title)))
+                    .child(div().relative().child(content))
             }))
     }
 }
