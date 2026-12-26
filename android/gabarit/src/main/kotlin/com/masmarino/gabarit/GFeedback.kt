@@ -1,5 +1,8 @@
 package com.masmarino.gabarit
 
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -101,6 +104,20 @@ enum class GTone {
 /** A Gabarit surface: flat, a fine rim (3.x's card and empty state; 4.0's panels are glass, `gGlass`). */
 fun Modifier.gSurface(shape: RoundedCornerShape = RoundedCornerShape(GRadius.md), ground: Color, rim: Color): Modifier =
     background(ground, shape).border(1.dp, rim, shape)
+
+/** What is inside already lies on a glass (a panel, a glass sheet): its cards draw none of their own (5.2, `gGlassCard`). */
+val LocalGInGlass = compositionLocalOf { false }
+
+/** A card of content glass, clipped to `shape` (5.2). `tint`: tinted; `ground`: opaque, for what floats. */
+@Composable
+fun Modifier.gGlassCard(shape: Shape = RoundedCornerShape(GRadius.md), tint: Color? = null, ground: Color? = null): Modifier = when {
+    ground != null -> gCardDepth(shape).background(tint?.copy(alpha = 0.12f)?.compositeOver(ground) ?: ground, shape).clip(shape)
+    // Never glass in glass: a veil of the ink.
+    LocalGInGlass.current || LocalGOnGlass.current ->
+        background((tint ?: G.colors.ink).copy(alpha = if (tint != null) 0.12f else 0.05f), shape).clip(shape)
+    else -> gGlass(GGlassDensity.Regular, shape, GGlassShadow.Near)
+        .then(if (tint != null) Modifier.background(tint.copy(alpha = 0.10f), shape) else Modifier).clip(shape)
+}
 
 /**
  * A small label, a capsule: a state's tint, or the hover's veil with no state; `icon` (the Mac's name) before it. 4.1:

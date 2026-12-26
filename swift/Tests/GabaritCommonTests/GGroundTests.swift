@@ -105,4 +105,16 @@ struct GGroundTests {
             #expect(ground.withAccent(nil).accentTone() == nil)
         }
     }
+
+    /// 5.2: an ambience's colours take its corners (the same rule on every platform).
+    @Test func anAmbienceTakesItsCorners() throws {
+        let four = [0xFF0000, 0x00FF00, 0x0000FF, 0x204060].map { GRGBA(hex: UInt32($0)) }
+        #expect(GGroundSpec.ambience(four, dark: true)?.corners == four)
+        let last = try #require(GGroundSpec.ambience(Array(four.prefix(3)), dark: false)?.corners?.last)
+        #expect(abs(last.green - 0.35) < 0.01 && abs(last.blue - 0.65) < 0.01)
+        #expect(GGroundSpec.ambience(Array(four.prefix(2)), dark: true)?.corners == nil)
+        #expect(GGroundValues.aurore.corners == nil)
+        #expect(GGroundSpec.ambience([], dark: true) == nil)
+        #expect(GGroundSpec.ambience(four, dark: true, accent: four[1])?.corners == four)
+    }
 }

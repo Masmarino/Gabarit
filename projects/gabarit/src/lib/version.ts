@@ -1,1 +1,1 @@
-export const GABARIT_VERSION = '5.1.1'
+export const GABARIT_VERSION = '5.2.0'

@@ -7,17 +7,16 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, CursorStyle, ElementId, FocusHandle, IntoElement, KeyDownEvent,
-    ParentElement, RenderOnce, Role, SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, IntoElement, KeyDownEvent, ParentElement,
+    RenderOnce, Role, SharedString, Styled, Window, anchored, deferred, div, point, prelude::*, px,
 };
 
-use crate::assets::icon;
 use crate::button::{ClickHandler, GCloseButton};
 use crate::form::metrics;
-use crate::glass::{GGlassDensity, GMaterial, glass_on};
-use crate::motion::{self, GMotion, GMotionExt};
-use crate::relief::{Live, raised};
-use crate::theme::{ActiveTheme, GTextExt, alpha, black};
+use crate::glass::{GGlassDensity, GMaterial, glass_on, in_glass};
+use crate::icon_button::GIconButton;
+use crate::motion::{GMotion, GMotionExt};
+use crate::theme::{ActiveTheme, GTextExt};
 use crate::tokens::{radius, text};
 
 /// A sheet's title (`GSheetTitle`): large in the sheet, its sentence below, the cross on the right; a page pushed in
@@ -27,6 +26,7 @@ pub struct GSheetTitle {
     title: SharedString,
     summary: SharedString,
     close: SharedString,
+    back_label: SharedString,
     back: Option<ClickHandler>,
     on_close: Option<ClickHandler>,
 }
@@ -37,6 +37,7 @@ impl GSheetTitle {
             title: title.into(),
             summary: summary.into(),
             close: "Cancel".into(),
+            back_label: "Back".into(),
             back: None,
             on_close: None,
         }
@@ -44,6 +45,12 @@ impl GSheetTitle {
 
     pub fn close_label(mut self, label: impl Into<SharedString>) -> Self {
         self.close = label.into();
+        self
+    }
+
+    /// The name of the arrow back, for a screen reader (5.2).
+    pub fn back_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.back_label = label.into();
         self
     }
 
@@ -65,37 +72,9 @@ impl RenderOnce for GSheetTitle {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.theme().colors;
         let back = self.back.map(|handler| {
-            let (rest, hover, press) = (
-                colors.track,
-                alpha(colors.border, 0.3),
-                alpha(colors.border, 0.5),
-            );
-            let live = Live::new("g-sheet-back", None, true);
-            raised(
-                div()
-                    .id("g-sheet-back")
-                    .group("g-sheet-back")
-                    .relative()
-                    .mt(px(4.))
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .justify_center()
-                    .size(px(30.))
-                    .rounded_full()
-                    .bg(rest)
-                    .cursor(CursorStyle::PointingHand)
-                    .role(Role::Button)
-                    .aria_label("Back")
-                    .hover(move |style| style.bg(hover))
-                    .active(move |style| style.bg(press))
-                    .on_click(move |event, window, cx| handler(event, window, cx)),
-                px(15.),
-                false,
-                live,
-                cx,
-            )
-            .child(icon("caret-left", px(14.), colors.text_secondary))
+            GIconButton::new("g-sheet-back", "caret-left", self.back_label.clone())
+                .size(30.)
+                .on_click(move |event, window, cx| handler(event, window, cx))
         });
         let close = GCloseButton::new("g-sheet-close").label(self.close.clone());
         let close = match self.on_close {
@@ -116,6 +95,7 @@ impl RenderOnce for GSheetTitle {
                     .flex()
                     .flex_col()
                     .flex_1()
+                    .min_w_0()
                     .gap(px(4.))
                     .child(
                         div()
@@ -140,7 +120,7 @@ impl RenderOnce for GSheetTitle {
 }
 
 /// A sheet over the window: the page dimmed behind it, the sheet on the page's grey with its title, its cross, and its
-/// content (often a `GForm` without its own title). Draw it last in the window's root while it is open; `on_close`
+/// content (often a `GForm` without its own title). It covers the window wherever it is drawn (5.2); `on_close`
 /// says it must go (the cross, Escape, a click on the dimmed page).
 #[derive(IntoElement)]
 pub struct GSheet {
@@ -177,6 +157,12 @@ impl GSheet {
         self
     }
 
+    /// The name of the arrow back, for a screen reader (5.2).
+    pub fn back_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.title = self.title.back_label(label);
+        self
+    }
+
     pub fn back(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.title = self.title.back(handler);
         self
@@ -203,24 +189,27 @@ impl GSheet {
 impl RenderOnce for GSheet {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.theme().colors;
+        let named =
+            |name: &'static str| ElementId::NamedChild(Arc::new(self.id.clone()), name.into());
         // The sheet takes the keyboard when it opens: Tab stays in it, Escape closes it.
-        let focus = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
+        let focus = window.use_keyed_state(named("focus"), cx, |window, cx| {
             let handle: FocusHandle = cx.focus_handle();
             window.focus(&handle, cx);
             handle
         });
         let focus = focus.read(cx).clone();
         let (escape, outside) = (self.on_close.clone(), self.on_close.clone());
+        let name = self.title.title.clone();
         let panel = glass_on(
             div(),
             GMaterial::content(GGlassDensity::Thick),
             px(radius::GLASS),
             cx,
         )
-        .id("g-sheet")
+        .id(named("panel"))
         .track_focus(&focus)
         .role(Role::Dialog)
-        .aria_label(SharedString::from("Sheet"))
+        .aria_label(name)
         .occlude()
         .flex()
         .flex_col()
@@ -234,57 +223,47 @@ impl RenderOnce for GSheet {
                 cx.stop_propagation();
             }
         })
-        .child(self.title)
         // Its content lies in its glass (4.1.1): the clear glass in it takes its edge on a light glass.
-        .child(crate::glass::in_glass(
-            div().flex_1().min_h_0().child(self.content),
-        ));
+        .child(in_glass(self.title))
+        .child(div().flex_1().min_h_0().child(in_glass(self.content)));
         // It opens on the panes' spring, rising a little as a slight zoom would, its veil fading in; it leaves
         // quicker, sinking. Less motion: plain fades (`GMotionExt`).
-        let named =
-            |name: &'static str| ElementId::NamedChild(Arc::new(self.id.clone()), name.into());
-        let veil = div()
-            .absolute()
-            .top_0()
-            .left_0()
-            .size_full()
-            .bg(black(if cx.theme().is_dark() { 0.45 } else { 0.25 }));
-        let (veil, panel) = if self.closing {
-            (
-                veil.g_exit(named("veil-closing"), GMotion::fade(), cx)
-                    .into_any_element(),
-                panel
-                    .g_exit(named("closing"), GMotion::rise(10.), cx)
-                    .into_any_element(),
-            )
+        let panel = if self.closing {
+            panel
+                .g_exit(named("closing"), GMotion::rise(10.), cx)
+                .into_any_element()
         } else {
-            (
-                veil.g_enter(named("veil"), GMotion::fade().duration(motion::QUICK), cx)
-                    .into_any_element(),
-                panel
-                    .g_enter(named("opening"), GMotion::present(), cx)
-                    .into_any_element(),
-            )
+            panel
+                .g_enter(named("opening"), GMotion::present(), cx)
+                .into_any_element()
         };
+        let veil = crate::ground::sheet_veil(named("veil"), self.closing, window, cx);
+        let size = window.viewport_size();
         let closing = self.closing;
-        div()
-            .id(self.id)
-            .absolute()
-            .top_0()
-            .left_0()
-            .size_full()
-            .flex()
-            .flex_col()
-            .items_center()
-            .pt(px(40.))
-            .pb(px(40.))
-            .when(!closing, |this| {
-                this.on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
-                    outside(&ClickEvent::default(), window, cx)
-                })
-            })
-            .when(closing, |this| this.occlude())
-            .child(veil)
-            .child(panel)
+        // Over the whole window, wherever its owner draws it (5.2).
+        deferred(
+            anchored().position(point(px(0.), px(0.))).child(
+                div()
+                    .id(named("window"))
+                    .relative()
+                    .w(size.width)
+                    .h(size.height)
+                    // Nothing behind takes the pointer: a click on the veil closes the sheet.
+                    .occlude()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .pt(px(40.))
+                    .pb(px(40.))
+                    .when(!closing, |this| {
+                        this.on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
+                            outside(&ClickEvent::default(), window, cx)
+                        })
+                    })
+                    .child(veil)
+                    .child(panel),
+            ),
+        )
+        .with_priority(1)
     }
 }

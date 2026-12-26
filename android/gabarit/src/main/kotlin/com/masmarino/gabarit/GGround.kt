@@ -45,6 +45,19 @@ data class GGroundSpec(
 ) {
     init { require(stops.size in 1..4) { "a ground has 1 to 4 stops" } }
 
+    /** An ambience the user chose (`ambience(…)`, 5.2). */
+    internal val isAmbience: Boolean get() = name == AMBIENCE
+
+    /** An ambience's four corners (top left, top right, bottom left, bottom right), when it has three colours or more (5.2). */
+    val corners: List<Color>?
+        get() {
+            if (!isAmbience || stops.size < 3) return null
+            if (stops.size > 3) return stops
+            val (_, b, c) = stops
+            fun at(x: Float, y: Float) = x + (y - x) * 0.35f
+            return stops + Color(at(c.red, b.red), at(c.green, b.green), at(c.blue, b.blue))
+        }
+
     /** The ink: the ambiance's own, or the apps' main text in its mode. */
     val resolvedInk: Color get() = ink ?: if (mode == GGroundMode.LIGHT) GLightColors.textPrimary else GDarkColors.textPrimary
 
@@ -130,6 +143,20 @@ data class GGroundSpec(
     }
 
     companion object {
+        private const val AMBIENCE = "ambience"
+
+        /**
+         * The ground of an ambience the user chose (5.2): 1 to 4 colours, from the top left to the bottom right, the first
+         * also its light; the same on every platform, so that a choice shared between devices looks the same on each. With
+         * three or four, each colour takes a corner (`corners`); one or two make a gradient at 135°. Null without a colour.
+         */
+        fun ambience(colors: List<Color>, dark: Boolean): GGroundSpec? {
+            val stops = colors.take(4).map { it.copy(alpha = 1f) }
+            return GGroundSpec(AMBIENCE, if (dark) GGroundMode.DARK else GGroundMode.LIGHT, GGlassKind.TINTED, 135f,
+                stops.ifEmpty { return null }, GGroundLight(stops.first(), 0.12f, 0.04f, 0.6f, 0.4f),
+                if (dark) Color(0xFF161C24) else Color.White)
+        }
+
         /** One colour, as a ground (a community's colour, a plain theme). */
         fun plain(color: Color, mode: GGroundMode, kind: GGlassKind, glass: Color) = GGroundSpec(
             "plain", mode, kind, 180f, listOf(color, color), GGroundLight(color, 0.5f, 0f, 1f, 0f), glass,

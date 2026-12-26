@@ -1109,6 +1109,89 @@ pub fn glass_on(base: Div, material: GMaterial, radius: Pixels, cx: &App) -> Div
         .child(glass_layer(material, radius))
 }
 
+/// A panel of glass of a radius, its text in the ground's ink: `GMaterial::content(GGlassDensity::Thick)`… (5.2)
+pub fn panel(material: GMaterial, radius: f32, cx: &App) -> Div {
+    panel_on(div().relative(), material, radius, cx)
+}
+
+/// A panel of regular content glass laid on the ground (5.2).
+pub fn regular_panel(cx: &App) -> Div {
+    panel(
+        GMaterial::content(GGlassDensity::Regular),
+        radius::GLASS,
+        cx,
+    )
+}
+
+/// [`panel`], on a base of the caller's.
+pub fn panel_on(base: Div, material: GMaterial, radius: f32, cx: &App) -> Div {
+    // Flat (5.0): no more capsule, the controls' small radius.
+    let capsule = radius > radius::GLASS && radius < radius::FULL;
+    let radius = if cx.theme().flat && capsule {
+        radius::PILL
+    } else {
+        radius
+    };
+    glass_on(base, material, px(radius), cx).text_color(cx.theme().colors.ink)
+}
+
+/// The liquid glass of a control laid in a glass (a message bar's field and buttons, 5.2): on a light glass, the one
+/// that takes its edge there (4.1.1); on a dark one or an ambiance, nested.
+pub fn controls_material(cx: &App) -> GMaterial {
+    if cx.theme().ground.kind == crate::tokens::GGlassKind::Light {
+        GMaterial::liquid()
+    } else {
+        GMaterial::liquid().nested()
+    }
+}
+
+/// The opaque colour of a content glass laid on the ground's first stop (0xRRGGBB): what a text or a ring laid on it
+/// must read on.
+pub fn opaque(density: GGlassDensity, cx: &App) -> u32 {
+    let theme = cx.theme();
+    let glass = match density {
+        GGlassDensity::Thin => theme.colors.glass_thin,
+        GGlassDensity::Regular => theme.colors.glass_regular,
+        GGlassDensity::Thick => theme.colors.glass_thick,
+    };
+    crate::ground::opaque_ink(glass, crate::ground::surface(cx))
+}
+
+/// A card whose controls lie in its glass (5.2), to show on a light one: every child goes through [`in_glass`]. It has
+/// no identifier: a clickable card keeps `relief::card`.
+#[derive(IntoElement)]
+pub struct GCard {
+    base: Div,
+    children: Vec<AnyElement>,
+}
+
+impl GCard {
+    pub fn new(cx: &App) -> Self {
+        GCard {
+            base: crate::relief::card(px(radius::GLASS), cx),
+            children: Vec::new(),
+        }
+    }
+}
+
+impl Styled for GCard {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        self.base.style()
+    }
+}
+
+impl ParentElement for GCard {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements)
+    }
+}
+
+impl RenderOnce for GCard {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        self.base.children(self.children.into_iter().map(in_glass))
+    }
+}
+
 /// A panel of content glass (`GGlass`): `GGlass::regular().p(px(20.)).child(…)`. Radius `radius::GLASS`; children and
 /// styles as a `div`'s.
 #[derive(IntoElement)]

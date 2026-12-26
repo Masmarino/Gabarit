@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -94,6 +95,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
+import kotlin.math.ceil
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
@@ -214,6 +216,24 @@ fun Modifier.gGround(): Modifier = composed {
     onGloballyPositioned { position.value = it.positionInWindow() }.drawBehind { painter.paint(this, position.value, blurred = false) }
 }
 
+/**
+ * The ground laid over what scrolls under a floating header (5.2): the page's own ground at its place, opaque down to
+ * `solid` (a share of the height), then fading out. On a ground of several colours no band shows.
+ */
+fun Modifier.gGroundFade(solid: Float = 0.72f): Modifier = composed {
+    val painter = rememberGGroundPainter()
+    val position = remember { GPosition() }
+    onGloballyPositioned { position.value = it.positionInWindow() }.drawBehind {
+        val bounds = androidx.compose.ui.geometry.Rect(Offset.Zero, size)
+        val canvas = drawContext.canvas
+        canvas.saveLayer(bounds, androidx.compose.ui.graphics.Paint())
+        clipRect { painter.paint(this, position.value, blurred = false) }
+        drawRect(Brush.verticalGradient(0f to Color.Black, solid to Color.Black, 1f to Color.Transparent),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+        canvas.restore()
+    }
+}
+
 /** Where a view lies in the window: read while drawing, it redraws, never recomposes. */
 @Stable
 private class GPosition {
@@ -271,7 +291,10 @@ private fun DrawScope.drawGroundOf(spec: GGroundSpec, image: ImageBitmap?, sourc
                 srcSize = IntSize((l * fx).roundToInt().coerceIn(1, image.width), (t * fy).roundToInt().coerceIn(1, image.height)),
                 dstSize = IntSize(page.width.roundToInt(), page.height.roundToInt()), filterQuality = FilterQuality.Low, colorFilter = filter)
         } else {
-            drawRect(gGroundGradient(spec, page), size = page, colorFilter = filter)
+            val corners = spec.corners
+            if (corners == null) drawRect(gGroundGradient(spec, page), size = page, colorFilter = filter)
+            else drawImage(GCornerPictures.of(corners), dstSize = IntSize(ceil(page.width).toInt(), ceil(page.height).toInt()),
+                filterQuality = FilterQuality.Low, colorFilter = filter)
             val light = spec.light
             if (light.strength > 0f) {
                 val radius = light.radius * max(page.width, page.height)
@@ -280,6 +303,25 @@ private fun DrawScope.drawGroundOf(spec: GGroundSpec, image: ImageBitmap?, sourc
             }
         }
         if (veil.alpha > 0f) drawRect(veil, size = page)
+    }
+}
+
+/** An ambience's corners blended both ways: a small picture, enlarged smoothly; the last ones are kept. */
+private object GCornerPictures {
+    private const val SIDE = 64
+    private val kept = LruCache<List<Color>, ImageBitmap>(8)
+
+    fun of(corners: List<Color>): ImageBitmap = kept.get(corners) ?: draw(corners).also { kept.put(corners, it) }
+
+    private fun draw(c: List<Color>): ImageBitmap {
+        fun mix(a: Float, b: Float, t: Float) = a + (b - a) * t
+        val pixels = IntArray(SIDE * SIDE) { i ->
+            val x = (i % SIDE) / (SIDE - 1f)
+            val y = (i / SIDE) / (SIDE - 1f)
+            fun at(channel: (Color) -> Float) = mix(mix(channel(c[0]), channel(c[1]), x), mix(channel(c[2]), channel(c[3]), x), y)
+            Color(at { it.red }, at { it.green }, at { it.blue }).toArgb()
+        }
+        return android.graphics.Bitmap.createBitmap(pixels, SIDE, SIDE, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
     }
 }
 
@@ -652,7 +694,12 @@ internal fun Modifier.gLiquidGlassOf(
     val position = remember { GPosition() }
     val layer = rememberGraphicsLayer()
     val scene = LocalGGroundScene.current
-    val filter = remember { ColorFilter.colorMatrix(gLiquidMatrix()) }
+    // On an ambience (5.2), the glass is as quiet as the system's on Apple: hardly saturated, and whiter on a light one
+    // (at 1.9, a pale blue corner turned a round button bright cyan).
+    val ambience = G.ground.isAmbience
+    val saturation = if (ambience) 1.1f else GGlassValues.saturationLiquid
+    val frost = if (ambience && G.ground.mode == GGroundMode.LIGHT) 0.4f else 0f
+    val filter = remember(saturation) { ColorFilter.colorMatrix(gLiquidMatrix(saturation)) }
     val shadows = if (shadow) listOf(GShadow(GGlassValues.shadowLiquidY, GGlassValues.shadowLiquidBlur, GGlassValues.shadowLiquidSpread,
         colors.liquidShadow)) else emptyList()
     if (GStyle.flat && !keepGlass) {
@@ -682,7 +729,7 @@ internal fun Modifier.gLiquidGlassOf(
             is Outline.Rectangle -> 0f
             else -> min(size.width, size.height) / 2
         }
-        val effect = gLiquidEffect(GGlassValues.blurLiquid.dp.toPx(), size, corner, 1.dp.toPx())
+        val effect = gLiquidEffect(GGlassValues.blurLiquid.dp.toPx(), size, corner, 1.dp.toPx(), saturation)
         onDrawWithContent {
             shade()
             clipPath(path) {
@@ -701,7 +748,7 @@ internal fun Modifier.gLiquidGlassOf(
                         drawLayer(layer)
                     } else painter.paint(this, position.value, blurred = true, filter = filter)
                     val base = scene?.tone?.let { Color.White.copy(alpha = it.liquid) } ?: colors.glassLiquid
-                    drawRect(base.copy(alpha = base.alpha * white))
+                    drawRect(base.copy(alpha = base.alpha + (1f - base.alpha) * frost).let { it.copy(alpha = it.alpha * white) })
                 }
                 // Pressed, the glass lights up (under its own colour: the text on a tinted glass keeps its contrast).
                 val lit = light()
@@ -1010,18 +1057,19 @@ internal fun gInkOnTint(tint: Color): Color {
 }
 
 /** The liquid glass's colours: saturated (`saturationLiquid`), then brightened (`brightnessLiquid`). */
-private fun gLiquidMatrix(): ColorMatrix = ColorMatrix().apply {
-    setToSaturation(GGlassValues.saturationLiquid)
+private fun gLiquidMatrix(saturation: Float = GGlassValues.saturationLiquid): ColorMatrix = ColorMatrix().apply {
+    setToSaturation(saturation)
     val b = GGlassValues.brightnessLiquid
     timesAssign(ColorMatrix(floatArrayOf(b, 0f, 0f, 0f, 0f, 0f, b, 0f, 0f, 0f, 0f, 0f, b, 0f, 0f, 0f, 0f, 0f, 1f, 0f)))
 }
 
 /** The live blur, its colours, and (Android 13) the refracting edge, as one RenderEffect for a glass of `size`. */
-private fun gLiquidEffect(blur: Float, size: Size, corner: Float, density: Float): androidx.compose.ui.graphics.RenderEffect {
+private fun gLiquidEffect(blur: Float, size: Size, corner: Float, density: Float,
+                          saturation: Float = GGlassValues.saturationLiquid): androidx.compose.ui.graphics.RenderEffect {
     // CSS's blur(9px) is a Gaussian's sigma: RenderEffect's radius is one too.
     val blurred = AndroidRenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP)
     val coloured = AndroidRenderEffect.createColorFilterEffect(
-        android.graphics.ColorMatrixColorFilter(gLiquidMatrix().values), blurred)
+        android.graphics.ColorMatrixColorFilter(gLiquidMatrix(saturation).values), blurred)
     if (Build.VERSION.SDK_INT < 33 || size.width <= 0f || size.height <= 0f) return coloured.asComposeRenderEffect()
     return AndroidRenderEffect.createChainEffect(GRefraction.effect(size, corner, density), coloured).asComposeRenderEffect()
 }

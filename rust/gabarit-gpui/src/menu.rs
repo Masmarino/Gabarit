@@ -1480,11 +1480,9 @@ pub(crate) fn host_overlay(
                 GMenuPlacement::AboveRight => {
                     (Anchor::TopRight, Anchor::BottomRight, point(px(0.), -gap))
                 }
-                GMenuPlacement::AboveCenter => (
-                    Anchor::TopCenter,
-                    Anchor::BottomCenter,
-                    point(px(0.), -gap),
-                ),
+                GMenuPlacement::AboveCenter => {
+                    (Anchor::TopCenter, Anchor::BottomCenter, point(px(0.), -gap))
+                }
             };
             anchored()
                 .attach(trigger, corner)

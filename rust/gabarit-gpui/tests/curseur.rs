@@ -13,6 +13,9 @@ const REACH: usize = 30;
 const EXEMPT: &[(&str, &str)] = &[
     // The sheet's close: a `GCloseButton`, which asks for the hand itself.
     ("sheet.rs", "close.on_click("),
+    // Its way back, and the flat close button: `GIconButton`s, which ask for the hand themselves.
+    ("sheet.rs", "GIconButton::new("),
+    ("button.rs", "cross.on_click("),
     // The picker's choices: `GMenuItem`s, which ask for the hand themselves.
     ("picker.rs", "GMenuItem"),
     // The window's own buttons (Windows, Linux): the arrow, as the system draws them.

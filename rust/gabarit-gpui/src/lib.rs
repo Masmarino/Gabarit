@@ -10,47 +10,64 @@ pub mod avatar;
 pub mod bars;
 pub mod button;
 pub mod controls;
+pub mod corners;
 pub mod feedback;
 pub mod form;
 pub mod glass;
 pub mod ground;
+pub mod hover;
+pub mod icon_button;
+pub mod keyboard;
 pub mod list;
 pub mod menu;
+pub mod menu_row;
 pub mod motion;
 pub mod picker;
 pub mod presentation;
 pub mod relief;
+pub mod row_action;
 pub mod sheet;
 pub mod text_field;
 pub mod theme;
 pub mod tokens;
 pub mod tone;
+pub mod volume;
+pub mod zoom;
 
 pub use assets::{GAssets, icon};
-pub use avatar::GAvatar;
+pub use avatar::{GAvatar, GPresence};
 pub use bars::{GBarTitle, GNavTabs, GPageBand, GRailItem, GSidebarRow, GWindowHeader};
 pub use button::{GButton, GButtonVariant, GCloseButton};
 pub use controls::{GCheckbox, GSlider, GStepper, GToggle};
+pub use corners::GCorners;
 pub use feedback::{
     GBadge, GBanner, GEmptyState, GSkeleton, GToastCenter, GTone, GTypingDots, GUnreadBadge,
 };
 pub use form::{GForm, GFormButtons, GFormRowButton, GFormSection, GLabeledContent, GPageTitle};
-pub use glass::{GGlass, GGlassButton, GGlassDensity, GGlassTabs, GLiquidGlass, GMaterial};
+pub use glass::{GCard, GGlass, GGlassButton, GGlassDensity, GGlassTabs, GLiquidGlass, GMaterial};
 pub use ground::{GBackdrop, GGround, GGroundPaint};
+pub use hover::{GHover, GHoverBox, GPurpose};
+pub use icon_button::GIconButton;
+pub use keyboard::GReachable;
 pub use list::{GInsetList, GLongList, GMessageRow};
 pub use menu::{
     GContextMenu, GMenu, GMenuBuilder, GMenuButton, GMenuClose, GMenuItem, GMenuPlacement,
     GSpotlight, shortcut_label,
 };
-pub use motion::{GMotion, GMotionExt};
+pub use menu_row::GMenuRow;
+pub use motion::{GLeaving, GMotion, GMotionExt};
 pub use picker::GPicker;
 pub use presentation::{
     GLineSpacing, GLineStyle, GLink, GMark, GMarkKind, GPresentation, GSegment, GStyleSpan,
 };
 pub use relief::GPointer;
+pub use row_action::{GRowAction, GSettingRow};
 pub use sheet::{GSheet, GSheetTitle};
 pub use text_field::{GFieldFrame, GTextField, GTextInput, GTextInputEvent};
 pub use theme::{ActiveTheme, GAppearance, GTextExt, GTheme};
+
+pub use volume::GVolumeSlider;
+pub use zoom::{GScaledText, GZoom, GZoomClock};
 
 /// Everything Gabarit needs at start-up: the fonts and the theme, the text fields' keys, the text smoothing.
 pub fn init(cx: &mut gpui::App) {

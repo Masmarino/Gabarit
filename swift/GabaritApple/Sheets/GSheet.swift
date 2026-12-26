@@ -71,9 +71,23 @@ private struct GPageGround: ViewModifier {
 
 // MARK: Sheets
 
+/// What a sheet is laid on (5.2).
+public enum GSheetMaterial: Sendable, Hashable {
+    /// The ground in force under thick glass: the ambience shows a little (4.0's sheets).
+    case thick
+    /// The ground itself, as a page: the ambience the user chose is the same in a sheet as under the app.
+    case ground
+}
+
+public extension EnvironmentValues {
+    /// What the sheets are laid on (`gSheetGround`): set once at the root of the app.
+    @Entry var gSheetMaterial = GSheetMaterial.thick
+}
+
 public extension View {
-    /// A sheet's ground (4.0): the ground in force under thick glass (a sheet is content, and carries forms). On iPhone
-    /// and iPad, the sheet's own background; on the Mac, behind the view. The pages in it paint nothing more.
+    /// A sheet's ground (4.0): the ground in force under thick glass (a sheet is content, and carries forms), or the
+    /// ground itself (`gSheetMaterial`, 5.2). On iPhone and iPad, the sheet's own background; on the Mac, behind the
+    /// view. The pages in it paint nothing more.
     func gSheetGround() -> some View { modifier(GSheetGroundModifier()) }
 }
 
@@ -81,13 +95,14 @@ public extension View {
 public struct GSheetGround: View {
     @Environment(\.gResolvedGround) private var spec
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    private let material: GSheetMaterial
 
-    public init() {}
+    public init(_ material: GSheetMaterial = .thick) { self.material = material }
 
     public var body: some View {
         ZStack {
             GGroundPaint(spec: spec)
-            Color(spec.glass.opacity(reduceTransparency ? GGlassValues.reduced : GGlassDensity.thick.opacity(spec.kind)))
+            if material == .thick { Color(spec.glass.opacity(reduceTransparency ? GGlassValues.reduced : GGlassDensity.thick.opacity(spec.kind))) }
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
@@ -96,17 +111,20 @@ public struct GSheetGround: View {
 }
 
 private struct GSheetGroundModifier: ViewModifier {
+    @Environment(\.gSheetMaterial) private var material
+    @Environment(\.gResolvedGround) private var spec
+
     func body(content: Content) -> some View {
         #if os(iOS)
         content
             .environment(\.gGroundPainted, true)
-            .environment(\.gOnSurface, true)
-            .presentationBackground { GSheetGround() }
+            .environment(\.gOnSurface, material == .thick)
+            .presentationBackground { GSheetGround(material).environment(\.gGround, spec) }
         #else
         content
             .environment(\.gGroundPainted, true)
-            .environment(\.gOnSurface, true)
-            .background { GSheetGround() }
+            .environment(\.gOnSurface, material == .thick)
+            .background { GSheetGround(material).environment(\.gGround, spec) }
         #endif
     }
 }

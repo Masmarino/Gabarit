@@ -6,12 +6,15 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, CursorStyle, ElementId, IntoElement, ParentElement, RenderOnce,
-    Role, SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, CursorStyle, ElementId, Hsla, IntoElement, ParentElement,
+    RenderOnce, Role, SharedString, Styled, Window, div, prelude::*, px,
 };
 
 use crate::assets::icon;
 use crate::button::{ClickHandler, GButton};
+use crate::hover::GPurpose;
+use crate::keyboard::GReachable;
+use crate::menu_row::GMenuRow;
 use crate::relief::{GPointer, card, nested_card, page_ground};
 use crate::theme::{ActiveTheme, GTextExt, alpha};
 use crate::tokens::{opacity, radius, text};
@@ -116,7 +119,8 @@ impl RenderOnce for GLabeledContent {
 }
 
 /// A card's row that is a button (`GFormRowButtonStyle`): its text in the accent (red if it destroys), the whole row
-/// clickable, the veil on hover, dimmed while pressed.
+/// clickable, the veil on hover. One that removes, or confirms (a check), is on the right and takes its colour
+/// ([`GPurpose`]) under the pointer. Alone in its section, it is a button instead: `GFormButtons`, laid `bare`.
 #[derive(IntoElement)]
 pub struct GFormRowButton {
     id: ElementId,
@@ -178,67 +182,92 @@ impl RenderOnce for GFormRowButton {
         } else {
             colors.accent_text
         };
-        let veil = colors.row_hover;
-        let follows = !self.disabled && self.preview.is_none();
-        // The veil, rounded, centred in the row's cell, inset from the card's edges and its lines.
-        let lit = !self.disabled && self.preview.is_some();
-        div()
+        let purpose = match self.icon {
+            _ if self.destructive => Some(GPurpose::Remove),
+            Some("check" | "seal-check") => Some(GPurpose::Confirm),
+            _ => None,
+        };
+        let active = !self.disabled;
+        let follows = active && self.preview.is_none();
+        let lit = active && self.preview.is_some();
+        let (name, title) = (self.icon, self.title.clone());
+        let label = move |ink: Hsla| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(8.))
+                .g_text(text::BODY)
+                .text_color(ink)
+                .when_some(name, |this, name| this.child(icon(name, px(15.), ink)))
+                .child(gpui::Text::new_inaccessible(title.clone()))
+        };
+        let row = div()
             .id(self.id)
-            .group("g-row-button")
+            .group(ROW)
             .relative()
             .flex()
             .items_center()
             .w_full()
             .min_h(px(metrics::ROW_HEIGHT))
             .px(px(16.))
+            .rounded(px(radius::ROW))
             .role(Role::Button)
-            .aria_label(self.title.clone())
-            .when(self.disabled, |this| this.opacity(opacity::DISABLED))
-            .child(
-                div()
-                    .id("g-row-veil")
-                    .absolute()
-                    .top(px(5.))
-                    .bottom(px(5.))
-                    .left(px(8.))
-                    .right(px(8.))
-                    .rounded(px(radius::ROW))
-                    .bg(veil)
-                    .opacity(if lit { 1. } else { 0. })
-                    .when(follows, |this| {
-                        this.group_hover("g-row-button", |style| style.opacity(1.))
-                    }),
-            )
-            .child(
-                div()
-                    .id("g-row-label")
-                    .relative()
-                    .flex()
-                    .items_center()
-                    .gap(px(8.))
-                    .g_text(text::BODY)
-                    .text_color(foreground)
-                    .when(self.preview == Some(GPointer::Pressed), |this| {
-                        this.opacity(0.6)
-                    })
-                    .when(follows, |this| {
-                        this.group_active("g-row-button", |style| style.opacity(0.6))
-                    })
-                    .when_some(self.icon, |this, name| {
-                        this.child(icon(name, px(15.), foreground))
-                    })
-                    .child(self.title),
-            )
-            .when(follows, |this| {
-                this.cursor(CursorStyle::PointingHand)
-                    .focusable()
-                    .tab_stop(true)
-                    .when_some(self.on_click, |this, handler| {
-                        this.on_click(move |event, window, cx| handler(event, window, cx))
-                    })
-            })
+            .aria_label(self.title)
+            .when(!active, |this| this.opacity(opacity::DISABLED));
+        let row = match purpose.filter(|_| active) {
+            // The colour goes around the icon and the word only, as on a button; the row's action is on the right, like
+            // a form's buttons.
+            Some(purpose) => {
+                let (cover, ink) = purpose.cover(ROW, px(radius::ROW), lit, cx);
+                row.justify_end().child(
+                    div().relative().child(label(foreground)).child(
+                        div()
+                            .absolute()
+                            .top(px(-5.))
+                            .bottom(px(-5.))
+                            .left(px(-8.))
+                            .right(px(-8.))
+                            .child(cover.px(px(8.)).child(label(ink))),
+                    ),
+                )
+            }
+            // The veil, rounded, inset from the card's edges.
+            None => row
+                .when(purpose.is_some(), |this| this.justify_end())
+                .child(
+                    div()
+                        .absolute()
+                        .top(px(5.))
+                        .bottom(px(5.))
+                        .left(px(8.))
+                        .right(px(8.))
+                        .rounded(px(radius::ROW))
+                        .bg(colors.row_hover)
+                        .opacity(if lit { 1. } else { 0. })
+                        .when(follows, |this| {
+                            this.group_hover(ROW, |style| style.opacity(1.))
+                        }),
+                )
+                .child(
+                    label(foreground)
+                        .relative()
+                        .when(self.preview == Some(GPointer::Pressed), |this| {
+                            this.opacity(0.6)
+                        }),
+                ),
+        };
+        row.when(follows, |this| {
+            this.reachable(cx)
+                .cursor(CursorStyle::PointingHand)
+                .when_some(self.on_click, |this, handler| {
+                    this.on_click(move |event, window, cx| handler(event, window, cx))
+                })
+        })
     }
 }
+
+/// The group of a row that is a button.
+const ROW: &str = "g-row-button";
 
 enum Row {
     /// In the card, at the row's height, with its margins.
@@ -307,6 +336,12 @@ impl GFormSection {
 
     pub fn button(mut self, button: GFormRowButton) -> Self {
         self.rows.push(Row::Button(button.into_any_element()));
+        self
+    }
+
+    /// A row that opens a page (5.2).
+    pub fn menu(mut self, row: GMenuRow) -> Self {
+        self.rows.push(Row::Button(row.into_any_element()));
         self
     }
 
@@ -396,7 +431,8 @@ impl RenderOnce for GFormSection {
     }
 }
 
-/// A form section's buttons: side by side and aligned right on a single row, as in System Settings.
+/// A form section's buttons: side by side and aligned right on a single row, as in System Settings, each with its label
+/// and its border (5.2). Alone in a section, laid `bare`: a card around a single button frames nothing.
 #[derive(IntoElement)]
 pub struct GFormButtons {
     buttons: Vec<GButton>,
@@ -426,7 +462,7 @@ impl RenderOnce for GFormButtons {
             .gap(px(8.))
             .w_full()
             .when(!self.leading, |this| this.justify_end())
-            .children(self.buttons)
+            .children(self.buttons.into_iter().map(GButton::bordered))
     }
 }
 

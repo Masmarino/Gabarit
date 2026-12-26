@@ -1,5 +1,6 @@
 package com.masmarino.gabarit
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
@@ -268,9 +269,10 @@ enum class GButtonVariant { Primary, Secondary, Ghost, Danger, Glass, GlassPromi
 
 /**
  * How the primary, secondary and ghost buttons are drawn: liquid glass (4.1's default), or 4.0's solid grounds
- * (`Solid`: the ink, a light ground and a fine rim, nothing). Under 3.x grounds (`GTheme(grounds = …)`), always solid.
+ * (`Solid`: the ink, a light ground and a fine rim, nothing), or as on the iPhone and iPad (5.2, `Capsule`: a full capsule
+ * of ink or red under the glass's light, a capsule of liquid glass for the secondary, nothing for the ghost). Under 3.x grounds (`GTheme(grounds = …)`), always solid.
  */
-enum class GButtonLook { Glass, Solid }
+enum class GButtonLook { Glass, Solid, Capsule }
 
 /** The buttons' look below (`GButtonLook.Glass` by default; provide `GButtonLook.Solid` to keep 4.0's buttons). */
 val LocalGButtonLook = compositionLocalOf { GButtonLook.Glass }
@@ -305,6 +307,10 @@ fun GButton(
     destructive: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
+    if (LocalGButtonLook.current == GButtonLook.Capsule && G.grounds == null) {
+        GCapsuleButton(onClick, modifier, variant, compact, enabled, destructive, content)
+        return
+    }
     val colors = G.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed = interaction.gPressed()
@@ -380,7 +386,74 @@ fun GButton(
     destructive: Boolean = false,
 ) = GButton(onClick, modifier, variant, compact, enabled, destructive) {
     if (icon != null) GIcon(icon, size = 15f)
-    Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // A capsule grows with its text (a wide font, a large text size): two lines, centred, off its edges.
+    if (LocalGButtonLook.current == GButtonLook.Capsule)
+        Text(title, Modifier.padding(vertical = if (compact) 3.dp else 8.dp), textAlign = TextAlign.Center)
+    else Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+/** `GButtonLook.Capsule`: the button as on the iPhone and iPad. */
+@Composable
+private fun GCapsuleButton(onClick: () -> Unit, modifier: Modifier, variant: GButtonVariant, compact: Boolean, enabled: Boolean,
+                           destructive: Boolean, content: @Composable RowScope.() -> Unit) {
+    val colors = G.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed = interaction.gPressed()
+    val primary = variant == GButtonVariant.Primary || variant == GButtonVariant.GlassProminent
+    val danger = variant == GButtonVariant.Danger
+    val ghost = variant == GButtonVariant.Ghost
+    val foreground = when {
+        primary -> colors.onPrimary
+        // On red, the mode's own ink, whatever the accent.
+        danger -> (if (G.isDark) GDarkColors else GLightColors).onPrimary
+        destructive -> colors.errorText
+        ghost -> colors.textSecondary
+        else -> colors.textPrimary
+    }
+    val ground = when {
+        primary -> if (pressed) colors.primaryHover else colors.primary
+        danger -> if (pressed) lerp(colors.error, Color.Black, 0.18f) else colors.error
+        else -> if (pressed) colors.press else Color.Transparent
+    }
+    val face = when {
+        primary || danger -> Modifier.clip(CircleShape).background(ground).gGlassLight(CircleShape)
+        ghost -> Modifier.clip(CircleShape).background(ground)
+        else -> Modifier.gLiquidGlass(CircleShape, shadow = false, keepGlass = true).clip(CircleShape).background(ground)
+    }
+    Row(
+        modifier.alpha(if (enabled) 1f else GOpacity.disabled).heightIn(min = if (compact) GControlMetrics.button else 44.dp)
+            .then(face)
+            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = if (compact) 14.dp else 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides foreground) {
+            ProvideTextStyle(G.type.body.copy(fontWeight = FontWeight.SemiBold, color = foreground)) { content() }
+        }
+    }
+}
+
+/** A glass's light (top and bottom), for a glass drawn by hand (5.2). */
+@Composable
+fun Modifier.gGlassLight(shape: Shape, width: Dp = 1.dp): Modifier {
+    val dark = G.isDark
+    val top = if (dark) 0.35f else 0.70f
+    val bottom = if (dark) 0.22f else 0.45f
+    return drawWithCache {
+        val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+        fun light(part: Float, from: Float, to: Float) = Brush.verticalGradient(
+            0f to Color.White.copy(alpha = top * part), from to Color.White.copy(alpha = 0f),
+            to to Color.White.copy(alpha = 0f), 1f to Color.White.copy(alpha = bottom * part))
+        val edge = light(1f, 0.42f, 0.58f)
+        val glints = light(0.28f, 0.22f, 0.78f)
+        val line = width.toPx()
+        onDrawWithContent {
+            drawContent()
+            clipPath(path) { drawRect(glints) }
+            drawPath(path, edge, style = Stroke(line))
+        }
+    }
 }
 
 /** A sheet's main button: full width, full height (44). */
@@ -506,6 +579,11 @@ fun GToggleRow(title: String, isOn: Boolean, onChange: (Boolean) -> Unit, modifi
         GSwitch(isOn, pressed = interaction.gPressed())
     }
 }
+
+/** A form card's switch row (5.2): `GToggleRow` with the card's margins. */
+@Composable
+fun GFormToggleRow(title: String, isOn: Boolean, onChange: (Boolean) -> Unit, detail: String? = null, enabled: Boolean = true) =
+    GToggleRow(title, isOn, onChange, detail = detail, enabled = enabled, contentPadding = GFormMetrics.rowPadding)
 
 // MARK: Text
 

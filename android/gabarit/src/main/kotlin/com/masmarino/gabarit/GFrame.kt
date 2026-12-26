@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.SheetValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.LocalContentColor
@@ -434,6 +435,12 @@ fun GSheetTitle(title: String, summary: String? = null, closeTitle: String = "Cl
     }
 }
 
+/** What a sheet is laid on (5.2): thick glass (4.0's sheets), or the ground itself, as a page. */
+enum class GSheetMaterial { Thick, Ground }
+
+/** What the sheets are laid on (`GBottomSheet`): set once at the root of the app. */
+val LocalGSheetMaterial = staticCompositionLocalOf { GSheetMaterial.Thick }
+
 /**
  * A sheet from the bottom with what it holds as it is. 4.0: thick content glass (a sheet carries a form: it is content)
  * on the ground, the glass's radius on top; `ground`: an opaque colour of its own instead (3.x: `G.backgroundOpaque`,
@@ -468,7 +475,9 @@ fun GBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, ground: C
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier, sheetState = state, containerColor = Color.Transparent,
         contentColor = G.colors.textPrimary, tonalElevation = 0.dp, shape = shape,
         contentWindowInsets = { WindowInsets(0) }, sheetGesturesEnabled = dismissible, dragHandle = null) {
-        Column(Modifier.fillMaxWidth().gGlass(GGlassDensity.Thick, shape, GGlassShadow.None).windowInsetsPadding(insets)) {
+        val laid = if (LocalGSheetMaterial.current == GSheetMaterial.Ground) Modifier.clip(shape).gPageGround()
+            else Modifier.gGlass(GGlassDensity.Thick, shape, GGlassShadow.None)
+        Column(Modifier.fillMaxWidth().then(laid).windowInsetsPadding(insets)) {
             if (handle) Box(Modifier.align(Alignment.CenterHorizontally)) { grip() }
             CompositionLocalProvider(LocalGInSheet provides true) { content() }
         }

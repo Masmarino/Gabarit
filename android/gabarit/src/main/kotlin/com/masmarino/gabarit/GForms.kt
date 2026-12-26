@@ -283,6 +283,27 @@ fun GIconTile(icon: String, color: Color, size: Dp = 30.dp) {
     ) { GIcon(icon, null, Modifier.size(size * 0.55f), tint = Color.White) }
 }
 
+/**
+ * A menu's row, which opens a page (5.2): its coloured tile, its name, its value, the chevron. The same everywhere, in a
+ * `GFormSection`, which gives the card. `warns`: the value in the warning's colour.
+ */
+@Composable
+fun GMenuRow(title: String, icon: String, color: Color, value: String? = null, warns: Boolean = false, detail: String? = null, onClick: () -> Unit) {
+    val colors = G.colors
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        GIconTile(icon, color)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = G.type.body, color = colors.textPrimary)
+            if (detail != null) Text(detail, style = G.type.footnote, color = colors.textDiscret)
+        }
+        if (value != null) Text(value, style = G.type.body, color = if (warns) GTone.Warning.text else colors.textSecondary, maxLines = 1)
+        GIcon("chevron.right", size = 13f, color = colors.textDiscret)
+    }
+}
+
 // MARK: Long forms
 
 /** A form's section as one item of a lazy list. */

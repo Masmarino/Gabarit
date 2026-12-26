@@ -233,6 +233,26 @@ class GalleryTest {
         }
     }
 
+    /** 5.2: a sheet's page as on the iPhone (the bar, the validation and its refusal, the large title), the menu's rows, the capsules. */
+    @Test fun pages() = draw("pages") {
+        CompositionLocalProvider(LocalGButtonLook provides GButtonLook.Capsule) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                GSheetHeader("Community", "Its name, its roles, its channels.", onClose = {}, validation = GValidation(refusal = "The name is taken.") {})
+                GFormSection("Settings") {
+                    GMenuRow("Roles", "person.badge.shield.checkmark", GPalette.indigo600, value = "4") {}
+                    GMenuRow("Notifications", "bell", GPalette.red600, value = "Off", warns = true) {}
+                    GFormToggleRow("Public", true, {}, detail = "Anyone can find it.")
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GButton("Save", {}, variant = GButtonVariant.Primary)
+                    GButton("Cancel", {})
+                    GButton("Leave", {}, destructive = true)
+                    GButton("Delete", {}, variant = GButtonVariant.Danger)
+                }
+            }
+        }
+    }
+
     @Test fun rows() = draw("rows") {
         var on by remember { mutableStateOf(true) }
         var choice by remember { mutableStateOf(0) }

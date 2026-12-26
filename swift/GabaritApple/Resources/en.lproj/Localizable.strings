@@ -13,6 +13,7 @@
 "OK" = "OK";
 /* A sheet's default closing button. */
 "Cancel" = "Cancel";
+"Save" = "Save";
 /* The quick search (⌘K). */
 "Search" = "Search";
 "Quick search" = "Quick search";

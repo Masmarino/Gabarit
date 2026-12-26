@@ -623,3 +623,17 @@ impl RenderOnce for GEmptyState {
 
 /// Keeps `Entity` in the public surface for toasts.
 pub type GToasts = Entity<GToastCenter>;
+
+/// A small tag of text, on a colour of the caller's ("BOT", "18+") (5.2).
+pub fn tag(label: impl Into<SharedString>, ground: Hsla, ink: Hsla) -> gpui::Div {
+    div()
+        .flex_none()
+        .px(px(6.))
+        .py(px(1.))
+        .rounded(px(4.))
+        .bg(ground)
+        .text_color(ink)
+        .g_text(text::CAPTION_2)
+        .font_weight(gpui::FontWeight::SEMIBOLD)
+        .child(label.into())
+}

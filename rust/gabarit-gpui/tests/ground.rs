@@ -106,3 +106,20 @@ fn a_ground_is_its_gradient() {
             .all(|p| (p[0] - 1.0).abs() < 1e-4 && p[1].abs() < 1e-4)
     );
 }
+
+/// 5.2: an ambience's colours take its corners (the same rule on every platform).
+#[test]
+fn an_ambience_takes_its_corners() {
+    use gabarit_gpui::tokens::{GGroundSpec, GRgba, grounds};
+    static FOUR: [GRgba; 4] = [
+        GRgba::hex(0xFF0000),
+        GRgba::hex(0x00FF00),
+        GRgba::hex(0x0000FF),
+        GRgba::hex(0x204060),
+    ];
+    assert_eq!(GGroundSpec::ambience(&FOUR, true).corners(), Some(FOUR));
+    let last = GGroundSpec::ambience(&FOUR[..3], false).corners().unwrap()[3];
+    assert!((last.green - 0.35).abs() < 0.01 && (last.blue - 0.65).abs() < 0.01);
+    assert_eq!(GGroundSpec::ambience(&FOUR[..2], true).corners(), None);
+    assert_eq!(grounds::AURORE.corners(), None);
+}

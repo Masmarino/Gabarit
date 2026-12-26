@@ -22,14 +22,66 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, Bounds, Corners, Div, IntoElement, ParentElement, Pixels, RenderImage,
+    AnyElement, App, Bounds, Corners, Div, Hsla, IntoElement, ParentElement, Pixels, RenderImage,
     RenderOnce, StyleRefinement, Styled, Window, canvas, div, point,
 };
 use image::{Frame, RgbaImage};
 
-use crate::motion::{GMotion, GMotionExt};
-use crate::theme::ActiveTheme;
-use crate::tokens::{GGroundSpec, GRgba, glass};
+use crate::motion::{self, GMotion, GMotionExt};
+use crate::theme::{ActiveTheme, black, hsla};
+use crate::tokens::{GGlassKind, GGroundLight, GGroundMode, GGroundSpec, GRgba, glass};
+
+/// The name of a ground made by [`GGroundSpec::ambience`].
+const AMBIENCE: &str = "ambience";
+
+impl GGroundSpec {
+    /// The ground of an ambience the user chose (5.2): 1 to 4 colours, from the top left to the bottom right, the first
+    /// also its light; the same on every platform, so that a choice shared between devices looks the same on each. With
+    /// three or four, each colour takes a corner ([`Self::corners`]); one or two make a gradient at 135°.
+    pub fn ambience(colours: &'static [GRgba], dark: bool) -> Self {
+        GGroundSpec {
+            name: AMBIENCE,
+            mode: if dark {
+                GGroundMode::Dark
+            } else {
+                GGroundMode::Light
+            },
+            kind: GGlassKind::Tinted,
+            angle: 135.0,
+            stops: &colours[..colours.len().min(4)],
+            light: GGroundLight {
+                color: colours[0],
+                x: 0.12,
+                y: 0.04,
+                radius: 0.6,
+                strength: 0.4,
+            },
+            glass: GRgba::hex(if dark { 0x161C24 } else { 0xFFFFFF }),
+            ink: None,
+            shade: None,
+        }
+    }
+
+    /// An ambience's four corners (top left, top right, bottom left, bottom right), when it has three colours or more.
+    pub fn corners(&self) -> Option<[GRgba; 4]> {
+        let [a, b, c, rest @ ..] = self.stops else {
+            return None;
+        };
+        if self.name != AMBIENCE {
+            return None;
+        }
+        let last = rest.first().copied().unwrap_or_else(|| {
+            let at = |x: f32, y: f32| x + (y - x) * 0.35;
+            GRgba {
+                red: at(c.red, b.red),
+                green: at(c.green, b.green),
+                blue: at(c.blue, b.blue),
+                alpha: 1.0,
+            }
+        });
+        Some([*a, *b, *c, last])
+    }
+}
 
 /// Which picture of the ground.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -165,7 +217,7 @@ fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
     [0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * t)
 }
 
-/// The ground, in sRGB from 0 to 1, as CSS draws it: `linear-gradient(<angle>deg, stops evenly spaced)`, then the light
+/// The ground, in sRGB from 0 to 1, as CSS draws it (an ambience's corners are blended both ways): `linear-gradient(<angle>deg, stops evenly spaced)`, then the light
 /// (`radial-gradient(circle at x y, colour at strength, transparent at radius)`, the radius a fraction of the longer
 /// side), then the veil.
 pub fn draw(ground: &GGroundPaint, width: usize, height: usize) -> Vec<Rgb> {
@@ -176,6 +228,7 @@ pub fn draw(ground: &GGroundPaint, width: usize, height: usize) -> Vec<Rgb> {
     // CSS's gradient line: through the centre, long enough for the corners to meet its ends.
     let length = (w * dx).abs() + (h * dy).abs();
     let stops: Vec<Rgb> = spec.stops.iter().map(|s| rgb(*s)).collect();
+    let corners = spec.corners().map(|c| c.map(rgb));
     let segments = (stops.len().max(2) - 1) as f32;
     let light = &spec.light;
     let (lx, ly, radius) = (light.x * w, light.y * h, (light.radius * w.max(h)).max(1.));
@@ -187,7 +240,9 @@ pub fn draw(ground: &GGroundPaint, width: usize, height: usize) -> Vec<Rgb> {
         for x in 0..width {
             let fx = x as f32 + 0.5;
             let t = (((fx - w / 2.) * dx + (fy - h / 2.) * dy) / length + 0.5).clamp(0., 1.);
-            let mut colour = if stops.len() == 1 {
+            let mut colour = if let Some([a, b, c, d]) = corners {
+                mix(mix(a, b, fx / w), mix(c, d, fx / w), fy / h)
+            } else if stops.len() == 1 {
                 stops[0]
             } else {
                 let place = t * segments;
@@ -383,5 +438,69 @@ impl RenderOnce for GGround {
                 ),
             )
             .children(self.children)
+    }
+}
+
+/// A window's ground (5.2): the first child of its root (`relative`), under everything, with the window's corners.
+pub fn window_ground(corners: Corners<Pixels>) -> GGround {
+    GGround::new()
+        .corners(corners)
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+}
+
+fn hex(color: Hsla) -> u32 {
+    let c = color.to_rgb();
+    let byte = |v: f32| (v.clamp(0., 1.) * 255.).round() as u32;
+    (byte(c.r) << 16) | (byte(c.g) << 8) | byte(c.b)
+}
+
+/// The colour of the ground under what lies right on it (0xRRGGBB): its first stop.
+pub fn surface(cx: &App) -> u32 {
+    hex(hsla(cx.theme().ground.stops[0]))
+}
+
+/// The ground's first and last stops (0xRRGGBB both).
+pub fn ends(cx: &App) -> (u32, u32) {
+    let stops = &cx.theme().ground.stops;
+    (hex(hsla(stops[0])), hex(hsla(stops[stops.len() - 1])))
+}
+
+/// A translucent ink (or glass) made opaque on a surface (0xRRGGBB both).
+pub fn opaque_ink(ink: Hsla, surface: u32) -> u32 {
+    let under: Hsla = gpui::rgb(surface).into();
+    hex(crate::theme::mix(under, Hsla { a: 1., ..ink }, ink.a))
+}
+
+/// The veil behind a sheet (5.2): the ground blurred, nearly opaque, a little darkened, so that the window's text does
+/// not read through it. It comes and goes with the sheet.
+pub fn sheet_veil(id: gpui::ElementId, closing: bool, window: &Window, cx: &App) -> AnyElement {
+    let corners = crate::bars::window_corner_radius(window);
+    let (blur, night) = if cx.theme().is_dark() {
+        (0.88, 0.30)
+    } else {
+        (0.86, 0.12)
+    };
+    let full = || div().absolute().top_0().left_0().size_full();
+    let veil = full()
+        // A canvas does not carry its opacity to what it paints: a `div` around it does.
+        .child(
+            full().opacity(blur).child(
+                layer(GGroundPaint::of(cx), GBackdrop::Content, corners)
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .size_full(),
+            ),
+        )
+        .child(crate::corners::GCorners::corners(full(), corners).bg(black(night)));
+    if closing {
+        veil.g_exit(id, GMotion::fade().duration(motion::QUICK), cx)
+            .into_any_element()
+    } else {
+        veil.g_enter(id, GMotion::fade().on_spring(motion::SPRING), cx)
+            .into_any_element()
     }
 }

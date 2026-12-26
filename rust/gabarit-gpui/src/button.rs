@@ -5,6 +5,9 @@
 //! tinted with the accent) and the primary (tinted with the ink) are the main buttons. Held down, the glass lights and
 //! grows a little on the bouncy spring ([`crate::glass::control_glass`]). Danger stays solid red. `solid()`: 4.0's
 //! opaque look (ink, white surface with its fine frame, no ground), for a page that is not on a ground.
+//!
+//! 5.2: under the pointer, a button says what it does by its colour ([`GPurpose`]): solid green for the primary one and
+//! the one that `confirms()`, solid red for a `destructive()` one, its text white or black, whichever reads.
 
 use std::rc::Rc;
 
@@ -17,6 +20,8 @@ use crate::assets::icon;
 use crate::glass::{
     GMaterial, accent_glass, control_glass, ink_glass, legible_on_glass, thin_glass_ink,
 };
+use crate::hover::GPurpose;
+use crate::icon_button::GIconButton;
 use crate::motion;
 use crate::relief::{GPointer, Live, over, raised, raised_shadow};
 use crate::theme::{ActiveTheme, GTextExt, alpha, black, mix, white};
@@ -61,6 +66,8 @@ pub struct GButton {
     disabled: bool,
     full_width: bool,
     solid: bool,
+    plain: bool,
+    confirms: bool,
     icon: Option<&'static str>,
     preview: Option<GPointer>,
     on_click: Option<ClickHandler>,
@@ -77,6 +84,8 @@ impl GButton {
             disabled: false,
             full_width: false,
             solid: false,
+            plain: false,
+            confirms: false,
             icon: None,
             preview: None,
             on_click: None,
@@ -120,6 +129,25 @@ impl GButton {
     /// A destructive action with no solid ground ("Delete", "Leave"): its text in red.
     pub fn destructive(mut self) -> Self {
         self.destructive = true;
+        self
+    }
+
+    /// Neither ground nor border, but under the pointer (5.2): a bar's or a panel's secondary button. In a form's
+    /// buttons (`GFormButtons`) it takes its border back.
+    pub fn plain(mut self) -> Self {
+        self.plain = true;
+        self
+    }
+
+    /// The border of a secondary button, whatever [`Self::plain`] said.
+    pub fn bordered(mut self) -> Self {
+        self.plain = false;
+        self
+    }
+
+    /// Confirms without being the main button (5.2): green under the pointer, like it.
+    pub fn confirms(mut self) -> Self {
+        self.confirms = true;
         self
     }
 
@@ -205,7 +233,8 @@ impl GButton {
 impl GButton {
     /// Its glass and its text (4.1), when it is not solid.
     fn glass_look(&self, cx: &App) -> Option<(GMaterial, Hsla)> {
-        if self.solid {
+        // Flat (5.2): a ghost has no ground at all.
+        if self.solid || (cx.theme().flat && self.variant == GButtonVariant::Ghost) {
             return None;
         }
         let colors = &cx.theme().colors;
@@ -336,8 +365,57 @@ impl GButton {
     }
 }
 
+/// The group of a button and of the cover of its purpose.
+const PURPOSE: &str = "g-button-purpose";
+
+impl GButton {
+    fn purpose(&self) -> Option<GPurpose> {
+        match self.variant {
+            _ if self.disabled => None,
+            // Solid red already.
+            GButtonVariant::Danger => None,
+            _ if self.destructive => Some(GPurpose::Remove),
+            GButtonVariant::Primary | GButtonVariant::GlassProminent => Some(GPurpose::Confirm),
+            _ => self.confirms.then_some(GPurpose::Confirm),
+        }
+    }
+}
+
 impl RenderOnce for GButton {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        if self.plain && self.variant == GButtonVariant::Secondary {
+            self.variant = GButtonVariant::Ghost;
+            self.solid = true;
+        }
+        let shown = self.preview == Some(GPointer::Hover);
+        let cover = self.purpose().map(|purpose| {
+            let (cover, ink) = purpose.cover(PURPOSE, px(radius::PILL), shown, cx);
+            cover
+                .justify_center()
+                .gap(px(6.))
+                .g_text(text::BODY)
+                .font_weight(gpui::FontWeight::SEMIBOLD)
+                .when_some(self.icon, |this, name| this.child(icon(name, px(14.), ink)))
+                .child(gpui::Text::new_inaccessible(self.label.clone()))
+        });
+        // Its own scope of identifiers: the fade of the ground is kept under a common name, and hovering a button lit
+        // its neighbours too.
+        let scope = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), "scope".into());
+        let full_width = self.full_width;
+        div()
+            .id(scope)
+            .group(PURPOSE)
+            .relative()
+            .flex()
+            .flex_none()
+            .when(full_width, |this| this.w_full())
+            .child(self.draw(window, cx))
+            .children(cover)
+    }
+}
+
+impl GButton {
+    fn draw(self, window: &mut Window, cx: &mut App) -> AnyElement {
         if let Some((material, foreground)) = self.glass_look(cx) {
             return self.render_glass(material, foreground, window, cx);
         }
@@ -516,6 +594,20 @@ impl GCloseButton {
 
 impl RenderOnce for GCloseButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        // Flat (5.2): the same icon button as the others, without border, its corners slightly rounded.
+        if cx.theme().flat && !self.framed {
+            let cross = GIconButton::new(self.id, "x", self.label)
+                .on_frame()
+                .size(30.)
+                .preview(self.preview);
+            return match self.on_click {
+                Some(handler) => {
+                    cross.on_click(move |event, window, cx| handler(event, window, cx))
+                }
+                None => cross,
+            }
+            .into_any_element();
+        }
         let (held, press) = motion::use_press(self.id.clone(), window, cx);
         let theme = cx.theme();
         // 4.1: on the page too, a circle of liquid glass in the ground's ink (the bars' colours); the dark frame
@@ -613,7 +705,9 @@ impl RenderOnce for GCloseButton {
                 button = button.on_click(move |event, window, cx| handler(event, window, cx));
             }
         }
-        button.child(icon("x-bold", px(11.), frame.text).relative())
+        button
+            .child(icon("x-bold", px(11.), frame.text).relative())
+            .into_any_element()
     }
 }
 

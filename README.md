@@ -597,7 +597,11 @@ The feedback: `GBadge` (with `GTone.tintText`), `GEmptyState`, `GSkeleton`, `GTy
 The sheets: `gSheet(symbol:title:summary:…)` (the title large in the sheet, Gabarit's cross), `gSheetPage`,
 `GSheetStack`. Pages, forms and sheets paint their ground through `gPageGround()`: Gabarit's background, or
 an application's own (a colour theme's gradient) set once per window in `gGround`; `gGroundPainted` tells
-that a ground is already painted above.
+that a ground is already painted above. An ambience the user chose (5.2) is one call on every
+platform, so that a choice shared between devices looks the same on each: `GGroundSpec.ambience(colors, dark:, accent:)`
+(1 to 4 colours; three or four take the window's corners; `ambience` in Compose and gabarit-gpui). A sheet is laid on the
+ground under thick glass, or on the ground itself, as a page: `.environment(\.gSheetMaterial, .ground)` at the root
+(Compose: `LocalGSheetMaterial provides GSheetMaterial.Ground`).
 
 The windows (Mac): `GWindow` (a secondary window without macOS's decoration, Gabarit's dark header and its cross),
 `GAppShell` (the main window's layout: the dark rail, the top band, the page under a rounded corner), `GRailButton`,
@@ -611,6 +615,13 @@ Windows and Linux (5.0): the desktop app is drawn by `gabarit-gpui` (`rust/`), w
 The gallery draws every component, light and dark, to PNG files at twice their size, to compare a pre-release with the
 previous one: `cd galerie/apple && swift run GabaritGallery <folder>`.
 
+The cards (5.2): `gContentCard()` (a content glass, nothing when already in one) and `gGlassBlock()` (a glass that carries
+rows). The menus and the headed sheets (5.2): `GMenuRow` (a menu's row that opens a page: `GIconTile`, its name, its value,
+`GChevron`); `gHeadedSheet(title:summary:…)` and `gHeadedPage` (the round cross or the way back, the `GValidation` at
+the top right with its refusal, the large title that scrolls and shrinks into the bar, a sheet as tall as its content),
+in a `GSheetNavigation`; `gValidation`, `gCloseCross`, `gLargeTitle`, `gTitleFollows`, `gSmallTitleOnScroll`,
+`GSheetList`; `gBubbleRim`. What an app gives only to its main columns reads `gHeaded`.
+
 Android (Jetpack Compose) is in `android/`: the `gabarit` library, the iPhone's components at the finger's sizes
 (`GTheme`, `G.colors`, `G.type`; `GButton`, `GIconButton`, `GCloseButton`, `GToggleRow`, `GTextField`,
 `GFieldFrame`, `GSearchField`, `GPicker`, `GSlider`, `GStepper`; `GBadge`, `GEmptyState`, `GSkeleton`,
@@ -621,6 +632,13 @@ Android (Jetpack Compose) is in `android/`: the `gabarit` library, the iPhone's 
 `GIcon("bell", size = 17f)` at an SF Symbol's point size, or `GIcon("bell", contentDescription, modifier, tint)`
 shaped as Material's `Icon` (24 square, the glyph filling its box). An app's colour themes replace the grounds with
 `GTheme(grounds = …)`.
+
+5.2, the iPhone's pages at the finger's sizes: `GMenuRow(title, icon, color)`, `GFormToggleRow`, `GSheetPage`,
+`GLazyForm`, `GPageHeader`, `GPageBar`, `GBarButton`, `GContentSheet` and `GSheetHeader`, `GValidation`, `GTitledPage`
+(the title that folds), `GSheetHeight`; `gGlassCard`; `GButtonLook.Capsule`, the buttons as on the iPhone
+(`LocalGButtonLook provides GButtonLook.Capsule`: the default stays glass); `LocalGWords`, Gabarit's own words in the app's language. Under an ambience, the opaque
+surfaces (`G.colors.surface`, `background`, `hairline`) take the ground's tone, and `Modifier.gGroundFade()` lays the ground
+itself over what scrolls under a floating header.
 
 An ambiance can bring its own accent (4.2, `ground.accent`): `GGroundSpec(…, accent = Color(0xFFE9C979))` (its last
 parameter, null by default) or `GTheme(ground = …, accent = …)` for the app's own, over the ground's. The accent, its
@@ -635,7 +653,7 @@ JitPack builds it from the tags (`jitpack.yml`):
 
 ```kotlin
 // settings.gradle.kts: maven("https://jitpack.io") { content { includeGroup("com.github.Masmarino") } }
-implementation("com.github.Masmarino:Gabarit:5.1.1")
+implementation("com.github.Masmarino:Gabarit:5.2.0")
 ```
 
 Its gallery draws the Mac gallery's sections, light and dark (and on `aurore` and `dore`), on the JVM (Robolectric) to `android/gabarit/build/galerie`:

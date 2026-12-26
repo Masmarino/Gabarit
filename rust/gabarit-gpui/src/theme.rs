@@ -462,6 +462,19 @@ pub fn alpha(color: Hsla, opacity: f32) -> Hsla {
     }
 }
 
+/// The ink of a text on a solid ground: white if it reads on it (4.5:1), black otherwise.
+pub fn legible_on(ground: Hsla) -> Hsla {
+    let rgb = |color: Hsla| {
+        let c = color.to_rgb();
+        [f64::from(c.r), f64::from(c.g), f64::from(c.b)]
+    };
+    if crate::tone::contrast([1.; 3], rgb(ground)) >= 4.5 {
+        white(1.)
+    } else {
+        black(1.)
+    }
+}
+
 pub fn white(opacity: f32) -> Hsla {
     Hsla {
         h: 0.0,

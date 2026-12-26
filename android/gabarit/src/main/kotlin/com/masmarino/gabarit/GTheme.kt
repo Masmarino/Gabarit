@@ -260,7 +260,13 @@ internal fun gColorsOn(base: GColors, spec: GGroundSpec, tone: GGroundTone, cust
         glassShadow = tone.shade.copy(alpha = k.shadow), glassShadowNear = tone.shade.copy(alpha = k.shadowNear),
         liquidShadow = tone.shade.copy(alpha = k.liquidShadow), glassHollow = tone.shade.copy(alpha = k.hollow),
     )
-    return if (!custom) glassed else glassed.copy(textPrimary = ink, textSecondary = ink2, textDiscret = ink3)
+    if (!custom) return glassed
+    val inked = glassed.copy(textPrimary = ink, textSecondary = ink2, textDiscret = ink3)
+    if (!spec.isAmbience) return inked
+    // Under an ambience, what is painted opaque takes the cards' tone and the ground's, never the plain theme's grey.
+    val seen = glassed.groundVeil.compositeOver(spec.middle).copy(alpha = 1f)
+    return inked.copy(background = seen, sidebar = seen, surface = lerp(seen, ink.copy(alpha = 1f), 0.02f),
+        hairline = lerp(seen, ink.copy(alpha = 1f), 0.14f))
 }
 
 /**
@@ -273,9 +279,14 @@ fun GColors.withAccent(tone: GAccentTone): GColors = copy(
     primary = tone.accent, primaryHover = lerp(tone.accent, tone.onAccent, 0.15f), onPrimary = tone.onAccent,
 )
 
-/** The ground's middle, opaque: its stops' middle (what lies under an opaque surface, a popup's). */
+/**
+ * The ground's middle, opaque: its stops' middle (what lies under an opaque surface, a popup's); an ambience's, whose
+ * colours take the corners, is their mean, as on Apple and GPUI.
+ */
 internal val GGroundSpec.middle: Color
-    get() = if (stops.size == 1) stops[0] else if (stops.size % 2 == 1) stops[stops.size / 2]
+    get() = if (isAmbience) stops.size.let { n -> Color(stops.sumOf { it.red.toDouble() }.toFloat() / n,
+        stops.sumOf { it.green.toDouble() }.toFloat() / n, stops.sumOf { it.blue.toDouble() }.toFloat() / n) }
+    else if (stops.size == 1) stops[0] else if (stops.size % 2 == 1) stops[stops.size / 2]
     else lerp(stops[stops.size / 2 - 1], stops[stops.size / 2], 0.5f)
 
 /** Whether the system asks for reduced motion (animations off, or their scale at 0). */

@@ -159,7 +159,7 @@ private struct GMenuField<Value: Hashable>: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array(options.enumerated()), id: \.element.value) { index, option in
-                        GMenuRow(title: option.title, checked: option.value == selection, highlighted: highlighted == index) {
+                        GPickerRow(title: option.title, checked: option.value == selection, highlighted: highlighted == index) {
                             choose(option.value)
                         }
                         // The pointer moves the keyboard's line too: one lit line.
@@ -208,7 +208,7 @@ private struct GMenuField<Value: Hashable>: View {
 }
 
 /// A line of a choice's list: its name, a rust tick if it is the current choice, the veil on hover.
-private struct GMenuRow: View {
+private struct GPickerRow: View {
     let title: String
     let checked: Bool
     var highlighted = false

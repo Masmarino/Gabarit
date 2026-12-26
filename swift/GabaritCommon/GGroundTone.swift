@@ -59,6 +59,32 @@ public struct GGroundSpec: Sendable, Hashable {
     }
 }
 
+// MARK: The ambience
+
+public extension GGroundSpec {
+    private static let ambienceName = "ambience"
+
+    /// The ground of an ambience the user chose (5.2): 1 to 4 colours, from the top left to the bottom right, the first
+    /// also its light; the same on every platform, so that a choice shared between devices looks the same on each. With
+    /// three or four, each colour takes a corner (`corners`); one or two make a gradient at 135°. Nil without a colour.
+    static func ambience(_ colors: [GRGBA], dark: Bool, accent: GRGBA? = nil) -> GGroundSpec? {
+        guard let first = colors.first else { return nil }
+        let spec = GGroundSpec(name: ambienceName, mode: dark ? .dark : .light, kind: .tinted, angle: 135, stops: Array(colors.prefix(4)),
+                               light: GGroundLight(color: first, x: 0.12, y: 0.04, radius: 0.6, strength: 0.4),
+                               glass: GRGBA(hex: dark ? 0x161C24 : 0xFFFFFF))
+        return accent.map { spec.withAccent($0) } ?? spec
+    }
+
+    /// An ambience's four corners (top left, top right, bottom left, bottom right), when it has three colours or more.
+    var corners: [GRGBA]? {
+        guard name == Self.ambienceName, stops.count >= 3 else { return nil }
+        if stops.count > 3 { return Array(stops.prefix(4)) }
+        let (b, c) = (stops[1], stops[2])
+        func at(_ x: Double, _ y: Double) -> Double { x + (y - x) * 0.35 }
+        return stops + [GRGBA(red: at(c.red, b.red), green: at(c.green, b.green), blue: at(c.blue, b.blue), alpha: 1)]
+    }
+}
+
 /// A ground's tone: the veil laid over the whole ground (the glass's colour at `veil`), the ink and the opacities of
 /// its secondary (`ink2`) and discreet (`ink3`) steps, the liquid glass's white, the colour of the shadows.
 public struct GGroundTone: Sendable, Hashable {

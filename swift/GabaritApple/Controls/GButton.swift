@@ -23,6 +23,28 @@ public extension View {
         background(tint?.opacity(0.12) ?? .clear, in: shape)
             .gCardDepth(shape)
     }
+
+    /// A card of content glass at the cards' own radius (5.2). Already in a glass (`gInGlass`): nothing more, never a
+    /// card in a card.
+    func gContentCard() -> some View { modifier(GContentCard()) }
+
+    /// A content glass that carries rows (5.2): those that were cards no longer are.
+    func gGlassBlock() -> some View {
+        environment(\.gInGlass, true).gGlass(.regular)
+    }
+}
+
+public extension EnvironmentValues {
+    /// Set in a content glass, or on the ground where no card is wanted: `gContentCard` draws nothing.
+    @Entry var gInGlass = false
+}
+
+private struct GContentCard: ViewModifier {
+    @Environment(\.gInGlass) private var inGlass
+
+    func body(content: Content) -> some View {
+        if inGlass { content } else { content.gSurface(RoundedRectangle(cornerRadius: GRadius.glass, style: .continuous)) }
+    }
 }
 
 /// What a Gabarit button is drawn in: the liquid glass (4.1), or 4.0's solid faces.

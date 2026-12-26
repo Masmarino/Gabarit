@@ -103,10 +103,24 @@ pub(crate) fn raised_layers(radius: Pixels, on_ink: bool, live: Live, cx: &App) 
     let colors = &cx.theme().colors;
     if cx.theme().flat {
         // Flat (5.0): no volume, no light, no shade; a hover lays a trace of ink (white on a dark button), a press more.
-        let trace = |opacity: f32| if on_ink { white(opacity * 1.5) } else { alpha(Hsla { a: 1., ..colors.ink }, opacity) };
+        let trace = |opacity: f32| {
+            if on_ink {
+                white(opacity * 1.5)
+            } else {
+                alpha(
+                    Hsla {
+                        a: 1.,
+                        ..colors.ink
+                    },
+                    opacity,
+                )
+            }
+        };
         return vec![
-            live.layer(1, overlay(radius).bg(trace(0.06)), 0.0, 1.0, 0.0).into_any_element(),
-            live.layer(5, overlay(radius).bg(trace(0.12)), 0.0, 0.0, 1.0).into_any_element(),
+            live.layer(1, overlay(radius).bg(trace(0.06)), 0.0, 1.0, 0.0)
+                .into_any_element(),
+            live.layer(5, overlay(radius).bg(trace(0.12)), 0.0, 0.0, 1.0)
+                .into_any_element(),
         ];
     }
     let top_light = if on_ink {
@@ -271,9 +285,26 @@ pub fn surface_card(radius: Pixels, cx: &App) -> Div {
         .child(inner(div()).border_b_1().border_color(colors.relief_shade))
 }
 
+/// The rim of a media (a picture, a video) in its frame (5.2): laid **over** it, at the frame's radius. A border on the
+/// frame itself would let the picture out of its inner corners.
+pub fn rim(radius: f32, color: Hsla) -> Div {
+    div()
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+        .rounded(px(radius))
+        .border_1()
+        .border_color(color)
+}
+
 /// A slight hollow, for what holds a value (a field, a track): an inner shadow from the top edge (`gHollow`).
 pub fn hollow(strength: f32) -> BoxShadow {
-    let strength = if crate::theme::is_flat() { 0. } else { strength };
+    let strength = if crate::theme::is_flat() {
+        0.
+    } else {
+        strength
+    };
     BoxShadow::new(px(0.), px(1.), black(strength))
         .blur_radius(px(1.5))
         .inset()

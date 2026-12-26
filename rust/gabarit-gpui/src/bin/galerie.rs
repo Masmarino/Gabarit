@@ -951,6 +951,21 @@ impl Gallery {
                         )
                         .section(
                             GFormSection::new()
+                                .header("Menu")
+                                .row(
+                                    GMenuRow::new("menu-roles", "Roles")
+                                        .icon("shield")
+                                        .value("4")
+                                        .on_click(|_, _, _| {}),
+                                )
+                                .row(
+                                    GMenuRow::new("menu-bell", "Notifications")
+                                        .icon("bell")
+                                        .on_click(|_, _, _| {}),
+                                ),
+                        )
+                        .section(
+                            GFormSection::new()
                                 .header("Members")
                                 .header_icon("user")
                                 .footer("They can leave at any time.")

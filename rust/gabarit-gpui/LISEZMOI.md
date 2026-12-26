@@ -19,11 +19,17 @@ carte graphique : la base de l'app de bureau SkollN (Windows, Linux, Mac). Le re
 | `src/text_field.rs`     | `GTextInput` (l'état), `GTextField` (titre et cadre), `GFieldFrame` : une ligne ou plusieurs.             |
 | `src/form.rs`           | `GForm`, `GFormSection`, `GFormRowButton`, `GLabeledContent`, `GFormButtons`, `GPageTitle`, les mesures. |
 | `src/sheet.rs`          | `GSheet` (verre épais, sans contour) et `GSheetTitle`.                                                    |
+| `src/hover.rs`          | Le survol (5.2) : `GHover` (voile, atténuation) et `GPurpose` : valider devient vert, supprimer rouge, blanc ou noir selon le contraste. |
+| `src/icon_button.rs`    | `GIconButton` : une petite action en bout de ligne ou de barre, son nom en bulle d'aide.                 |
+| `src/menu_row.rs`, `src/row_action.rs` | `GMenuRow` (ouvre une page), `GRowAction` (une action dans une carte), `GSettingRow`.       |
+| `src/keyboard.rs`       | L'anneau du focus et la touche Tab (`GReachable`, `tab_navigation`).                                     |
+| `src/corners.rs`        | Les coins arrondis de ce qui touche un bord : rangée, colonne, image, cadre bordé.                        |
+| `src/zoom.rs`, `src/volume.rs` | L'ouverture d'une bulle depuis sa pointe ; `GVolumeSlider`.                                        |
 | `src/menu.rs`           | `GMenu` (carte, sections, sous-menus, raccourcis, clavier), `GContextMenu` (clic droit), `GMenuButton`.   |
 | `src/bars.rs`           | `GWindowHeader`, `GBarTitle`, `GNavTabs`, `GPageBand`, `GRailItem`, `GSidebarRow` : sur le sol, ou sur le cadre sombre (`framed()`). |
 | `src/feedback.rs`       | `GBadge`, `GBanner`, `GToastCenter`, bulle d'aide, `GSkeleton`, `GTypingDots`, `GEmptyState`, `GUnreadBadge`. |
 | `src/list.rs`           | `GLongList` (la liste virtualisée, sa barre de défilement), `GMessageRow`, `GInsetList` (sans séparateurs). |
-| `src/avatar.rs`         | `GAvatar` : initiales sur la couleur de la personne, non-lus, présence.                                   |
+| `src/avatar.rs`         | `GAvatar` : photo ou initiales sur la couleur de la personne, anneau, non-lus, présence (`GPresence`), à deux.                                   |
 | `src/bin/galerie.rs`    | La galerie : tous les composants, en clair et en sombre, sur le sol (`--ground aurore` : une ambiance).   |
 | `fonts/`, `icons/`      | IBM Plex (SIL OFL, copie de celles de GabaritApple) ; les icônes Phosphor utiles (MIT), et quatre dessinées pour Gabarit. |
 | `correctifs/`           | `gpui-pre-wgpu` corrigé : les émojis en couleur sous Linux (voir « Les correctifs de GPUI »).                |

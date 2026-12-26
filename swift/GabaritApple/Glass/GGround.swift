@@ -240,7 +240,12 @@ struct GGroundPaint: View {
         GeometryReader { geometry in
             let size = geometry.size
             ZStack {
-                LinearGradient(stops: stops, startPoint: line(in: size).start, endPoint: line(in: size).end)
+                if let corners = spec.corners {
+                    MeshGradient(width: 2, height: 2, points: [[0, 0], [1, 0], [0, 1], [1, 1]], colors: corners.map { Color($0) },
+                                 smoothsColors: false)
+                } else {
+                    LinearGradient(stops: stops, startPoint: line(in: size).start, endPoint: line(in: size).end)
+                }
                 let light = spec.light
                 if light.strength > 0 {
                     RadialGradient(stops: [.init(color: Color(light.color.opacity(light.strength)), location: 0),

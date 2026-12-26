@@ -72,4 +72,28 @@ class GGroundTest {
         assertEquals(250, GMotion.millis["smooth"])
         assertTrue(GMotion.pageRise > 0f)
     }
+
+    /** 5.2: an ambience's colours take its corners (the same rule on every platform). */
+    @Test
+    fun anAmbienceTakesItsCorners() {
+        val (a, b, c, d) = listOf(Color(0xFFFF0000), Color(0xFF00FF00), Color(0xFF0000FF), Color(0xFF204060))
+        assertEquals(listOf(a, b, c, d), GGroundSpec.ambience(listOf(a, b, c, d), dark = true)!!.corners)
+        val last = GGroundSpec.ambience(listOf(a, b, c), dark = false)!!.corners!!.last()
+        assertEquals(0.35f, last.green, 0.01f)
+        assertEquals(0.65f, last.blue, 0.01f)
+        assertNull(GGroundSpec.ambience(listOf(a, b), dark = true)!!.corners)
+        assertNull("a ground of Gabarit's stays a gradient", GGrounds.aurore.corners)
+        assertNull(GGroundSpec.ambience(emptyList(), dark = true))
+    }
+
+    /** 5.2: under an ambience, an opaque surface takes the ground's tone (the mean of its colours), not the theme's grey. */
+    @Test
+    fun anAmbienceTintsTheOpaqueSurfaces() {
+        val spec = GGroundSpec.ambience(listOf(Color(0xFF905850), Color(0xFF504890), Color(0xFF207080), Color(0xFF202850)), dark = true)!!
+        assertEquals((0x90 + 0x50 + 0x20 + 0x20) / 4f / 255f, spec.middle.red, 0.01f)
+        val colors = gColorsOn(GDarkColors, spec, gToneOf(spec), custom = true)
+        assertTrue(colors.surface != GDarkColors.surface && colors.background != GDarkColors.background)
+        assertEquals(1f, colors.surface.alpha, 0f)
+        assertTrue(GLuminance.contrast(GLuminance.rgb(colors.textPrimary), GLuminance.rgb(colors.surface)) >= 4.5)
+    }
 }
