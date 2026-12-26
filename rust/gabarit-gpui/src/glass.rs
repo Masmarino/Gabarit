@@ -1192,6 +1192,43 @@ impl RenderOnce for GCard {
     }
 }
 
+/// A group laid on the system's own glass (a menu bar panel in macOS's Liquid Glass): a light wash of the ink, no glass
+/// of its own nor shadow, which would hide what the system shows through.
+#[derive(IntoElement)]
+pub struct GPane {
+    base: Div,
+    children: Vec<AnyElement>,
+}
+
+impl GPane {
+    pub fn new(cx: &App) -> Self {
+        GPane {
+            base: gpui::div()
+                .rounded(px(radius::GLASS))
+                .bg(alpha(cx.theme().colors.text_primary, 0.06)),
+            children: Vec::new(),
+        }
+    }
+}
+
+impl Styled for GPane {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        self.base.style()
+    }
+}
+
+impl ParentElement for GPane {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements)
+    }
+}
+
+impl RenderOnce for GPane {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        self.base.children(self.children)
+    }
+}
+
 /// A panel of content glass (`GGlass`): `GGlass::regular().p(px(20.)).child(…)`. Radius `radius::GLASS`; children and
 /// styles as a `div`'s.
 #[derive(IntoElement)]

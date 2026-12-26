@@ -49,7 +49,9 @@ pub use feedback::{
     GBadge, GBanner, GEmptyState, GSkeleton, GToastCenter, GTone, GTypingDots, GUnreadBadge,
 };
 pub use form::{GForm, GFormButtons, GFormRowButton, GFormSection, GLabeledContent, GPageTitle};
-pub use glass::{GCard, GGlass, GGlassButton, GGlassDensity, GGlassTabs, GLiquidGlass, GMaterial};
+pub use glass::{
+    GCard, GGlass, GGlassButton, GGlassDensity, GGlassTabs, GLiquidGlass, GMaterial, GPane,
+};
 pub use ground::{GBackdrop, GGround, GGroundPaint};
 pub use hover::{GHover, GHoverBox, GPurpose};
 pub use icon_button::GIconButton;
