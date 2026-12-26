@@ -1200,6 +1200,26 @@ internal fun Modifier.gGlassSlice(first: Boolean, last: Boolean, density: GGlass
         density == GGlassDensity.Regular -> colors.glassRegular
         else -> colors.glassThick
     }
+    if (GStyle.flat) {
+        // As a flat card (`gGlass`): the same fill, and the whole card's hairline cut to the slice.
+        val fill = gFlatFill(density)
+        val flatLine = gFlatLine()
+        return this.drawWithCache {
+            val path = shape.createOutline(size, layoutDirection, this).path()
+            val radius = r.toPx()
+            val line = 1.dp.toPx()
+            val card = Path().apply {
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(line / 2, if (first) line / 2 else -radius * 2, size.width - line / 2,
+                    if (last) size.height - line / 2 else size.height + radius * 2, androidx.compose.ui.geometry.CornerRadius(radius)))
+            }
+            onDrawBehind {
+                clipPath(path) {
+                    drawRect(fill)
+                    drawPath(card, flatLine, style = Stroke(line))
+                }
+            }
+        }
+    }
     val shadows = when {
         !last -> emptyList()
         nested -> gNestedCardShadows()
