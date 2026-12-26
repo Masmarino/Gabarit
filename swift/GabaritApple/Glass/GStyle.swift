@@ -115,7 +115,6 @@ struct GFlatRoundButtonStyle: ButtonStyle {
             .contentShape(Circle())
     }
 }
-#endif
 
 extension GGroundSpec {
     /// What the flat surfaces are made from: the glass colour, except on a tinted ambiance, whose glass colour is a
@@ -135,3 +134,4 @@ extension GRGBA {
         GRGBA(red: red + (other.red - red) * amount, green: green + (other.green - green) * amount, blue: blue + (other.blue - blue) * amount, alpha: 1)
     }
 }
+#endif
