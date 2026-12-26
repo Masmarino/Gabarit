@@ -22,3 +22,4 @@
 "Esc" = "Échap";
 "Nothing matches." = "Rien ne correspond.";
 "%@: %@" = "%1$@ : %2$@";
+"Clear the search" = "Effacer la recherche";

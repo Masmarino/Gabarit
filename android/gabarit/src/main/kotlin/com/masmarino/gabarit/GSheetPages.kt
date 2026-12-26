@@ -65,7 +65,8 @@ import androidx.compose.ui.unit.sp
 
 /** Gabarit's own words on the bars of 5.2, in the app's language (`LocalGWords`). */
 @Immutable
-data class GWords(val close: String = "Close", val back: String = "Back", val save: String = "Save", val on: String = "On")
+data class GWords(val close: String = "Close", val back: String = "Back", val save: String = "Save", val on: String = "On",
+                  val clear: String = "Clear the search")
 
 val LocalGWords = staticCompositionLocalOf { GWords() }
 

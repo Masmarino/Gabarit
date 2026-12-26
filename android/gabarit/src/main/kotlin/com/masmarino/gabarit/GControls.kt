@@ -86,6 +86,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -665,21 +666,48 @@ fun GSearchField(value: String, onValueChange: (String) -> Unit, modifier: Modif
     val colors = G.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(GRadius.pill)
     BasicTextField(value, onValueChange, described.fillMaxWidth(), singleLine = true, interactionSource = interaction,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke() }),
         textStyle = G.type.body.copy(color = colors.ink), cursorBrush = SolidColor(colors.accent),
         decorationBox = { field ->
-            Row(Modifier.fillMaxWidth().heightIn(min = GControlMetrics.height).gLiquidGlass(shape)
-                .then(if (focused) Modifier.border(1.5.dp, colors.accent, shape) else Modifier)
-                .padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GIcon("magnifyingglass", size = 15f, color = colors.ink2)
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty() && prompt.isNotEmpty()) Text(prompt, style = G.type.body, color = colors.ink2, maxLines = 1)
-                    field()
-                }
-            }
+            GSearchFrame(value.isEmpty(), prompt, focused, null, field)
         })
+}
+
+/** The same search, holding its cursor (5.2: a filter added puts it after); `onClear`: the cross that empties it. */
+@Composable
+fun GSearchField(value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, modifier: Modifier = Modifier, prompt: String = "",
+                 onClear: (() -> Unit)? = null, onSubmit: (() -> Unit)? = null) {
+    val colors = G.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    BasicTextField(value, onValueChange, modifier.semantics { if (prompt.isNotEmpty()) contentDescription = prompt }.fillMaxWidth(),
+        singleLine = true, interactionSource = interaction,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke() }),
+        textStyle = G.type.body.copy(color = colors.ink), cursorBrush = SolidColor(colors.accent),
+        decorationBox = { field -> GSearchFrame(value.text.isEmpty(), prompt, focused, onClear, field) })
+}
+
+/** The search's pill: the magnifying glass, the text or its placeholder, the cross once something is written. */
+@Composable
+private fun GSearchFrame(empty: Boolean, prompt: String, focused: Boolean, onClear: (() -> Unit)?, field: @Composable () -> Unit) {
+    val colors = G.colors
+    val shape = RoundedCornerShape(GRadius.pill)
+    Row(Modifier.fillMaxWidth().heightIn(min = GControlMetrics.height).gLiquidGlass(shape)
+        .then(if (focused) Modifier.border(1.5.dp, colors.accent, shape) else Modifier)
+        .padding(start = 14.dp, end = if (onClear != null && !empty) 4.dp else 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GIcon("magnifyingglass", size = 15f, color = colors.ink2)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (empty && prompt.isNotEmpty()) Text(prompt, style = G.type.body, color = colors.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            field()
+        }
+        if (onClear != null && !empty) {
+            Box(Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClear), contentAlignment = Alignment.Center) {
+                GIcon("xmark", LocalGWords.current.clear, Modifier.size(16.dp), tint = colors.ink2)
+            }
+        }
+    }
 }
 
 /**

@@ -620,7 +620,7 @@ rows). The menus and the headed sheets (5.2): `GMenuRow` (a menu's row that open
 `GChevron`); `gHeadedSheet(title:summary:…)` and `gHeadedPage` (the round cross or the way back, the `GValidation` at
 the top right with its refusal, the large title that scrolls and shrinks into the bar, a sheet as tall as its content),
 in a `GSheetNavigation`; `gValidation`, `gCloseCross`, `gLargeTitle`, `gTitleFollows`, `gSmallTitleOnScroll`,
-`GSheetList`; `gBubbleRim`. What an app gives only to its main columns reads `gHeaded`.
+`GSheetList`; `gBubbleRim`; `GSearchField`. What an app gives only to its main columns reads `gHeaded`.
 
 Android (Jetpack Compose) is in `android/`: the `gabarit` library, the iPhone's components at the finger's sizes
 (`GTheme`, `G.colors`, `G.type`; `GButton`, `GIconButton`, `GCloseButton`, `GToggleRow`, `GTextField`,
