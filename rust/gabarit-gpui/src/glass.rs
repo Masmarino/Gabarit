@@ -1528,7 +1528,9 @@ impl GGlassTabs {
 impl RenderOnce for GGlassTabs {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.theme().colors;
-        let tab_radius = px(radius::PILL);
+        // Concentric with the track: its corner less the inset. The track's own corner would round a small tab to a pill.
+        const INSET: f32 = 3.;
+        let tab_radius = px(radius::PILL - INSET);
         let hover = alpha(colors.ink, 0.06);
         // Where each tab lies in the track, measured at the last frame (as `GNavTabs`'s line): the open tab's lens is
         // one glass that slides from tab to tab on the spring of what moves (`motion::SHARED`). Before the first
@@ -1556,8 +1558,8 @@ impl RenderOnce for GGlassTabs {
             crate::motion::spring_to(
                 div()
                     .absolute()
-                    .top(px(3.))
-                    .bottom(px(3.))
+                    .top(px(INSET))
+                    .bottom(px(INSET))
                     .shadow(GMaterial::liquid().shadows(cx))
                     .rounded(tab_radius)
                     .child(glass),
@@ -1594,7 +1596,7 @@ impl RenderOnce for GGlassTabs {
             .flex_none()
             .items_center()
             .gap(px(2.))
-            .p(px(3.))
+            .p(px(INSET))
             .when(!self.icons.is_empty(), |this| this.w_full())
             .children(self.tabs.into_iter().enumerate().map(|(index, title)| {
                 let current = index == self.selected;
