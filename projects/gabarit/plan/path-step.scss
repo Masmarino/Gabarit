@@ -1,5 +1,4 @@
 @use '../src/lib/tokens/a11y';
-@use '../src/lib/tokens/glass';
 
 :host {
   --path: var(--color, var(--accent));
@@ -55,7 +54,6 @@
   }
 
   :host([data-state='here']) & {
-    box-shadow: 0 0 6px var(--path);
   }
 }
 

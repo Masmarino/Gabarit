@@ -38,7 +38,7 @@ describe('Card — link mode', () => {
       /:host:has\(> \.gbt-card\[data-selected\]\) \{ --gbt-card-focus-offset: -5px; \}/,
     )
     expect(card).toContain(
-      ':host:has(> .gbt-card__header .gbt-card__link:hover) > .gbt-card[data-link] { background: var(--gbt-glass-thick);',
+      ':host:has(> .gbt-card__header .gbt-card__link:hover) > .gbt-card[data-link] { @include glass.glass-hover;',
     )
   })
 

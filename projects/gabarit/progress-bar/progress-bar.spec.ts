@@ -13,7 +13,6 @@ import { ProgressBar } from './progress-bar'
       [share]="0.75"
       from="var(--color-success-vivid-base)"
       height="10"
-      glow="6"
     />
   </div>`,
 })

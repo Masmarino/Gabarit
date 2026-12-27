@@ -27,9 +27,9 @@
   flex-shrink: 0;
   width: 1rem;
   height: 1rem;
-  border: 1.5px solid var(--border-color);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: var(--gbt-glass-thin, transparent);
+  background: var(--bg-principal);
   transition:
     background-color 0.15s ease-out,
     border-color 0.15s ease-out;
@@ -60,10 +60,10 @@
 
   input {
     position: absolute;
-    inset: -1.5px;
+    inset: -1px;
     margin: 0;
-    width: calc(100% + 3px);
-    height: calc(100% + 3px);
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
     appearance: none;
     border-radius: inherit;
     background: transparent;
@@ -89,11 +89,11 @@
 }
 
 .gbt-checkbox:hover:not(:has(input:disabled)) .gbt-checkbox__box {
-  box-shadow: 0 0 0 3px var(--bg-hover);
+  border-color: var(--text-discret);
 }
 
 .gbt-checkbox:active:not(:has(input:disabled)) .gbt-checkbox__box {
-  box-shadow: 0 0 0 3px var(--bg-press);
+  background-image: linear-gradient(var(--bg-press), var(--bg-press));
 }
 
 .gbt-checkbox__hint {

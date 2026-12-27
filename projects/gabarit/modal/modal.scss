@@ -51,7 +51,7 @@
   display: inline-flex;
   background: none;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--site-border-radius);
   color: var(--text-discret);
   cursor: pointer;
   transition:
@@ -84,7 +84,7 @@
     min-height: 44px;
     margin-block: -0.75rem;
     margin-inline-end: -0.75rem;
-    border-radius: 999px;
+    border-radius: var(--site-border-radius);
   }
 }
 

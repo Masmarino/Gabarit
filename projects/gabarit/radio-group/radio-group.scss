@@ -59,11 +59,11 @@
 }
 
 .gbt-radio-group__option:hover:not(:has(input:disabled)) input {
-  box-shadow: 0 0 0 3px var(--bg-hover);
+  filter: brightness(0.92);
 }
 
 .gbt-radio-group__option:active:not(:has(input:disabled)) input {
-  box-shadow: 0 0 0 3px var(--bg-press);
+  filter: brightness(0.84);
 }
 
 .gbt-radio-group__error {

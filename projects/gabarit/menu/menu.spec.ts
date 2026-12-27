@@ -168,6 +168,18 @@ describe('Menu', () => {
     elsewhere.remove()
   })
 
+  it('stays open when the focused item goes away, its entries just loaded', () => {
+    const fixture = setup()
+    trigger(fixture).click()
+    fixture.detectChanges()
+
+    const list = fixture.nativeElement.querySelector('[role="menu"]')
+    list.dispatchEvent(new FocusEvent('focusout', { relatedTarget: null, bubbles: true }))
+    fixture.detectChanges()
+
+    expect(trigger(fixture).getAttribute('aria-expanded')).toBe('true')
+  })
+
   it('positions the list to the right of the trigger when align is end', () => {
     @Component({
       standalone: true,

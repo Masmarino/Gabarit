@@ -2,20 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   inject,
   input,
   signal,
   viewChild,
 } from '@angular/core'
-import { followPageScroll } from '@masmarino/gabarit/floating-panel'
+import { type PopupPosition, followPageScroll, placePopup } from '@masmarino/gabarit/floating-panel'
 
 export type PopoverAlign = 'start' | 'end'
-
-interface PopoverPosition {
-  top: string
-  left: string | null
-  right: string | null
-}
 
 let nextPopoverId = 0
 
@@ -36,6 +32,8 @@ let nextPopoverId = 0
 })
 export class Popover {
   private readonly elementRef = inject(ElementRef<HTMLElement>)
+  private readonly injector = inject(Injector)
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel')
   private readonly triggerSlot = viewChild<ElementRef<HTMLElement>>('triggerSlot')
 
   align = input<PopoverAlign>('start')
@@ -45,12 +43,13 @@ export class Popover {
   private readonly isOpen = signal(false)
   readonly open = this.isOpen.asReadonly()
 
-  protected readonly position = signal<PopoverPosition | null>(null)
+  protected readonly position = signal<PopupPosition | null>(null)
 
   toggle(): void {
     this.isOpen.update((value) => !value)
     if (this.isOpen()) {
       this.updatePosition()
+      afterNextRender(() => this.updatePosition(), { injector: this.injector })
     }
   }
 
@@ -84,11 +83,7 @@ export class Popover {
       return
     }
     const rect = trigger.getBoundingClientRect()
-    this.position.set(
-      this.align() === 'end'
-        ? { top: `${rect.bottom + 6}px`, left: null, right: `${window.innerWidth - rect.right}px` }
-        : { top: `${rect.bottom + 6}px`, left: `${rect.left}px`, right: null },
-    )
+    this.position.set(placePopup(rect, this.align(), this.panel()?.nativeElement))
   }
 
   protected handleClickOutside(event: MouseEvent): void {

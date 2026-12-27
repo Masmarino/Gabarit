@@ -120,23 +120,16 @@
 
   @include control.pressable(-2px);
 
-  &[aria-current] {
-    @include glass.liquid-glass;
-    background: var(--gbt-nav-active-bg, var(--gbt-glass-liquid));
+  &[aria-current],
+  &[aria-current]:hover {
+    @include glass.selected;
+    background: var(--gbt-nav-active-bg, var(--gbt-glass-selected));
     color: var(--gbt-nav-active-text, var(--text-primary));
     font-weight: 600;
-    box-shadow:
-      inset 2px 0 0 var(--gbt-nav-active-mark, transparent),
-      var(--gbt-depth-liquid);
+    box-shadow: inset 2px 0 0 var(--gbt-nav-active-mark, transparent);
 
     > gbt-icon {
       color: glass.$accent;
-    }
-
-    &:hover {
-      background:
-        linear-gradient(var(--bg-hover), var(--bg-hover)),
-        var(--gbt-nav-active-bg, var(--gbt-glass-liquid));
     }
   }
 }
@@ -298,14 +291,12 @@
   @include glass.glass;
 
   &--thin {
-    background: var(--gbt-glass-thin);
+    @include glass.glass(thin);
   }
 
   &--thick {
-    background: var(--gbt-glass-thick);
+    @include glass.glass(thick);
   }
-
-  @include glass.dense-when-asked;
 }
 
 .gbt-liquid-glass {
@@ -320,7 +311,7 @@
   min-height: var(--gbt-control-height-sm);
   padding: 0.25rem 0.875rem;
   border: none;
-  border-radius: glass.$radius-pill;
+  border-radius: 999px;
   font-family: var(--font-family);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -329,12 +320,11 @@
   white-space: nowrap;
   cursor: pointer;
   @include glass.liquid-thin;
-  box-shadow: glass.$liquid-rims, glass.$nested-float;
   color: var(--text-primary);
   @include glass.liquid-motion;
 
   &:hover:not(:disabled) {
-    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+    @include glass.glass-hover;
   }
 
   &:active:not(:disabled) {
@@ -356,6 +346,5 @@
   &[aria-checked='true'],
   &--selected {
     @include glass.prominent-glass(glass.$chosen-tint);
-    box-shadow: glass.$liquid-rims;
   }
 }

@@ -15,7 +15,7 @@
   color: var(--text-primary);
 
   &:hover:not(:disabled) {
-    background: var(--ground, var(--bg-hover));
+    background: var(--ground, var(--bg-row-hover));
   }
 
   &:active:not(:disabled) {

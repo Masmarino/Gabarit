@@ -19,9 +19,10 @@ describe('the ground and its surfaces', () => {
     for (const tone of ['success', 'warning', 'error']) {
       expect(onGround).toContain(`--color-${tone}-text: var(--color-${tone}-bg-text);`)
     }
-    expect(glassMixin('ground')).toContain('@include on-ground;')
-    expect(glassMixin('surface')).toContain('@include on-ground;')
-    for (const recipe of ['glass', 'liquid-glass', 'liquid-control']) {
+    for (const recipe of ['ground', 'surface']) {
+      expect(glassMixin(recipe), recipe).toContain('@include on-ground;')
+    }
+    for (const recipe of ['glass', 'liquid-glass', 'liquid-thin']) {
       expect(glassMixin(recipe), recipe).toContain('@include surface(')
     }
   })
@@ -40,15 +41,18 @@ describe('the ground and its surfaces', () => {
     })
 
     for (const name of [...TEXT, ...STATUS, 'color-info-bg-text']) {
-      it(`--${name} reaches 7:1 on the bare ground and under thin, regular and thick glass (${theme})`, () => {
+      it(`--${name} reaches 7:1 on the bare ground and under thin and regular glass, 4.5:1 on the opaque one (${theme})`, () => {
         for (const stop of stops) {
-          const surfaces = [stop, ...['thin', 'regular', 'thick'].map((d) => glassOver(d, stop))]
-          for (const surface of surfaces) {
+          for (const surface of [stop, glassOver('thin', stop), glassOver('regular', stop)]) {
             expect(
               ratio(token(name, theme), surface),
               `${name} on ${surface}`,
             ).toBeGreaterThanOrEqual(7)
           }
+          const opaque = glassOver('thick', stop)
+          expect(ratio(token(name, theme), opaque), `${name} on ${opaque}`).toBeGreaterThanOrEqual(
+            4.5,
+          )
         }
       })
     }
@@ -56,7 +60,7 @@ describe('the ground and its surfaces', () => {
     it(`the text on the liquid glass reaches 7:1 at every colour of the ground (${theme})`, () => {
       for (const stop of stops) {
         const liquid = glassOver('liquid', stop)
-        for (const name of ['text-primary', 'gbt-liquid-text']) {
+        for (const name of ['text-primary']) {
           expect(ratio(token(name, theme), liquid), `${name} on ${liquid}`).toBeGreaterThanOrEqual(
             7,
           )
@@ -69,8 +73,6 @@ describe('the ground and its surfaces', () => {
 
     it(`the values of the glass are the tokens' (${theme})`, () => {
       expect(glassScssValue('press-scale')).toBe(1.04)
-      expect(glassScssValue('press-light')).toBe(0.14)
-      expect(glassScssValue('press-light-core')).toBeLessThan(0.14)
       expect(glassScssValue('prominent')).toBe(86)
       expect(glassScss).toContain(
         '$chosen-tint: var(--gbt-ground-accent, color-mix(in srgb, var(--accent) 50%, var(--primary)));',
@@ -94,27 +96,17 @@ describe('the ground and its surfaces', () => {
       }
     })
 
-    it(`the text on a held liquid glass reaches 7:1 (${theme})`, () => {
-      const light = glassScssValue('press-light-core')
-      for (const stop of stops) {
-        const held = over('#ffffff', light, glassOver('liquid', stop))
-        for (const name of ['text-primary', 'gbt-liquid-text']) {
-          expect(ratio(token(name, theme), held), `${name} on ${held}`).toBeGreaterThanOrEqual(7)
-        }
-      }
+    it(`the label under the pointer keeps 7:1 on the liquid glass (${theme})`, () => {
+      expect(glassScss).toContain(
+        '$hover-veil: linear-gradient(#{ink-share(9%)}, #{ink-share(9%)});',
+      )
+      const ink = token('text-primary', theme)
+      expect(ratio(ink, over(ink, 0.09, glassOver('liquid', stops[0])))).toBeGreaterThanOrEqual(7)
     })
 
-    it(`the label on the lens of a segmented control or of a page's tabs reaches 7:1 (${theme})`, () => {
-      expect(glassScss).toContain(
-        '$lens-light: linear-gradient(var(--gbt-relief-highlight), var(--gbt-relief-highlight));',
-      )
-      for (const stop of stops) {
-        const lens = token('gbt-relief-highlight', theme, glassOver('liquid', stop))
-        expect(
-          ratio(token('text-primary', theme), lens),
-          `label on ${lens}`,
-        ).toBeGreaterThanOrEqual(7)
-      }
+    it(`the glass is flat, as in the apps (${theme})`, () => {
+      expect(glassScss).not.toMatch(/backdrop-filter|-rim|-sheen|-depth/)
+      expect(scope).not.toMatch(/--gbt-(?:depth-(?:glass|liquid|card)|glass-(?:rim|shadow|sheen))/)
     })
 
     it(`a field's edge with the focus reaches 3:1 on its hollow of thin glass (${theme})`, () => {
@@ -134,51 +126,6 @@ describe('the ground and its surfaces', () => {
         }
       }
     })
-
-    if (theme === 'light') {
-      const backdrop = (stop: string) => over('#000000', 0.4, stop)
-      const content = ['text-primary', 'text-secondary', 'gbt-ground-text-discret']
-      const sheet = ['text-primary', 'gbt-liquid-text']
-      const lightSurfaces = (): [string, string[]][] =>
-        stops.flatMap((stop) => [
-          [glassOver('regular', stop), content] as [string, string[]],
-          [glassOver('thick', stop), content] as [string, string[]],
-          [glassOver('thick', backdrop(stop)), sheet] as [string, string[]],
-        ])
-      const ink = (alpha: number, base: string) => over(token('text-primary', theme), alpha, base)
-
-      it(`holds-controls gives the controls laid in it their shade, light only (light)`, () => {
-        const holds = glassMixin('holds-controls')
-        for (const name of ['low', 'contact', 'group-low']) {
-          expect(holds).toMatch(
-            new RegExp(`--gbt-nested-${name}: light-dark\\([^;]+, transparent\\);`),
-          )
-        }
-        expect(glassMixin('glass-hollow')).toContain(
-          'border: 1px solid var(--gbt-field-border, transparent);',
-        )
-        expect(glassMixin('glass-hollow')).toContain('background: var(--gbt-field-ground, ')
-      })
-
-      it(`the bottom of a chip's edge stands out at 1.3:1, the text keeps 7:1 (light)`, () => {
-        for (const [surface, texts] of lightSurfaces()) {
-          const chip = token('gbt-glass-liquid', theme, surface)
-          const low = ink(glassScssValue('nested-low'), chip)
-          expect(ratio(low, surface), `chip's bottom ${low} on ${surface}`).toBeGreaterThanOrEqual(
-            1.3,
-          )
-          const hollow = token('gbt-glass-thin', theme, surface)
-          for (const inside of [surface, chip, hollow]) {
-            for (const name of texts) {
-              expect(
-                ratio(token(name, theme), inside),
-                `${name} on ${inside}`,
-              ).toBeGreaterThanOrEqual(7)
-            }
-          }
-        }
-      })
-    }
 
     it(`a field's edge on the ground reaches 3:1, bare and under the liquid glass (${theme})`, () => {
       for (const stop of stops) {

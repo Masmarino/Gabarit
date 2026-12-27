@@ -27,9 +27,8 @@
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: glass.$radius-pill;
+    border-radius: calc(#{glass.$radius-pill} - 3px);
     @include glass.liquid-control;
-    background-image: glass.$lens-light;
     pointer-events: none;
 
     &--glides {
@@ -47,7 +46,7 @@
     appearance: none;
     background: none;
     border: none;
-    border-radius: glass.$radius-pill;
+    border-radius: calc(#{glass.$radius-pill} - 3px);
     min-height: var(--gbt-control-height-md);
     padding: 0.5rem 1.125rem;
     font-size: 0.9375rem;
@@ -83,8 +82,6 @@
     &,
     &:active {
       background: none;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
       box-shadow: none;
       transition: color var(--site-transition-fast);
 

@@ -48,8 +48,7 @@
 
   &--open,
   &--open:hover:not(:disabled) {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent);
+    @include glass.glass-hollow-focus;
   }
 
   &:disabled {
@@ -94,7 +93,7 @@
   height: 24px;
   background: none;
   border: none;
-  border-radius: 50%;
+  border-radius: glass.$radius-pill;
   color: var(--text-secondary);
   cursor: pointer;
 
@@ -146,7 +145,7 @@
   height: 28px;
   background: none;
   border: none;
-  border-radius: 999px;
+  border-radius: glass.$radius-pill;
   color: var(--text-secondary);
   cursor: pointer;
 
@@ -171,7 +170,7 @@
   padding: 0 6px;
   background: none;
   border: none;
-  border-radius: 999px;
+  border-radius: glass.$radius-pill;
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;

@@ -149,7 +149,7 @@ describe('ListRow', () => {
 
   it('has hover and focus-within backgrounds, and no motion under prefers-reduced-motion', () => {
     const scss = readStylesheet('list-row/list-row.scss')
-    expect(scss).toMatch(/&:hover,\s*&:focus-within\s*\{\s*background:\s*var\(--bg-hover\)/)
+    expect(scss).toMatch(/&:hover,\s*&:focus-within\s*\{\s*background:\s*var\(--bg-row-hover\)/)
     expect(scss).toMatch(
       /prefers-reduced-motion:\s*reduce\)\s*\{\s*\.gbt-list-row\s*\{\s*transition:\s*none/,
     )

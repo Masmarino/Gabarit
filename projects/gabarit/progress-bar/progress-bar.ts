@@ -13,7 +13,6 @@ import { ChangeDetectionStrategy, Component, computed, input, numberAttribute } 
     '[style.--height.px]': 'height()',
     '[style.--color]': 'color()',
     '[style.--from]': 'from()',
-    '[style.--glow.px]': 'glow()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -25,7 +24,6 @@ export class ProgressBar {
   color = input<string | null>(null)
   /** Starts a gradient towards `color`. */
   from = input<string | null>(null)
-  glow = input(0, { transform: numberAttribute })
 
   protected readonly percent = computed(() => {
     const share = this.share()

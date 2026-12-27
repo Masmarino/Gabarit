@@ -13,7 +13,7 @@
 
 @mixin veil {
   &:hover {
-    background: var(--bg-hover);
+    background: var(--bg-row-hover);
   }
 
   &:active {

@@ -76,7 +76,7 @@ $easing: cubic-bezier(0.34, 1.56, 0.64, 1);
     background: transparent;
   }
   &::-webkit-scrollbar-thumb {
-    background: var(--bg-hover);
+    background: var(--bg-row-hover);
     border-radius: 3px;
   }
 }
@@ -101,7 +101,10 @@ $easing: cubic-bezier(0.34, 1.56, 0.64, 1);
   cursor: pointer;
   transition: background 0.12s $easing-std;
 
-  &:hover,
+  &:hover {
+    background: var(--bg-row-hover);
+  }
+
   &--active {
     background: var(--bg-hover);
   }

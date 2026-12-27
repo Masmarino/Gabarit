@@ -1,4 +1,3 @@
-@use '../src/lib/tokens/a11y';
 @use '../src/lib/tokens/glass';
 
 :host {
@@ -6,7 +5,7 @@
   display: flex;
   flex-direction: column;
   @include glass.floating-glass;
-  border-radius: 18px;
+  border-radius: var(--site-border-radius);
 }
 
 .gbt-pointed-panel__point {

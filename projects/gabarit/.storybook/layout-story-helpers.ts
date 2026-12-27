@@ -33,7 +33,7 @@ export const inContentArea = componentWrapperDecorator(
 )
 
 const cardStyle =
-  'border-radius: var(--gbt-radius-glass); background: var(--gbt-glass-regular); backdrop-filter: var(--gbt-glass-blur); box-shadow: var(--gbt-glass-rim-light), var(--gbt-depth-glass); overflow: hidden;'
+  'border-radius: var(--gbt-radius-glass); background: var(--gbt-glass-regular); box-shadow: inset 0 0 0 1px var(--gbt-line); overflow: hidden;'
 const cardHeaderStyle =
   'display: flex; align-items: center; gap: 0.5rem; min-height: 38px; color: var(--text-primary); font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.5rem;'
 const cardBodyStyle =

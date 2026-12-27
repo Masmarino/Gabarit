@@ -116,7 +116,7 @@
   margin-top: 0.3125rem;
   background: none;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--site-border-radius);
   color: var(--text-secondary);
   cursor: pointer;
   transition: color var(--site-transition-fast);

@@ -12,8 +12,6 @@
 }
 
 :host(.gbt-cover--raised) {
-  box-shadow: var(--site-shadow-sm);
-
   &::after {
     content: '';
     position: absolute;

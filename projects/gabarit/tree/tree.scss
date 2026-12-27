@@ -1,5 +1,6 @@
 @use '../src/lib/tokens/a11y';
 @use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
 
 $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -20,7 +21,7 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
 
   &:hover {
-    background: var(--bg-hover);
+    background: var(--bg-row-hover);
   }
 
   &:active {
@@ -32,9 +33,7 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   &[aria-selected='true'] {
-    background: var(--gbt-glass-thick);
-    box-shadow: var(--gbt-glass-rim-light);
-    color: var(--text-primary);
+    @include glass.selected;
     font-weight: 600;
 
     @media (prefers-contrast: more) {
@@ -53,12 +52,12 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   height: 20px;
   background: none;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--site-border-radius-sm);
   color: var(--text-secondary);
   cursor: pointer;
 
   &:hover {
-    background: var(--bg-hover);
+    background: var(--bg-row-hover);
     color: var(--text-primary);
   }
 

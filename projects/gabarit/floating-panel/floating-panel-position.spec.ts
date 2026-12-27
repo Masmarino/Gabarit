@@ -1,6 +1,6 @@
 import { Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { floatingPanelAnchor, followPageScroll } from './floating-panel-position'
+import { floatingPanelAnchor, followPageScroll, placePopup } from './floating-panel-position'
 
 function trigger(rect: Partial<DOMRect>): HTMLElement {
   const el = document.createElement('button')
@@ -79,5 +79,40 @@ describe('followPageScroll', () => {
     document.body.dispatchEvent(new Event('scroll', { bubbles: false }))
 
     expect(panel.follows).toBe(0)
+  })
+})
+
+describe('placePopup', () => {
+  const at = (rect: Partial<DOMRect>) => trigger(rect).getBoundingClientRect()
+  const panel = (offsetWidth: number, offsetHeight: number) =>
+    ({ offsetWidth, offsetHeight }) as HTMLElement
+
+  it('opens below the trigger, on the side asked for', () => {
+    const rect = at({ top: 20, bottom: 50, left: 100, right: 400 })
+    expect(placePopup(rect, 'start', panel(200, 100))).toEqual({
+      top: '56px',
+      left: '100px',
+      right: null,
+    })
+    expect(placePopup(rect, 'end', panel(200, 100))).toEqual({
+      top: '56px',
+      left: null,
+      right: `${window.innerWidth - 400}px`,
+    })
+  })
+
+  it('opens above the trigger at the bottom of the window', () => {
+    const bottom = window.innerHeight - 10
+    const rect = at({ top: bottom - 30, bottom, left: 100, right: 200 })
+    expect(placePopup(rect, 'start', panel(200, 100)).top).toBe(`${bottom - 30 - 6 - 100}px`)
+  })
+
+  it('stays within the sides of the window', () => {
+    const rect = at({ top: 20, bottom: 50, left: 180, right: 220 })
+    expect(placePopup(rect, 'end', panel(300, 100)).left).toBe('8px')
+    const right = window.innerWidth - 10
+    expect(placePopup(at({ left: right - 30, right }), 'start', panel(300, 100)).left).toBe(
+      `${window.innerWidth - 8 - 300}px`,
+    )
   })
 })

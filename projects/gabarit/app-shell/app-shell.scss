@@ -33,7 +33,7 @@ $bar: var(--gbt-shell-bar, 4rem);
     top: 0;
     z-index: 1040;
     padding: 0.5rem 0.75rem;
-    border-radius: 999px;
+    border-radius: var(--site-border-radius);
     background: var(--primary);
     color: var(--text-on-primary);
     font-size: 0.875rem;
@@ -165,17 +165,17 @@ $bar: var(--gbt-shell-bar, 4rem);
     height: 2.25rem;
     padding: 0;
     border: none;
-    border-radius: 50%;
+    border-radius: var(--site-border-radius);
     @include glass.liquid-glass;
     cursor: pointer;
     transition: background var(--site-transition-fast);
 
     &:hover {
-      background: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--gbt-glass-liquid);
+      @include glass.glass-hover;
     }
 
     &:active {
-      background: linear-gradient(var(--bg-press), var(--bg-press)), var(--gbt-glass-liquid);
+      @include glass.liquid-pressed;
       color: var(--text-primary);
     }
 

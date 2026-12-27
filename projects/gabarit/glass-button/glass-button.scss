@@ -20,7 +20,7 @@
   color: var(--text-secondary);
 
   &:hover {
-    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+    @include glass.glass-hover;
     color: var(--text-primary);
   }
 

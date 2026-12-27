@@ -1,4 +1,3 @@
-@use '../src/lib/tokens/a11y';
 @use '../src/lib/tokens/glass';
 
 :host {
@@ -8,7 +7,7 @@
   min-height: 34px;
   padding: 5px 6px 5px 16px;
   @include glass.glass(regular);
-  border-radius: 22px;
+  border-radius: var(--site-border-radius);
 
   &:hover {
     background-image: linear-gradient(var(--bg-hover), var(--bg-hover));

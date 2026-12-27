@@ -149,7 +149,7 @@
   height: var(--gbt-alert-close);
   background: none;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--site-border-radius);
   color: currentColor;
   opacity: 0.7;
   cursor: pointer;

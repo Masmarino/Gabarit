@@ -15,11 +15,11 @@
 
   border: solid transparent;
   border-width: 5px 8px;
-  border-radius: 16px;
+  border-radius: var(--gbt-radius-row);
   background-clip: padding-box;
 
   &:hover {
-    background-color: var(--bg-hover);
+    background-color: var(--bg-row-hover);
   }
 
   &:active {

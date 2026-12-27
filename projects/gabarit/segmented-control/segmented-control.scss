@@ -30,9 +30,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: glass.$radius-pill;
+  border-radius: calc(#{glass.$radius-pill} - 2px);
   @include glass.liquid-control;
-  background-image: glass.$lens-light;
   pointer-events: none;
 
   &--glides {
@@ -55,7 +54,7 @@
   background: none;
   border: none;
   position: relative;
-  border-radius: glass.$radius-pill;
+  border-radius: calc(#{glass.$radius-pill} - 2px);
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
@@ -93,8 +92,6 @@
   &:hover:not(:disabled),
   &:active:not(:disabled) {
     background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
     box-shadow: none;
     transform: none;
     transition: color 0.12s cubic-bezier(0.4, 0, 0.2, 1);
@@ -107,6 +104,10 @@
 
 .gbt-segmented-control--tinted {
   background: var(--bg-track);
+
+  .gbt-segmented-control__option {
+    color: var(--text-primary);
+  }
 }
 
 .gbt-segmented-control--sm .gbt-segmented-control__option {

@@ -8,7 +8,7 @@
   margin: 0 12px;
   padding: 12px;
   @include glass.glass(thick);
-  border-radius: 14px;
+  border-radius: var(--site-border-radius);
 }
 
 .gbt-composer-gate__head {

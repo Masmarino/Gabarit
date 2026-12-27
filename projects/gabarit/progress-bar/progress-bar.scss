@@ -12,7 +12,6 @@
   height: 100%;
   background: linear-gradient(90deg, var(--from, var(--done)), var(--done));
   border-radius: inherit;
-  box-shadow: 0 0 var(--glow) var(--done);
 
   @media (prefers-reduced-motion: no-preference) {
     transition: width 0.2s ease-out;

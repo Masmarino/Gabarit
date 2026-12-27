@@ -1,5 +1,5 @@
 @use '../src/lib/tokens/a11y';
-@use '../src/lib/tokens/depth';
+@use '../src/lib/tokens/glass';
 
 :host {
   display: block;
@@ -30,22 +30,21 @@
   height: var(--gbt-control-height-md);
   flex-shrink: 0;
   padding: 0;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-principal);
+  border: 0;
+  border-radius: glass.$radius-pill;
+  @include glass.liquid-glass;
   color: var(--text-secondary);
   cursor: pointer;
-  @include depth.raised;
   transition: background var(--site-transition-fast);
 
   &:hover {
     color: var(--text-primary);
-    @include depth.surface-hover;
+    @include glass.glass-hover;
   }
 
   &:active {
     color: var(--text-primary);
-    @include depth.surface-sunk;
+    @include glass.liquid-pressed;
   }
 
   &:focus-visible {

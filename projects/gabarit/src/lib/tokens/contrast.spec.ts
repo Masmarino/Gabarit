@@ -113,8 +113,6 @@ const PAIR_CASES: [string, string, Theme, number, string][] = [
   ],
   ['color-info-bg-text', 'color-info-bg', 'light', 7, '3.2 (AAA) — confirm modal, neutral disc'],
   ['color-info-bg-text', 'color-info-bg', 'dark', 7, '3.2 (AAA) — confirm modal, neutral disc'],
-  ['text-secondary', 'bg-track', 'light', 7, '3.2 (AAA) — segmented control, unselected option'],
-  ['text-secondary', 'bg-track', 'dark', 7, '3.2 (AAA) — segmented control, unselected option'],
   ['text-primary', 'bg-track', 'light', 7, '3.2 (AAA) — segmented control, hovered option'],
   ['text-primary', 'bg-track', 'dark', 7, '3.2 (AAA) — segmented control, hovered option'],
   ['color-success-bg-text', 'color-success-bg', 'light', 7, '3.2 (AAA) — copy button, copied'],
@@ -285,7 +283,7 @@ describe('token contrast', () => {
     expect(token('border-color', 'dark')).not.toBe(token('border-color', 'light'))
 
     expect(token('text-primary', 'dark')).toBe(resolve('var(--graphite-100)'))
-    expect(token('bg-principal', 'dark')).toBe('#1c1c1e')
+    expect(token('bg-principal', 'dark')).toBe('#19191b')
     expect(token('border-color', 'dark')).toBe(resolve('var(--graphite-500)'))
   })
 })

@@ -1,9 +1,12 @@
 import re
 
 from .source import AMBIANCES, GLASS, HEADER, KINDS, PALETTE, TOKENS, css_name, resolve
-from .tone import ACCENT, ACCENTS, EDGE_MINIMUM, ROLES, TEXT_MINIMUM, ambiance_ink, glass_roles, hexa_opacity
+from .tone import ACCENT, ACCENTS, EDGE_MINIMUM, ROLES, TEXT_MINIMUM, TONES, ambiance_ink, glass_roles, hexa_opacity, laid, rgb
 
-APPS_ONLY = ("glassRim", "glassRimEdge", "liquidRim", "liquidRimSoft")
+# The web draws the glass flat, as GPUI does: a share of ink and a line, no rim, no sheen, no shadow.
+APPS_ONLY = ("glassRim", "glassRimEdge", "liquidRim", "liquidRimSoft", "glassRimTop", "glassRimBottom", "glassSheen",
+             "liquidRimTop", "liquidRimBottom", "liquidSheen", "glassShadow", "glassShadowNear", "liquidShadow",
+             "glassThin", "glassRegular", "glassThick", "glassLiquid", "glassHollow")
 
 
 def web_palette() -> str:
@@ -25,16 +28,11 @@ def css_rgba(value: str) -> str:
 
 
 def web_geometry(text: str) -> str:
-    def css(shadow: dict, rise: float = 0) -> str:
-        return f"{shadow['x']:g}px {shadow['y'] + rise:g}px {(shadow['radius'] + 2 * rise) * 2:g}px"
+    floating = TOKENS["shadows"]["floating"]
+    shadow = (f"{floating['x']:g}px {floating['y']:g}px {floating['radius']:g}px "
+              f"{css_rgba(floating['color'])}")
+    return text.replace("{floating}", shadow)
 
-    shadows = TOKENS["shadows"]
-    return (text.replace("{card}", css(shadows["card"]))
-            .replace("{raised}", css(shadows["raised"]))
-            .replace("{raisedHover}", css(shadows["raised"], 1))
-            .replace("{bar}", css(shadows["bar"]))
-            .replace("{barColor}", css_rgba(shadows["bar"]["color"]))
-            .replace("{barSoft}", css_rgba(f"{shadows['bar']['color'].split('/')[0]}/0.09")))
 
 
 def web_depth(key: str) -> list[str]:
@@ -53,10 +51,42 @@ def css_ground(ambiance: dict) -> str:
             f"\n    linear-gradient({ambiance['angle']:g}deg, {stops})")
 
 
+GLASS_SHARES = {"glass-thin": 0.04, "glass-hollow": 0.05, "glass-nested": 0.05, "glass-liquid-thin": 0.06,
+                "glass-regular": 0.07, "glass-liquid-nested": 0.08}
+OPAQUE_SHARE, TINTED_SHARE, SELECTED_SHARE = 0.07, 0.02, 0.10
+
+
+def glass_base(name: str) -> tuple:
+    """What an opaque glass is made of: the glass colour, or on a tinted ground what is seen through its veil."""
+    ambiance = AMBIANCES[name]
+    glass = rgb(ambiance["glass"])
+    if ambiance["kind"] != "tinted":
+        return glass
+    stops = [rgb(stop) for stop in ambiance["stops"]]
+    mean = tuple(sum(channel) / len(stops) for channel in zip(*stops))
+    return laid(glass, TONES[name]["veil"], mean)
+
+
+def web_materials(name: str) -> dict:
+    """The glasses of GPUI's `GMaterial::tint`: a share of ink over the ground, or over the opaque glass."""
+    ink = ambiance_ink(AMBIANCES[name])
+
+    def opaque(share: float) -> str:
+        return "#" + "".join(f"{round(c * 255):02x}" for c in laid(rgb(ink), share, glass_base(name)))
+
+    if AMBIANCES[name]["kind"] == "tinted":
+        materials = {glass: opaque(TINTED_SHARE) for glass in (*GLASS_SHARES, "glass-thick", "glass-liquid")}
+    else:
+        materials = {glass: css_rgba(hexa_opacity(ink, share)) for glass, share in GLASS_SHARES.items()}
+        materials |= {glass: opaque(OPAQUE_SHARE) for glass in ("glass-thick", "glass-liquid")}
+    return materials | {"glass-selected": css_rgba(hexa_opacity(ink, SELECTED_SHARE))}
+
+
 def web_ambiance(name: str) -> list[str]:
     roles = glass_roles(name)
     lines = [f"  --gbt-ground:{css_ground(AMBIANCES[name])};"]
     lines += [f"  --gbt-{css_role(role)}: {css_rgba(value)};" for role, value in roles.items() if role not in APPS_ONLY]
+    lines += [f"  --gbt-{glass}: {value};" for glass, value in web_materials(name).items()]
     if name in ACCENTS:
         a = ACCENTS[name]
         lines += [f"  --gbt-ground-accent: {css_rgba(a['accent'])};",
@@ -106,24 +136,10 @@ def css_role(role: str) -> str:
 
 
 def web_glass(key: str) -> list[str]:
-    g, shadow = GLASS, GLASS["shadow"]
     lines = ["", ]
     lines += web_ambiance(key)
-    lines += [f"  --gbt-glass-blur: blur({g['blur']['content']}px) saturate({g['saturation']['content']:g});",
-              f"  --gbt-liquid-blur: blur({g['blur']['liquid']}px) saturate({g['saturation']['liquid']:g}) "
-              f"brightness({g['brightness']['liquid']:g});",
-              f"  --gbt-radius-glass: {TOKENS['radius']['glass']}px;", f"  --gbt-radius-row: {TOKENS['radius']['row']}px;",
-              f"  --gbt-space-page: {TOKENS['spacing']['page']}px;", f"  --gbt-space-gap: {TOKENS['spacing']['gap']}px;",
-              "  --gbt-glass-rim-light:",
-              "    inset 0 1px 0 var(--gbt-glass-rim-top), inset 0 -1px 0 var(--gbt-glass-rim-bottom),",
-              "    inset 0 9px 9px -8px var(--gbt-glass-sheen), inset 0 -7px 7px -6px var(--gbt-glass-sheen);",
-              "  --gbt-depth-glass:",
-              f"    0 {shadow['y']}px {shadow['blur']}px {shadow['spread']}px var(--gbt-glass-shadow), "
-              f"0 {shadow['nearY']}px {shadow['nearBlur']}px {shadow['nearSpread']}px var(--gbt-glass-shadow-near);",
-              "  --gbt-depth-liquid:",
-              "    inset 0 1px 0 var(--gbt-liquid-rim-top), inset 0 -1px 0 var(--gbt-liquid-rim-bottom),",
-              "    inset 0 9px 9px -8px var(--gbt-liquid-sheen), inset 0 -7px 7px -6px var(--gbt-liquid-sheen),",
-              f"    0 {shadow['liquidY']}px {shadow['liquidBlur']}px {shadow['liquidSpread']}px var(--gbt-liquid-shadow);"]
+    lines += [f"  --gbt-radius-glass: {TOKENS['radius']['glass']}px;", f"  --gbt-radius-row: {TOKENS['radius']['row']}px;",
+              f"  --gbt-space-page: {TOKENS['spacing']['page']}px;", f"  --gbt-space-gap: {TOKENS['spacing']['gap']}px;"]
     return lines
 
 

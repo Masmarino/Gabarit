@@ -4,7 +4,7 @@ import { SkeletonList } from './skeleton-list'
 
 const inCard = componentWrapperDecorator(
   (story) =>
-    `<div style="box-sizing:border-box;max-width:36rem;margin:1rem;border-radius:var(--gbt-radius-glass);background:var(--gbt-glass-regular);backdrop-filter:var(--gbt-glass-blur);box-shadow:var(--gbt-glass-rim-light), var(--gbt-depth-glass);overflow:hidden">${story}</div>`,
+    `<div style="box-sizing:border-box;max-width:36rem;margin:1rem;border-radius:var(--gbt-radius-glass);background:var(--gbt-glass-regular);box-shadow: inset 0 0 0 1px var(--gbt-line);overflow:hidden">${story}</div>`,
 )
 
 const meta: Meta<SkeletonList> = {

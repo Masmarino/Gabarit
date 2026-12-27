@@ -34,11 +34,8 @@
 
 // No backdrop filter reaches a range's thumb: it is a pseudo-element.
 @mixin liquid-thumb {
-  border-color: transparent;
-  background: glass.$press-glow, var(--gbt-glass-regular);
-  box-shadow:
-    var(--gbt-depth-liquid),
-    0 1px 4px var(--gbt-liquid-shadow);
+  background: var(--gbt-glass-liquid);
+  box-shadow: glass.$line;
 
   @media (prefers-reduced-motion: no-preference) {
     scale: glass.$press-scale;
@@ -47,8 +44,6 @@
   @media (prefers-reduced-transparency: reduce) {
     border-color: glass.$accent;
     background: var(--gbt-knob);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
@@ -75,23 +70,22 @@ input[type='range'] {
   &::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 999px;
-    box-shadow: var(--gbt-depth-hollow);
     background: linear-gradient(
       to right,
       glass.$accent 0%,
       glass.$accent var(--gbt-slider-fill),
-      var(--border-color) var(--gbt-slider-fill),
-      var(--border-color) 100%
+      var(--bg-track) var(--gbt-slider-fill),
+      var(--bg-track) 100%
     );
   }
 
   &::-webkit-slider-thumb {
     box-sizing: border-box;
-    width: 18px;
-    height: 18px;
-    margin-top: -7px;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
     background: var(--gbt-knob);
-    border: 1px solid var(--border-color);
+    border: 1px solid color-mix(in srgb, var(--border-color) 50%, transparent);
     border-radius: 50%;
     box-shadow: var(--gbt-depth-knob);
     appearance: none;
@@ -104,7 +98,7 @@ input[type='range'] {
   }
 
   &:not(:disabled):hover::-webkit-slider-thumb {
-    border-color: var(--text-discret);
+    border-color: var(--border-color);
     box-shadow: var(--gbt-depth-knob-hover);
   }
 
@@ -119,30 +113,28 @@ input[type='range'] {
   &::-moz-range-track {
     height: 4px;
     border-radius: 999px;
-    box-shadow: var(--gbt-depth-hollow);
-    background: var(--border-color);
+    background: var(--bg-track);
   }
 
   &::-moz-range-progress {
     height: 4px;
     border-radius: 999px;
     background: glass.$accent;
-    box-shadow: glass.$glow;
   }
 
   &::-moz-range-thumb {
     box-sizing: border-box;
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     background: var(--gbt-knob);
-    border: 1px solid var(--border-color);
+    border: 1px solid color-mix(in srgb, var(--border-color) 50%, transparent);
     border-radius: 50%;
     box-shadow: var(--gbt-depth-knob);
     cursor: pointer;
   }
 
   &:not(:disabled):hover::-moz-range-thumb {
-    border-color: var(--text-discret);
+    border-color: var(--border-color);
     box-shadow: var(--gbt-depth-knob-hover);
   }
 

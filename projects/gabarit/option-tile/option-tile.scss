@@ -1,5 +1,4 @@
 @use '../src/lib/tokens/a11y';
-@use '../src/lib/tokens/glass';
 
 :host {
   display: inline-block;
@@ -27,7 +26,7 @@ label {
   text-align: center;
 
   &:hover {
-    background: var(--bg-hover);
+    background: var(--bg-row-hover);
   }
 
   &:active {

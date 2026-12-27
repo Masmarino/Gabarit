@@ -11,12 +11,12 @@
   height: 36px;
   padding: 0 14px;
   @include glass.glass-hollow;
-  border-radius: 999px;
+  border-radius: glass.$radius-pill;
   color: var(--text-secondary);
   font-size: 0.875rem;
 
   &:hover {
-    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+    @include glass.glass-hollow-hover;
   }
 
   &:focus-within {
@@ -62,7 +62,7 @@ button {
   @include control.bare-button;
 
   display: inline-flex;
-  border-radius: 50%;
+  border-radius: var(--site-border-radius-sm);
 
   &:hover {
     color: var(--text-primary);

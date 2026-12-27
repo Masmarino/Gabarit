@@ -29,11 +29,11 @@
 }
 
 :host([data-link]) .gbt-stat-tile:hover {
-  background: var(--gbt-glass-thick);
+  @include glass.glass-hover;
 }
 
 :host([data-link]) .gbt-stat-tile:active {
-  box-shadow: var(--gbt-glass-rim-light);
+  background-image: linear-gradient(var(--bg-press), var(--bg-press));
 }
 
 .gbt-stat-tile__label {

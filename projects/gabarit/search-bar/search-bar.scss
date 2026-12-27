@@ -37,10 +37,7 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
 
   &--open {
     width: $trigger-width-open;
-    background: var(--gbt-glass-thick);
-    box-shadow:
-      0 0 0 2px glass.$focus-ring,
-      var(--gbt-depth-liquid);
+    @include glass.glass-hollow-focus;
   }
 }
 
@@ -82,7 +79,7 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   padding: 0;
   background: transparent;
   border: none;
-  border-radius: var(--gbt-radius-chip, 999px);
+  border-radius: var(--gbt-radius-chip, var(--site-border-radius-sm));
   color: var(--text-secondary);
   cursor: pointer;
   transition:
@@ -118,7 +115,7 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   height: $toggle-size;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--site-border-radius);
   background: none;
   color: var(--text-primary);
   cursor: pointer;
@@ -138,8 +135,8 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   padding: 0;
   background: transparent;
   border: none;
-  border-radius: calc(var(--gbt-radius-search, 999px) - 1px) 0 0
-    calc(var(--gbt-radius-search, 999px) - 1px);
+  border-radius: calc(var(--gbt-radius-search, var(--site-border-radius)) - 1px) 0 0
+    calc(var(--gbt-radius-search, var(--site-border-radius)) - 1px);
   color: var(--text-secondary);
   cursor: pointer;
   transition:
@@ -266,7 +263,7 @@ $easing-std: cubic-bezier(0.4, 0, 0.2, 1);
   margin-left: auto;
   padding: 1px 7px;
   background: var(--bg-hover);
-  border-radius: var(--gbt-radius-badge, 999px);
+  border-radius: var(--gbt-radius-badge, var(--site-border-radius));
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);

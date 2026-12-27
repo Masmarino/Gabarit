@@ -10,7 +10,9 @@
   background: var(--bg-principal);
   border: 1px solid var(--gbt-hairline);
   border-radius: 10px;
-  box-shadow: var(--site-shadow-md);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 10%),
+    0 2px 4px -2px rgb(0 0 0 / 10%);
   color: var(--text-primary);
   font-size: 0.75rem;
   pointer-events: none;

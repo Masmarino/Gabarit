@@ -236,11 +236,11 @@
         },
         {
           "name": "bg-principal",
-          "value": "slate0"
+          "value": "#f4f4f5"
         },
         {
           "name": "bg-panel",
-          "value": "slate50"
+          "value": "#f0f1f2"
         },
         {
           "name": "bg-hover",
@@ -320,7 +320,7 @@
         },
         {
           "name": "color-success-text",
-          "value": "patina700"
+          "value": "#0d5a41"
         },
         {
           "name": "color-success-hover",
@@ -332,7 +332,7 @@
         },
         {
           "name": "color-success-bg-text",
-          "value": "patina800"
+          "value": "#0c513b"
         },
         {
           "name": "color-success-vivid-base",
@@ -347,7 +347,7 @@
         },
         {
           "name": "color-warning-text",
-          "value": "amber700"
+          "value": "#734404"
         },
         {
           "name": "color-warning-hover",
@@ -378,7 +378,7 @@
         },
         {
           "name": "color-error-text",
-          "value": "red750"
+          "value": "#902b26"
         },
         {
           "name": "color-error-hover",
@@ -390,7 +390,7 @@
         },
         {
           "name": "color-error-bg-text",
-          "value": "red800"
+          "value": "#822822"
         },
         {
           "name": "color-error-vivid-base",
@@ -405,7 +405,7 @@
         },
         {
           "name": "color-info-bg-text",
-          "value": "indigo800"
+          "value": "#283ca5"
         },
         {
           "name": "color-info-vivid-base",
@@ -447,15 +447,15 @@
         },
         {
           "name": "site-shadow-sm",
-          "value": "var(--gbt-depth-card)"
+          "value": "none"
         },
         {
           "name": "site-shadow-md",
-          "value": "0 0 0 1px var(--slate-400), {card} var(--gbt-card-shadow)"
+          "value": "0 0 0 1px var(--gbt-line)"
         },
         {
           "name": "site-shadow-lg",
-          "value": "0 0 0 1px var(--slate-400), 0 12px 32px rgba(16, 21, 28, 0.16)"
+          "value": "{floating}"
         },
         {
           "blank": true
@@ -484,11 +484,11 @@
         },
         {
           "name": "bg-principal",
-          "value": "#1c1c1e"
+          "value": "#19191b"
         },
         {
           "name": "bg-panel",
-          "value": "#161618"
+          "value": "#1d1d20"
         },
         {
           "name": "bg-hover",
@@ -496,7 +496,7 @@
         },
         {
           "name": "bg-track",
-          "value": "#2e2e32"
+          "value": "#35353a"
         },
         {
           "name": "bg-inverse",
@@ -576,7 +576,7 @@
         },
         {
           "name": "color-success-bg",
-          "value": "rgba(63, 191, 149, 0.16)"
+          "value": "rgba(63, 191, 149, 0.14)"
         },
         {
           "name": "color-success-bg-text",
@@ -634,7 +634,7 @@
         },
         {
           "name": "color-error-bg",
-          "value": "rgba(242, 133, 125, 0.16)"
+          "value": "rgba(242, 133, 125, 0.14)"
         },
         {
           "name": "color-error-bg-text",
@@ -649,7 +649,7 @@
         },
         {
           "name": "color-info-bg",
-          "value": "rgba(139, 155, 255, 0.16)"
+          "value": "rgba(139, 155, 255, 0.14)"
         },
         {
           "name": "color-info-bg-text",
@@ -695,15 +695,15 @@
         },
         {
           "name": "site-shadow-sm",
-          "value": "var(--gbt-depth-card)"
+          "value": "none"
         },
         {
           "name": "site-shadow-md",
-          "value": "0 0 0 1px rgba(205, 215, 230, 0.26), {card} var(--gbt-card-shadow)"
+          "value": "0 0 0 1px var(--gbt-line)"
         },
         {
           "name": "site-shadow-lg",
-          "value": "0 0 0 1px rgba(205, 215, 230, 0.26), 0 12px 32px rgba(0, 0, 0, 0.4)"
+          "value": "{floating}"
         },
         {
           "blank": true
@@ -714,7 +714,7 @@
         },
         {
           "name": "gbt-ground-border",
-          "value": "#7a828e"
+          "value": "#828995"
         },
         {
           "name": "gbt-liquid-text",
@@ -730,19 +730,14 @@
       "depth": {
         "roles": {
           "bg-press": "press",
-          "gbt-relief-highlight": "reliefHighlight",
-          "gbt-relief-shade": "reliefShade",
-          "gbt-card-shadow": "cardShadow"
+          "bg-row-hover": "rowHover",
+          "gbt-selected-fill": "selectedFill"
         },
         "recipes": {
-          "gbt-edge-shade": "inset 0 -1px 0 var(--gbt-relief-shade)",
-          "gbt-edge": "inset 0 1px 0 var(--gbt-relief-highlight), var(--gbt-edge-shade)",
-          "gbt-depth-card": "{card} var(--gbt-card-shadow), var(--gbt-edge)",
-          "gbt-depth-hollow": "inset 0 1px 3px rgb(0 0 0 / 0.12)",
-          "gbt-depth-knob": "0 1px 3px rgb(0 0 0 / 0.18)",
-          "gbt-depth-knob-hover": "0 1px 4px rgb(0 0 0 / 0.26)",
-          "gbt-sunk": "linear-gradient(rgb(0 0 0 / 0.13), transparent 45%)",
-          "gbt-sunk-ink": "linear-gradient(rgb(0 0 0 / 0.28), transparent 45%)",
+          "gbt-line": "color-mix(in srgb, var(--gbt-ink) 14%, transparent)",
+          "gbt-line-hover": "color-mix(in srgb, var(--gbt-ink) 34%, transparent)",
+          "gbt-depth-knob": "0 1px 1.5px rgb(0 0 0 / 0.18)",
+          "gbt-depth-knob-hover": "0 1px 2.5px rgb(0 0 0 / 0.22)",
           "gbt-knob": "linear-gradient(#ffffff, #ededed)"
         }
       }

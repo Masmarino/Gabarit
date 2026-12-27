@@ -15,11 +15,11 @@ label {
   min-height: 118px;
   padding: 16px;
   @include glass.glass(regular);
-  border-radius: 16px;
+  border-radius: var(--site-border-radius);
   cursor: pointer;
 
   &:hover {
-    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+    @include glass.glass-hover;
   }
 
   &:active {

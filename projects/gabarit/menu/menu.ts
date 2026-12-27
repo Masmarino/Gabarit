@@ -14,13 +14,7 @@ import {
   viewChild,
 } from '@angular/core'
 import { Icon } from '@masmarino/gabarit/icon'
-import { followPageScroll } from '@masmarino/gabarit/floating-panel'
-
-interface PopupPosition {
-  top: string
-  left: string | null
-  right: string | null
-}
+import { type PopupPosition, followPageScroll, placePopup } from '@masmarino/gabarit/floating-panel'
 
 @Directive({
   selector: '[gbtMenuTrigger]',
@@ -138,7 +132,7 @@ export class Menu {
 
   protected onFocusOut(event: FocusEvent): void {
     const target = event.relatedTarget as Node | null
-    if (this.open() && !this.elementRef.nativeElement.contains(target)) {
+    if (target && this.open() && !this.elementRef.nativeElement.contains(target)) {
       this.open.set(false)
     }
   }
@@ -152,11 +146,7 @@ export class Menu {
     const trigger = this.trigger()?.nativeElement
     if (!trigger) return
     const rect = trigger.getBoundingClientRect()
-    this.position.set(
-      this.align() === 'end'
-        ? { top: `${rect.bottom + 6}px`, left: null, right: `${window.innerWidth - rect.right}px` }
-        : { top: `${rect.bottom + 6}px`, left: `${rect.left}px`, right: null },
-    )
+    this.position.set(placePopup(rect, this.align(), this.list()?.nativeElement))
   }
 
   private items(): HTMLElement[] {
@@ -172,6 +162,7 @@ export class Menu {
   private focusAfterRender(target: 'first' | 'last'): void {
     afterNextRender(
       () => {
+        this.updatePosition()
         const items = this.items()
         this.focus(target === 'last' ? items.length - 1 : 0)
       },

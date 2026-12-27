@@ -16,7 +16,7 @@
   height: 40px;
   padding: 0 8px 0 14px;
   border: none;
-  border-radius: var(--gbt-radius-search, 999px);
+  border-radius: var(--gbt-radius-search, #{glass.$radius-pill});
   @include glass.liquid-glass;
   color: var(--text-secondary);
   font: inherit;
@@ -26,7 +26,7 @@
   transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
-    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+    @include glass.glass-hover;
   }
 
   &:active {

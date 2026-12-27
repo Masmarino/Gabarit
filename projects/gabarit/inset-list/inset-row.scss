@@ -20,5 +20,5 @@
 }
 
 :host(.gbt-inset-row--current) {
-  @include glass.glass(thick);
+  @include glass.selected;
 }

@@ -14,7 +14,7 @@
   --gbt-badge-py: 0.125rem;
   --gbt-badge-px: 0.5rem;
   padding: var(--gbt-badge-py) var(--gbt-badge-px);
-  border-radius: var(--gbt-radius-badge, 999px);
+  border-radius: var(--gbt-radius-badge, #{glass.$radius-pill});
   background: var(--bg-hover);
   color: var(--text-secondary);
   font-size: 0.75rem;

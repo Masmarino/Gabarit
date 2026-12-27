@@ -26,7 +26,7 @@ describe('depth', () => {
     expect(depth).toMatch(/prefers-reduced-motion: no-preference\) \{\s+transform: translateY/)
   })
 
-  it('text keeps 7:1 on a button held down, at the darkest of its shade (the top edge)', () => {
+  it('text keeps 7:1 on a filled button under the pointer', () => {
     const themes = readFileSync(join(TOKENS, '_themes.scss'), 'utf8')
     const palette = readFileSync(join(TOKENS, '_palette.scss'), 'utf8')
     const hex = (body: string, name: string): number[] => {
@@ -50,21 +50,20 @@ describe('depth', () => {
     }
     for (const mixin of ['light-tokens', 'dark-tokens']) {
       const body = new RegExp(`@mixin ${mixin} \\{([\\s\\S]*?)\\n\\}`).exec(themes)![1]
-      const shade = Number(
-        /--gbt-sunk-ink: linear-gradient\(rgb\(0 0 0 \/ ([\d.]+)\)/.exec(body)![1],
-      )
-      const under = (fill: number[]) => fill.map((c) => c * (1 - shade / 3))
+      const [hoverLight, hoverDark] = [0.1, 0.14]
+      const primary = hex(body, 'primary')
+      const veiled =
+        mixin === 'light-tokens'
+          ? primary.map((c) => c * (1 - hoverLight))
+          : primary.map((c) => c * (1 - hoverDark) + 255 * hoverDark)
+      expect(ratio(hex(body, 'text-on-primary'), veiled), mixin).toBeGreaterThanOrEqual(7)
       expect(
-        ratio(hex(body, 'text-on-primary'), under(hex(body, 'primary-hover'))),
-        mixin,
-      ).toBeGreaterThanOrEqual(7)
-      expect(
-        ratio(hex(body, 'text-on-error'), under(hex(body, 'color-error-hover'))),
+        ratio(hex(body, 'text-on-error'), hex(body, 'color-error-hover')),
         mixin,
       ).toBeGreaterThanOrEqual(7)
       const ink = hex(body, 'color-error-bg-text')
       const page = hex(body, 'bg-principal')
-      const veil = ink.map((c, i) => c * 0.12 + page[i] * 0.88)
+      const veil = ink.map((c, i) => c * 0.1 + page[i] * 0.9)
       expect(ratio(ink, veil), mixin).toBeGreaterThanOrEqual(7)
     }
   })
@@ -86,7 +85,7 @@ describe('depth', () => {
     const themes = readFileSync(join(TOKENS, '_themes.scss'), 'utf8')
     for (const mixin of ['light-tokens', 'dark-tokens']) {
       const body = new RegExp(`@mixin ${mixin} \\{([\\s\\S]*?)\\n\\}`).exec(themes)![1]
-      for (const token of ['--bg-press', '--gbt-depth-card', '--gbt-depth-hollow', '--gbt-sunk']) {
+      for (const token of ['--bg-press', '--bg-row-hover', '--gbt-line', '--gbt-depth-knob']) {
         expect(body, `${mixin} ${token}`).toContain(`${token}:`)
       }
     }
@@ -96,7 +95,7 @@ describe('depth', () => {
     const themes = readFileSync(join(TOKENS, '_themes.scss'), 'utf8')
     for (const file of STYLESHEETS) {
       for (const [, token] of source(file).matchAll(
-        /var\(\s*(--gbt-(?:depth|sheen|sunk|glow|knob|relief)[\w-]*)/g,
+        /var\(\s*(--gbt-(?:depth|glass|line|knob)(?![\w-]*#)[\w-]*)/g,
       )) {
         expect(themes, `${relative(LIB, file)} ${token}`).toContain(`${token}:`)
       }
@@ -118,7 +117,41 @@ describe('depth', () => {
     }
     const glass = readFileSync(join(LIB, 'src/lib/tokens/_glass.scss'), 'utf8')
     expect(glass).toContain('var(--gbt-field-border, transparent)')
-    expect(glass).toContain('var(--gbt-field-ground, #{ink-share(5%)})')
+    expect(glass).toContain('var(--gbt-field-ground, var(--gbt-glass-hollow))')
     expect(glass).toContain('--gbt-field-hollow,')
+  })
+
+  it('the ground is that of the apps', () => {
+    const json = JSON.parse(readFileSync(join(process.cwd(), 'tokens/gabarit.json'), 'utf8'))
+    const themes = readFileSync(join(TOKENS, '_themes.scss'), 'utf8')
+    const { light, dark } = json.semantic.apps.background
+    const grounds = [...themes.matchAll(/--bg-principal: (#[0-9a-f]{6});/g)].map(([, hex]) => hex)
+    expect(grounds).toEqual([light.toLowerCase(), dark.toLowerCase()])
+  })
+
+  it('only what floats free or shows a picture has a shadow, as in the apps', () => {
+    const lifted = [
+      'call-stage/share-panel',
+      'chat-line/chat-line',
+      'drag-preview/drag-preview',
+      'floating-assistant/drop-disc',
+      'hover-actions/hover-actions',
+      'media-shelf/media-card',
+      'media-shelf/media-header',
+      'player/now-playing',
+      'player/playing-title',
+      'profile-card/profile-card',
+      'slider/slider',
+      'story-viewer/story-card',
+      'switch/switch',
+      'volume-slider/volume-slider',
+    ]
+    const drops =
+      /box-shadow:[^;]*(?:site-shadow-lg|gbt-depth-knob|(?:^|[\s,:])(?!0 0 )-?\d+(?:px)? \d+px \d)/
+    for (const file of STYLESHEETS) {
+      const name = relative(LIB, file).replace(/\.scss$/, '')
+      const css = source(file).replace(/inset [^,;]*/g, '')
+      if (!lifted.includes(name)) expect(css, name).not.toMatch(drops)
+    }
   })
 })
