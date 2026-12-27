@@ -1,0 +1,54 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  @include glass.glass(regular);
+  border-radius: glass.$radius-glass;
+}
+
+.gbt-invitation-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.gbt-invitation-card__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  :host(.gbt-invitation-card--cancelled) & {
+    text-decoration: line-through;
+  }
+}
+
+.gbt-invitation-card__line,
+.gbt-invitation-card__note,
+.gbt-invitation-card__status {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}
+
+.gbt-invitation-card__answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+:host(.gbt-invitation-card--cancelled) .gbt-invitation-card__status {
+  color: var(--color-error-bg-text);
+}

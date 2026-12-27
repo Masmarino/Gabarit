@@ -1,0 +1,41 @@
+:host {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+circle {
+  fill: none;
+  stroke-width: var(--thickness);
+}
+
+.gbt-progress-ring__track {
+  stroke: var(--bg-track);
+}
+
+.gbt-progress-ring__done {
+  stroke: var(--color, var(--accent));
+  stroke-linecap: round;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: stroke-dasharray 0.2s ease-out;
+  }
+}
+
+:host(.gbt-progress-ring--square) .gbt-progress-ring__done {
+  stroke-linecap: butt;
+}
+
+.gbt-progress-ring__middle {
+  position: relative;
+}

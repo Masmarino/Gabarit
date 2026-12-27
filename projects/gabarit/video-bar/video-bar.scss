@@ -1,0 +1,63 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  padding: 8px 14px;
+  background: rgb(0 0 0 / 70%);
+  border-radius: 18px;
+  color: #fff;
+
+  ::ng-deep > button {
+    color: #fff;
+  }
+}
+
+span {
+  color: rgb(255 255 255 / 85%);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  background: linear-gradient(to right, #fff calc(var(--share) * 100%), rgb(255 255 255 / 30%) 0)
+    center / 100% 5px no-repeat;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(1.15);
+  }
+
+  &:active {
+    filter: brightness(0.9);
+  }
+
+  &:focus-visible {
+    @include control.ring-on-dark;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  &::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+  }
+}

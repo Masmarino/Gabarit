@@ -1,0 +1,29 @@
+:host {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  background: var(--bg-panel);
+  border: 1px solid var(--gbt-hairline);
+  border-radius: 50%;
+  box-shadow: var(--site-shadow-lg);
+  color: var(--text-primary);
+  font-size: 1.1875rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      width var(--site-transition-fast),
+      height var(--site-transition-fast);
+  }
+}
+
+:host(.gbt-drop-disc--near) {
+  width: 80px;
+  height: 80px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-principal));
+  border-color: var(--accent);
+  font-size: 1.5rem;
+}

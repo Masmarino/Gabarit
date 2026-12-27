@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  padding-bottom: 12px;
+}
+
+.gbt-media-header__cover ::ng-deep gbt-artwork {
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--glow, var(--accent)) 28%, transparent);
+}
+
+.gbt-media-header__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gbt-media-header__kind {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--gbt-font-display, var(--font-display));
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+
+.gbt-media-header__subtitle {
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.gbt-media-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+}

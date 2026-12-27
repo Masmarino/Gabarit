@@ -1,0 +1,17 @@
+"on" = "activé";
+"off" = "désactivé";
+"Close" = "Fermer";
+"%@ (Esc)" = "%@ (Échap)";
+"Back to %@ (⌘[)" = "Revenir à %@ (⌘[)";
+"Back" = "Retour";
+"Needs attention" = "À vérifier";
+"OK" = "OK";
+"Cancel" = "Annuler";
+"Save" = "Enregistrer";
+"Search" = "Rechercher";
+"Quick search" = "Recherche rapide";
+"Quick search (⌘ + K)" = "Recherche rapide (⌘ + K)";
+"Shortcut: Command K" = "Raccourci : Commande K";
+"Esc" = "Échap";
+"Nothing matches." = "Rien ne correspond.";
+"Clear the search" = "Effacer la recherche";

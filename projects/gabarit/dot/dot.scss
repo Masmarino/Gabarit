@@ -1,0 +1,11 @@
+:host {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  background: var(--color);
+  border: var(--rim) solid var(--rim-color);
+  border-radius: 50%;
+  box-shadow: 0 0 var(--glow) var(--color);
+}

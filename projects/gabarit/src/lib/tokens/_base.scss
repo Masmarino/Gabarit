@@ -1,0 +1,31 @@
+@use 'glass';
+
+// Include once, at the root of the application's global styles.
+@mixin document-base {
+  body {
+    margin: 0;
+    font-family: var(--font-family);
+    font-feature-settings: 'kern', 'liga';
+    @include glass.ground;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--gbt-font-display, var(--font-display));
+    letter-spacing: -0.005em;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--gbt-font-mono);
+  }
+
+  ::selection {
+    background: glass.$selection;
+  }
+}

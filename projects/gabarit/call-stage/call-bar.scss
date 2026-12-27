@@ -1,0 +1,11 @@
+@use '../src/lib/tokens/stage';
+
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 0;
+  background: stage.$bar;
+  border-top: 1px solid stage.$edge;
+}

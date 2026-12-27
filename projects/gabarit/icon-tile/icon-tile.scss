@@ -1,0 +1,16 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  background: var(--ground, color-mix(in srgb, var(--tint, var(--accent)) 12%, transparent));
+  border-radius: var(--radius, 50%);
+  color: var(--tint, var(--accent-text));
+}
+
+.gbt-icon-tile__figure {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

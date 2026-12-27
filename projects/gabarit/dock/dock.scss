@@ -1,0 +1,13 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 4px;
+  @include glass.floating-glass;
+  border-radius: 10px;
+}

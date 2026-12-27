@@ -1,0 +1,64 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 76px;
+}
+
+.gbt-story-person__open {
+  @include control.bare-button;
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding-block: 2px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+
+  @include control.veil;
+}
+
+.gbt-story-person__name {
+  max-width: 100%;
+  font-size: 0.6875rem;
+  @include control.ellipsis;
+}
+
+.gbt-story-person__add {
+  @include control.bare-button;
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+
+  position: absolute;
+  top: 38px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: var(--text-primary);
+  border: 2px solid var(--bg-principal);
+  border-radius: 50%;
+  color: var(--bg-principal);
+  font-size: 0.75rem;
+
+  &:hover {
+    opacity: 0.88;
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+}

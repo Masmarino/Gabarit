@@ -1,0 +1,44 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  @include glass.floating-glass;
+  border-radius: 18px;
+}
+
+.gbt-pointed-panel__point {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: solid var(--gbt-hairline);
+  border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 3px;
+
+  :host([data-side='left']) & {
+    top: var(--at, 50%);
+    left: -8px;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  :host([data-side='right']) & {
+    top: var(--at, 50%);
+    right: -8px;
+    transform: translateY(-50%) rotate(225deg);
+  }
+
+  :host([data-side='top']) & {
+    top: -8px;
+    left: var(--at, 50%);
+    transform: translateX(-50%) rotate(135deg);
+  }
+
+  :host([data-side='bottom']) & {
+    bottom: -8px;
+    left: var(--at, 50%);
+    transform: translateX(-50%) rotate(-45deg);
+  }
+}

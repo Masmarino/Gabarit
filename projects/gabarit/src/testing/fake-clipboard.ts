@@ -1,0 +1,43 @@
+/** Call `restore()` in `afterEach`, or the fake leaks into other specs. */
+export interface FakeClipboard {
+  writeText: ReturnType<typeof vi.fn>
+  execCommand: ReturnType<typeof vi.fn>
+  restore(): void
+}
+
+export interface FakeClipboardOptions {
+  clipboard?: 'available' | 'rejects' | 'absent'
+  /** `absent` removes the method, as in jsdom. */
+  execCommand?: boolean | 'absent'
+}
+
+export function installFakeClipboard(options: FakeClipboardOptions = {}): FakeClipboard {
+  const { clipboard = 'available', execCommand = 'absent' } = options
+  const nav = navigator as unknown as Record<string, unknown>
+  const doc = document as unknown as Record<string, unknown>
+  const hadClipboard = Object.getOwnPropertyDescriptor(nav, 'clipboard')
+  const hadExec = Object.getOwnPropertyDescriptor(doc, 'execCommand')
+
+  const writeText = vi.fn(() =>
+    clipboard === 'rejects' ? Promise.reject(new Error('NotAllowedError')) : Promise.resolve(),
+  )
+  const exec = vi.fn(() => execCommand === true)
+
+  if (clipboard !== 'absent') {
+    Object.defineProperty(nav, 'clipboard', { value: { writeText }, configurable: true })
+  }
+  if (execCommand !== 'absent') {
+    Object.defineProperty(doc, 'execCommand', { value: exec, configurable: true })
+  }
+
+  return {
+    writeText,
+    execCommand: exec,
+    restore() {
+      if (hadClipboard) Object.defineProperty(nav, 'clipboard', hadClipboard)
+      else Reflect.deleteProperty(nav, 'clipboard')
+      if (hadExec) Object.defineProperty(doc, 'execCommand', hadExec)
+      else Reflect.deleteProperty(doc, 'execCommand')
+    },
+  }
+}

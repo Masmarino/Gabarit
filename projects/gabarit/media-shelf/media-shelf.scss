@@ -1,0 +1,20 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: block;
+  margin-inline: calc(var(--margin, 0px) * -1);
+  overflow: auto hidden;
+  scrollbar-width: none;
+
+  &:focus-visible {
+    @include a11y.focus-ring(-2px);
+  }
+}
+
+.gbt-media-shelf__covers {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  padding: 2px var(--margin, 2px) 12px;
+}

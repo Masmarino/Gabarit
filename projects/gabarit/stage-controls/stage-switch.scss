@@ -1,0 +1,75 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/stage';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  gap: 10px;
+  border-radius: 8px;
+  color: stage.$ink;
+  font-size: 0.75rem;
+
+  &:hover {
+    opacity: 0.88;
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    @include control.ring-on-dark;
+  }
+
+  gbt-icon {
+    color: stage.$ink-2;
+    font-size: 1rem;
+  }
+}
+
+.gbt-stage-switch__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-stage-switch__detail {
+  color: stage.$ink-2;
+  font-size: 0.6875rem;
+}
+
+.gbt-stage-switch__track {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  background: stage.$edge;
+  border-radius: 999px;
+
+  &::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+  }
+}
+
+:host([aria-checked='true']) {
+  gbt-icon {
+    color: stage.$live;
+  }
+
+  .gbt-stage-switch__track {
+    justify-content: flex-end;
+    background: stage.$live-fill;
+  }
+}

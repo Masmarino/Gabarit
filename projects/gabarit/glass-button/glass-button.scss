@@ -1,0 +1,40 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  @include glass.liquid-control;
+  @include glass.liquid-motion;
+  color: var(--text-secondary);
+
+  &:hover {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+    color: var(--text-primary);
+  }
+
+  &:active {
+    @include glass.liquid-pressed;
+    color: var(--text-primary);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}

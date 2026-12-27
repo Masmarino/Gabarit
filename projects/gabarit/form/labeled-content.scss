@@ -1,0 +1,16 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  font-size: 0.8125rem;
+}
+
+.gbt-labeled-content__title {
+  flex: 1;
+  color: var(--text-primary);
+}
+
+.gbt-labeled-content__value {
+  color: var(--text-secondary);
+}

@@ -1,0 +1,38 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 89px;
+  min-height: 64px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  border-radius: 10px;
+
+  @include control.pressable;
+}
+
+.gbt-sound-tile__picture {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  font-size: 1.5rem;
+}
+
+.gbt-sound-tile__name {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

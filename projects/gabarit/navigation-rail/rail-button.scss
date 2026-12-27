@@ -1,0 +1,45 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  @include control.bare-button;
+
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+
+  @include control.pressable;
+}
+
+:host(.gbt-rail-button--large) {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: glass.$radius-md;
+  font-size: 1.125rem;
+}
+
+:host(.gbt-rail-button--on) {
+  background: var(--bg-press);
+  color: var(--text-primary);
+
+  gbt-icon {
+    color: var(--accent);
+  }
+}
+
+.gbt-rail-button__pip {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}

@@ -1,0 +1,39 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 40px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: rgb(255 255 255 / 75%);
+  font-size: 1.0625rem;
+
+  &:hover {
+    background: rgb(255 255 255 / 12%);
+  }
+
+  &:active {
+    background: rgb(255 255 255 / 28%);
+  }
+
+  &:focus-visible {
+    @include control.ring-on-dark;
+  }
+
+  span {
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+}
+
+:host(.gbt-player-toggle--on) {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}

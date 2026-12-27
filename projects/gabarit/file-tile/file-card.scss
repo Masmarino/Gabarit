@@ -1,0 +1,39 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 220px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border-radius: 6px;
+  text-align: start;
+  text-decoration: none;
+
+  @include control.pressable;
+}
+
+.gbt-file__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-file__name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbt-file__detail {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}

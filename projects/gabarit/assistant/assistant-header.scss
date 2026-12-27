@@ -1,0 +1,42 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 14px 0 12px;
+}
+
+.gbt-assistant-header__portrait {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  border-radius: 50%;
+}
+
+.gbt-assistant-header__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gbt-assistant-header__status {
+  @include control.ellipsis;
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}

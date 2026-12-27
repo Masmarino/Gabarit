@@ -1,0 +1,44 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 14px;
+}
+
+.gbt-picker-foot__picture {
+  font-size: 2.25rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.gbt-picker-foot__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-picker-foot__name {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  @include control.ellipsis;
+}
+
+.gbt-picker-foot__from {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  @include control.ellipsis;
+}
+
+.gbt-picker-foot__aside {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}

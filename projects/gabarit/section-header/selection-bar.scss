@@ -1,0 +1,18 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border-radius: glass.$radius-md;
+}
+
+.gbt-selection-bar__label {
+  flex: 1;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+}

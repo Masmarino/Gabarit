@@ -1,0 +1,42 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.gbt-settings-page__under {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 220px;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.gbt-settings-page__open {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  padding: 24px 40px 48px;
+  overflow-y: auto;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: gbt-settings-page-rise var(--site-transition-base);
+  }
+}
+
+@keyframes gbt-settings-page-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

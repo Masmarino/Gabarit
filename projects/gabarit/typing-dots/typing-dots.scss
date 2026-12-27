@@ -1,0 +1,45 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 12px;
+}
+
+i {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  opacity: 0.6;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: gbt-typing-dots 1.05s ease-in-out infinite;
+  }
+
+  &:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+:host(.gbt-typing-dots--bubble) i {
+  width: 7px;
+  height: 7px;
+  background: var(--text-secondary);
+}
+
+@keyframes gbt-typing-dots {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}

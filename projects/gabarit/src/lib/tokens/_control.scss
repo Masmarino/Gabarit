@@ -1,0 +1,60 @@
+@use 'a11y';
+
+@mixin bare-button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@mixin veil {
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &:active {
+    background: var(--bg-press);
+    color: var(--text-primary);
+  }
+}
+
+@mixin pressable($ring: 2px) {
+  @include veil;
+
+  &:focus-visible {
+    @include a11y.focus-ring($ring);
+  }
+}
+
+@mixin ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// At least 24px to press, whatever the size drawn.
+@mixin hit-area {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 24px);
+    height: max(100%, 24px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@mixin bare-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@mixin ring-on-dark($offset: 2px) {
+  outline: 2px solid #fff;
+  outline-offset: $offset;
+}

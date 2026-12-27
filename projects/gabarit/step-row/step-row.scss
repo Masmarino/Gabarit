@@ -1,0 +1,63 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent-text);
+  font-size: 1.125rem;
+}
+
+.gbt-step-row__number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.gbt-step-row__ring {
+  box-sizing: border-box;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 1px;
+  border: 1px solid var(--text-discret);
+  border-radius: 50%;
+}
+
+.gbt-step-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-step-row__title {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+
+  :host([data-state='todo']) & {
+    font-weight: 600;
+  }
+
+  :host([data-state='waiting']) &,
+  :host([data-state='skipped']) & {
+    color: var(--text-secondary);
+  }
+}
+
+.gbt-step-row__detail {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.gbt-step-row__told {
+  @include a11y.visually-hidden;
+}

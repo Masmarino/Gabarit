@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+}
+
+.gbt-suggestion-card__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+  font-size: 0.6875rem;
+}
+
+.gbt-suggestion-card__title {
+  flex: 1;
+  color: var(--text-secondary);
+  font-weight: 600;
+}

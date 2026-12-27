@@ -1,0 +1,58 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--gbt-hairline);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-size: 0.6875rem;
+  text-align: start;
+
+  @include control.pressable;
+}
+
+:host([data-look='pill']) {
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+:host([data-look='row']) {
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  background: none;
+  border-color: transparent;
+  font-size: 0.8125rem;
+
+  @include control.pressable;
+}
+
+gbt-icon:first-child {
+  color: var(--accent-text);
+}
+
+.gbt-idea__text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+
+  :host([data-look='row']) & {
+    font-size: 0.8125rem;
+  }
+}
+
+.gbt-idea__end {
+  color: var(--text-discret);
+  font-size: 0.625rem;
+}

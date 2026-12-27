@@ -1,0 +1,42 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  color: #ff9c8a;
+  font-size: 0.625rem;
+}
+
+.gbt-voice-overlay-row__photo {
+  display: inline-flex;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+
+.gbt-voice-overlay-row__name {
+  padding: 1px 6px;
+  background: rgb(0 0 0 / 60%);
+  border-radius: 5px;
+  color: rgb(255 255 255 / 90%);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+:host(.gbt-voice-overlay-row--speaking) {
+  .gbt-voice-overlay-row__photo {
+    border-color: #6fcf9f;
+  }
+
+  .gbt-voice-overlay-row__name {
+    background: rgb(0 0 0 / 75%);
+    color: #fff;
+    font-weight: 700;
+  }
+}
+
+.gbt-voice-overlay-row__muted {
+  @include a11y.visually-hidden;
+}

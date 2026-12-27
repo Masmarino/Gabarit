@@ -1,0 +1,62 @@
+@use '../../src/lib/tokens/a11y';
+@use '../../src/lib/tokens/glass';
+
+.gbt-date-picker__trigger {
+  width: 260px;
+}
+
+.gbt-date-picker__day {
+  position: relative;
+  z-index: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  &:hover:not(:disabled):not(.gbt-date-picker__day--empty),
+  &:focus-visible,
+  &--today {
+    border-radius: 50%;
+  }
+
+  &--in-range::before {
+    background: color-mix(in srgb, #{glass.$main} 12%, transparent);
+  }
+
+  &--start-cap,
+  &--end-cap {
+    color: glass.$on-main;
+    font-weight: 600;
+  }
+
+  &--start-cap::before {
+    background: glass.$main;
+    color: glass.$on-main;
+    border-radius: 50% 0 0 50%;
+  }
+
+  &--end-cap::before {
+    background: glass.$main;
+    color: glass.$on-main;
+    border-radius: 0 50% 50% 0;
+  }
+
+  &--start-cap.gbt-date-picker__day--end-cap::before {
+    border-radius: 50%;
+  }
+
+  &--preview {
+    &.gbt-date-picker__day--in-range::before,
+    &.gbt-date-picker__day--start-cap::before,
+    &.gbt-date-picker__day--end-cap::before {
+      opacity: 0.6;
+    }
+  }
+}
+
+.gbt-sr-only {
+  @include a11y.visually-hidden;
+}

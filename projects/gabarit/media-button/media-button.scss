@@ -1,0 +1,37 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  background: var(--ground, transparent);
+  border-radius: var(--radius, 50%);
+  color: var(--text-primary);
+
+  &:hover:not(:disabled) {
+    background: var(--ground, var(--bg-hover));
+  }
+
+  &:active:not(:disabled) {
+    opacity: 0.6;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}
+
+:host(.gbt-media-button--ground:hover:not(:disabled, :active)) {
+  opacity: 0.85;
+}

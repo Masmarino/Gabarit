@@ -1,0 +1,48 @@
+@use 'glass';
+
+@mixin sink {
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0.5px);
+  }
+}
+
+@mixin raised {
+  background-image: none;
+  box-shadow: none;
+}
+
+@mixin raised-hover {
+  background-image: linear-gradient(glass.ink-share(5%), glass.ink-share(5%));
+  box-shadow: none;
+}
+
+@mixin ink {
+  background-image: none;
+  box-shadow: none;
+}
+
+@mixin ink-hover {
+  background-image: linear-gradient(glass.ink-share(10%), glass.ink-share(10%));
+  box-shadow: none;
+}
+
+@mixin sunk($ink: false) {
+  @if $ink {
+    background-image: var(--gbt-sunk-ink);
+  } @else {
+    background-image: var(--gbt-sunk);
+  }
+  box-shadow: none;
+  @include sink;
+}
+
+@mixin surface-hover {
+  background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+  box-shadow: none;
+}
+
+@mixin surface-sunk {
+  background-image: var(--gbt-sunk), linear-gradient(var(--bg-press), var(--bg-press));
+  box-shadow: none;
+  @include sink;
+}

@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gbt-link-preview__title {
+  font-weight: 600;
+}
+
+.gbt-link-preview__summary {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.gbt-link-preview__site {
+  font-size: 0.6875rem;
+  opacity: 0.8;
+}

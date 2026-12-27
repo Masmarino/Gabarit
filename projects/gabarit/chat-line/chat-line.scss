@@ -1,0 +1,50 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+:host([data-side='asked']) {
+  justify-content: flex-end;
+}
+
+:host([data-side='notice']) {
+  justify-content: center;
+}
+
+.gbt-chat-line__avatar {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 40px;
+}
+
+.gbt-chat-line__text {
+  max-width: 290px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+
+  :host([data-side='asked']) & {
+    background: var(--primary);
+    border-bottom-right-radius: 4px;
+    color: var(--text-on-primary);
+  }
+
+  :host([data-side='answered']) & {
+    @include glass.glass(thick);
+    border-bottom-left-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  :host([data-side='notice']) & {
+    padding: 0;
+    color: var(--text-secondary);
+    font-size: 0.6875rem;
+  }
+}

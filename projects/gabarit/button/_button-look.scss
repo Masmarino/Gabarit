@@ -1,0 +1,242 @@
+@use 'sass:string';
+@use '../src/lib/tokens/depth';
+@use '../src/lib/tokens/glass';
+
+@function selector($host, $mods: '', $state: 'any', $pseudo: '') {
+  $off: ':disabled';
+  $on: ':not(:disabled)';
+  @if $host {
+    $off: "[aria-disabled='true']";
+    $on: ":not([aria-disabled='true'])";
+  }
+  $tail: '';
+  @if $state == 'enabled' {
+    $tail: $on;
+  } @else if $state == 'disabled' {
+    $tail: $off;
+  }
+  @if $host {
+    $inner: $mods + $tail;
+    @if $inner == '' {
+      @return ':host' + $pseudo;
+    }
+    @return ':host(' + $inner + ')' + $pseudo;
+  }
+  $base: '';
+  @if $mods == '' or string.slice($mods, 1, 1) == '[' {
+    $base: '.gbt-button';
+  }
+  @return $base + $mods + $tail + $pseudo;
+}
+
+@mixin rule($host, $mods: '', $state: 'any', $pseudo: '') {
+  @at-root #{selector($host, $mods, $state, $pseudo)} {
+    @content;
+  }
+}
+
+@mixin liquid-held {
+  transition-duration: glass.$bouncy-duration, 70ms, 70ms, 70ms, 70ms;
+}
+
+@mixin gbt-button-look($host: false) {
+  @include rule($host) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    text-align: center;
+    border: none;
+    border-radius: glass.$radius-pill;
+    font-family: var(--font-family);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--site-transition-fast),
+      color var(--site-transition-fast),
+      box-shadow var(--site-transition-fast),
+      transform var(--site-transition-fast),
+      opacity var(--site-transition-fast);
+  }
+
+  @include rule($host, '', 'enabled', ':active') {
+    transition-duration: 70ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @include rule($host) {
+      transition: none;
+    }
+  }
+
+  @include rule($host, '', 'disabled') {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @include rule($host, '.gbt-button--small') {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    min-height: var(--gbt-control-height-sm);
+  }
+  @include rule($host, '.gbt-button--medium') {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    min-height: var(--gbt-control-height-md);
+  }
+  @include rule($host, '.gbt-button--large') {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    min-height: var(--gbt-control-height-lg);
+  }
+
+  @include rule($host, '.gbt-button--icon-only') {
+    gap: 0;
+    border-radius: 999px;
+  }
+
+  @include rule($host, '.gbt-button--icon-only.gbt-button--small') {
+    padding: 0.375rem;
+    min-width: var(--gbt-control-height-sm);
+  }
+  @include rule($host, '.gbt-button--icon-only.gbt-button--medium') {
+    padding: 0.5rem;
+    min-width: var(--gbt-control-height-md);
+  }
+  @include rule($host, '.gbt-button--icon-only.gbt-button--large') {
+    padding: 0.75rem;
+    min-width: var(--gbt-control-height-lg);
+  }
+
+  $not-toggled: ":not([aria-pressed='true'])";
+
+  @include rule($host, '.gbt-button--primary') {
+    background: glass.$main;
+    color: glass.$on-main;
+    @include depth.ink;
+  }
+  @include rule($host, '.gbt-button--primary' + $not-toggled, 'enabled', ':hover') {
+    background-color: var(--color-success-bg-text);
+    color: var(--text-on-color);
+    @include depth.ink-hover;
+  }
+  @include rule($host, '.gbt-button--primary' + $not-toggled, 'enabled', ':active') {
+    background-color: glass.$main-hover;
+    color: glass.$on-main;
+    @include depth.sunk($ink: true);
+  }
+
+  @include rule($host, '.gbt-button--secondary') {
+    @include glass.liquid-control;
+    @include glass.liquid-motion;
+  }
+  @include rule($host, '.gbt-button--secondary' + $not-toggled, 'enabled', ':hover') {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+  }
+  @include rule($host, '.gbt-button--secondary' + $not-toggled, 'enabled', ':active') {
+    @include glass.liquid-pressed;
+    @include liquid-held;
+  }
+
+  @include rule($host, '.gbt-button--glass-prominent') {
+    @include glass.prominent-glass;
+    @include glass.liquid-motion;
+  }
+  @include rule($host, '.gbt-button--glass-prominent' + $not-toggled, 'enabled', ':hover') {
+    background-color: color-mix(in srgb, #{glass.$main-hover} #{glass.$prominent}, transparent);
+  }
+  @include rule($host, '.gbt-button--glass-prominent' + $not-toggled, 'enabled', ':active') {
+    @include glass.liquid-pressed;
+    @include liquid-held;
+  }
+
+  @include rule($host, '.gbt-button--danger') {
+    background: var(--color-error-fill);
+    color: var(--text-on-error);
+    @include depth.ink;
+  }
+  @include rule($host, '.gbt-button--danger' + $not-toggled, 'enabled', ':hover') {
+    background-color: var(--color-error-hover);
+    @include depth.ink-hover;
+  }
+  @include rule($host, '.gbt-button--danger' + $not-toggled, 'enabled', ':active') {
+    background-color: var(--color-error-hover);
+    @include depth.sunk($ink: true);
+  }
+
+  @include rule($host, '.gbt-button--ghost') {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  @include rule($host, '.gbt-button--ghost' + $not-toggled, 'enabled', ':hover') {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+  @include rule($host, '.gbt-button--ghost' + $not-toggled, 'enabled', ':active') {
+    background: var(--bg-press);
+    color: var(--text-primary);
+    @include depth.sink;
+  }
+
+  @include rule($host, '.gbt-button--ghost-danger') {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  @include rule($host, '.gbt-button--ghost-danger', 'enabled', ':hover') {
+    background: var(--color-error-fill);
+    color: var(--text-on-error);
+  }
+  @include rule($host, '.gbt-button--ghost-danger', 'enabled', ':focus-visible') {
+    background: var(--color-error-bg);
+    color: var(--color-error-bg-text);
+  }
+
+  @include rule($host, '.gbt-button--ghost-danger', 'enabled', ':active') {
+    background: color-mix(in srgb, var(--color-error-bg-text) 12%, transparent);
+    color: var(--color-error-bg-text);
+    @include depth.sink;
+  }
+
+  @include rule($host, '.gbt-button--link') {
+    min-height: 0;
+    padding: 0.25rem 0.125rem;
+    background: none;
+    color: glass.$main-text;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @include rule($host, '.gbt-button--link', 'enabled', ':hover') {
+    color: glass.$main-text-hover;
+    text-decoration-thickness: 2px;
+  }
+
+  @include rule($host, '.gbt-button--link', 'enabled', ':active') {
+    color: var(--text-secondary);
+    text-decoration-thickness: 2px;
+  }
+
+  @include rule($host, "[aria-pressed='true']") {
+    background: var(--bg-hover);
+    box-shadow: inset 0 0 0 2px glass.$main;
+  }
+  @include rule($host, ".gbt-button--glass-prominent[aria-pressed='true']") {
+    background: glass.$main-hover;
+    box-shadow:
+      inset 0 0 0 2px glass.$on-main,
+      var(--gbt-depth-liquid);
+  }
+  @include rule($host, ".gbt-button--primary[aria-pressed='true']") {
+    background: glass.$main-hover;
+    box-shadow: inset 0 0 0 2px glass.$on-main;
+  }
+  @include rule($host, ".gbt-button--danger[aria-pressed='true']") {
+    background: var(--color-error-hover);
+    box-shadow: inset 0 0 0 2px var(--text-on-error);
+  }
+  @include rule($host, ".gbt-button--link[aria-pressed='true']") {
+    background: none;
+    box-shadow: none;
+    text-decoration-thickness: 2px;
+  }
+}

@@ -1,0 +1,135 @@
+@use '../../../../src/lib/tokens/a11y';
+
+:host {
+  display: block;
+}
+
+.gbt-docs-nav__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.gbt-docs-nav__heading {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gbt-docs-nav__toggle {
+  display: none;
+}
+
+.gbt-docs-nav__search {
+  margin-bottom: 0.75rem;
+}
+
+.gbt-docs-nav__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.gbt-docs-nav__section ::ng-deep {
+  .gbt-disclosure__toggle {
+    width: 100%;
+    padding-inline: 0.75rem 0.5rem;
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+  }
+
+  .gbt-disclosure__content {
+    padding: 0.125rem 0 0.5rem 0.5rem;
+  }
+}
+
+@container gbt-page-layout (min-width: 769px) {
+  .gbt-docs-nav__body {
+    max-height: calc(100vh - 8rem);
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+
+@container gbt-page-layout (max-width: 768px) {
+  .gbt-docs-nav {
+    padding-bottom: 0.75rem;
+  }
+
+  .gbt-docs-nav__heading {
+    @include a11y.visually-hidden;
+  }
+
+  .gbt-docs-nav__toggle {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: auto;
+  }
+
+  .gbt-docs-nav__search {
+    margin-bottom: 0;
+  }
+
+  .gbt-docs-nav__body {
+    display: none;
+    margin-top: 0.75rem;
+  }
+
+  .gbt-docs-nav--open .gbt-docs-nav__body {
+    display: flex;
+  }
+
+  .gbt-docs-nav__section ::ng-deep {
+    .gbt-nav-tabs[data-orientation='vertical'] div.gbt-nav-tabs__list {
+      flex-direction: column;
+      gap: 2px;
+      overflow: visible;
+      box-shadow: none;
+      mask-image: none;
+    }
+
+    a.gbt-nav-tab[data-orientation='vertical'] {
+      padding: 0.4375rem 0.75rem;
+      border-bottom: 0;
+      border-radius: var(--gbt-radius-row);
+      font-weight: 400;
+      white-space: normal;
+
+      &:hover {
+        background: var(--bg-hover);
+      }
+
+      &:active {
+        background: var(--bg-press);
+      }
+
+      &[data-active] {
+        background: color-mix(in srgb, var(--primary) 10%, transparent);
+        font-weight: 600;
+      }
+
+      &[data-active]::before {
+        content: '';
+      }
+
+      .gbt-nav-tab__label {
+        flex: 1;
+        overflow-wrap: anywhere;
+
+        &::after {
+          content: none;
+        }
+      }
+    }
+  }
+}

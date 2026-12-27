@@ -1,0 +1,15 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--gbt-hairline);
+}
+
+.gbt-header-line__title {
+  flex: none;
+  width: 46px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}

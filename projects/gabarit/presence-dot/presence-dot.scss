@@ -1,0 +1,68 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+i {
+  --hole: var(--ground, var(--bg-principal));
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  background: var(--color-success-vivid-base); // token-graphique-sans-texte
+  border: 2px solid var(--hole);
+  border-radius: 50%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: gbt-presence-dot-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &::after {
+    background: var(--hole);
+    border-radius: 999px;
+  }
+
+  &[data-presence='away'] {
+    background: var(--color-warning-vivid-base); // token-graphique-sans-texte
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: -8%;
+      left: -8%;
+      width: 60%;
+      height: 60%;
+    }
+  }
+
+  &[data-presence='busy'] {
+    background: var(--color-error-vivid-base); // token-graphique-sans-texte
+
+    &::after {
+      content: '';
+      width: 65%;
+      height: max(1.5px, 20%);
+    }
+  }
+
+  &[data-presence='offline'] {
+    background: var(--text-discret);
+
+    &::after {
+      content: '';
+      width: 50%;
+      height: 50%;
+    }
+  }
+}
+
+@keyframes gbt-presence-dot-pop {
+  from {
+    transform: scale(0.6);
+  }
+}

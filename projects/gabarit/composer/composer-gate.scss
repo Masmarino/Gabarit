@@ -1,0 +1,57 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 12px;
+  @include glass.glass(thick);
+  border-radius: 14px;
+}
+
+.gbt-composer-gate__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent-text);
+}
+
+.gbt-composer-gate__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.gbt-composer-gate__title {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gbt-composer-gate__detail {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}
+
+.gbt-composer-gate__body {
+  max-height: 180px;
+  padding: 8px 10px;
+  overflow-y: auto;
+  background: var(--bg-track);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  white-space: pre-line;
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}
+
+.gbt-composer-gate__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}

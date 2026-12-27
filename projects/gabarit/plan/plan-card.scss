@@ -1,0 +1,70 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  flex: 1;
+  min-width: 0;
+}
+
+label {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 118px;
+  padding: 16px;
+  @include glass.glass(regular);
+  border-radius: 16px;
+  cursor: pointer;
+
+  &:hover {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+  }
+
+  &:active {
+    background-image: linear-gradient(var(--bg-press), var(--bg-press));
+  }
+
+  &:has(input:focus-visible) {
+    @include a11y.focus-ring(2px);
+  }
+
+  :host(.gbt-plan-card--chosen) & {
+    box-shadow: inset 0 0 0 1.5px var(--color, var(--accent));
+  }
+}
+
+input {
+  @include a11y.visually-hidden;
+}
+
+gbt-icon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--text-discret);
+  font-size: 1.125rem;
+
+  :host(.gbt-plan-card--chosen) & {
+    color: var(--color, var(--accent-text));
+  }
+}
+
+.gbt-plan-card__name {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gbt-plan-card__price {
+  color: var(--text-primary);
+  font-family: var(--gbt-font-display, var(--font-display));
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.gbt-plan-card__period {
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+}

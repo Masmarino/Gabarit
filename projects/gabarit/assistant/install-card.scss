@@ -1,0 +1,39 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  @include glass.glass(regular);
+  border-radius: glass.$radius-glass;
+}
+
+.gbt-install-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.gbt-install-card__note {
+  font-size: 0.6875rem;
+}
+
+.gbt-install-card__actions {
+  display: flex;
+  gap: 8px;
+}

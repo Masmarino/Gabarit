@@ -1,0 +1,138 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  --hour: 48px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.gbt-time-grid__heads,
+.gbt-time-grid__whole,
+.gbt-time-grid__hours {
+  display: flex;
+  flex: none;
+}
+
+.gbt-time-grid__heads {
+  padding: 8px 0 6px;
+}
+
+.gbt-time-grid__gutter {
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  width: 56px;
+  padding-right: 8px;
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+  text-align: end;
+
+  span {
+    position: absolute;
+    right: 8px;
+  }
+}
+
+.gbt-time-grid__head {
+  @include control.bare-button;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+
+  @include control.pressable;
+}
+
+.gbt-time-grid__number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+
+  [aria-current] > & {
+    background: var(--primary);
+    color: var(--text-on-primary);
+  }
+}
+
+.gbt-time-grid__whole {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--gbt-hairline);
+}
+
+.gbt-time-grid__all-day {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.gbt-time-grid__hours {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+
+  &:focus-visible {
+    @include a11y.focus-ring(-2px);
+  }
+
+  > * {
+    height: calc(var(--hour) * 24);
+    margin-bottom: 24px;
+  }
+}
+
+.gbt-time-grid__day {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: repeating-linear-gradient(var(--gbt-hairline) 0 1px, transparent 1px var(--hour));
+  border-left: 1px solid var(--gbt-hairline);
+
+  button {
+    position: absolute;
+    border: solid var(--bg-principal);
+    border-width: 0 2px;
+    box-shadow: inset 3px 0 0 var(--ink);
+    padding-left: 8px;
+  }
+}
+
+.gbt-time-grid__now {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1.5px;
+  background: color-mix(in srgb, var(--color-error-bg-text) 30%, transparent);
+  pointer-events: none;
+
+  &--today {
+    background: var(--color-error-bg-text);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: -4px;
+      width: 8px;
+      height: 8px;
+      background: inherit;
+      border-radius: 50%;
+    }
+  }
+}

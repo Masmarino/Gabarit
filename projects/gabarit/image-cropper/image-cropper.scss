@@ -1,0 +1,50 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  background: #000;
+  border-radius: glass.$radius-glass;
+  cursor: grab;
+  touch-action: none;
+
+  &:hover::after {
+    border-color: #fff;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(circle closest-side, transparent 99.5%, rgb(0 0 0 / 55%) 100%);
+    pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 2px solid rgb(255 255 255 / 85%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+}
+
+img {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+}

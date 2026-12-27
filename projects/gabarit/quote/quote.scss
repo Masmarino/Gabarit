@@ -1,0 +1,58 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 6px 6px 6px 17px;
+  background: color-mix(in srgb, currentcolor 8%, transparent);
+  border-radius: 8px;
+  text-align: start;
+  cursor: inherit;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: 3px;
+    background: currentcolor;
+    border-radius: 999px;
+    opacity: 0.6;
+  }
+}
+
+:host(button) {
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, currentcolor 13%, transparent);
+  }
+
+  &:active {
+    background: color-mix(in srgb, currentcolor 18%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+}
+
+.gbt-quote__author {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.gbt-quote__text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.75rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

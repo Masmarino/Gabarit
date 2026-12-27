@@ -1,0 +1,40 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:active {
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}
+
+:host(.gbt-text-link--strong) {
+  font-weight: 600;
+}
+
+:host(.gbt-text-link--boxed) {
+  padding: 2px 6px;
+
+  &:hover {
+    background: var(--bg-hover);
+    text-decoration: none;
+  }
+}

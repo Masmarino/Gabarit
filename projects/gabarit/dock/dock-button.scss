@@ -1,0 +1,17 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+
+  @include control.pressable;
+}

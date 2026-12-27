@@ -1,0 +1,39 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: glass.$radius-row;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  text-align: start;
+  text-decoration: none;
+
+  @include control.pressable;
+}
+
+.gbt-menu-row__icon {
+  color: var(--accent-text);
+  font-size: 1.0625rem;
+}
+
+.gbt-menu-row__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.gbt-menu-row__value {
+  color: var(--text-secondary);
+}
+
+.gbt-menu-row__end {
+  color: var(--text-discret);
+}

@@ -1,0 +1,32 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  @include control.bare-button;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  @include glass.floating-glass;
+  border-radius: 50%;
+  touch-action: none;
+
+  &:hover {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+  }
+
+  &:active {
+    background-image: linear-gradient(var(--bg-press), var(--bg-press));
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}
+
+:host(.gbt-floating-bubble--docked) {
+  @include glass.liquid-control;
+  border-radius: 999px;
+}

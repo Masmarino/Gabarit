@@ -1,0 +1,286 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+$drawer-breakpoint: 768px;
+$nav-width: 220px;
+$bar: var(--gbt-shell-bar, 4rem);
+
+:host {
+  display: block;
+}
+
+.gbt-app-shell {
+  display: flex;
+  min-height: 100vh;
+  @include glass.ground;
+
+  @media (min-width: $drawer-breakpoint + 1) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media print {
+    height: auto;
+    overflow: visible;
+  }
+
+  &__skip {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 1040;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--text-on-primary);
+    font-size: 0.875rem;
+    text-decoration: none;
+
+    &:focus-visible {
+      left: 0.5rem;
+      top: 0.5rem;
+      @include a11y.focus-ring(2px);
+    }
+  }
+
+  &__nav {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: $nav-width;
+    height: 100vh;
+    height: 100dvh;
+    padding: 1rem 0.75rem;
+    border-right: 1px solid var(--gbt-shell-border, transparent);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition: width 0.2s ease;
+
+    @media (min-width: $drawer-breakpoint + 1) {
+      &--collapsed {
+        width: 64px;
+        overflow: visible;
+      }
+    }
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    box-sizing: border-box;
+    height: $bar;
+    margin: -1rem -0.75rem 1rem;
+    padding: 0 1rem;
+    @include control.ellipsis;
+  }
+
+  &__nav--collapsed &__brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  &__bottom {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding-top: 0.25rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    background: var(--gbt-ground);
+    background-attachment: fixed;
+  }
+
+  &__collapse-toggle {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    width: 100%;
+    margin-top: auto;
+    padding: 0.5rem 0.75rem;
+    border: none;
+    border-radius: var(--gbt-radius-row);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    @include control.pressable;
+
+    gbt-icon {
+      transition: transform 0.2s ease;
+    }
+
+    &--collapsed gbt-icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__version {
+    margin-top: auto;
+    padding: 0.5rem 0.75rem 0;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+  }
+
+  &__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__header {
+    position: sticky;
+    top: 0;
+    z-index: 1010;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    height: $bar;
+    padding: 0 var(--gbt-shell-content-padding, clamp(1rem, 0.25rem + 2vw, 2rem));
+    background: var(--gbt-shell-header-bg, var(--gbt-ground));
+    background-attachment: fixed;
+    border-bottom: 1px solid var(--gbt-shell-border, transparent);
+  }
+
+  &__toggle {
+    display: none;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    @include glass.liquid-glass;
+    cursor: pointer;
+    transition: background var(--site-transition-fast);
+
+    &:hover {
+      background: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--gbt-glass-liquid);
+    }
+
+    &:active {
+      background: linear-gradient(var(--bg-press), var(--bg-press)), var(--gbt-glass-liquid);
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      @include a11y.focus-ring(2px);
+    }
+  }
+
+  &__burger {
+    display: block;
+    position: relative;
+    width: 1rem;
+    height: 2px;
+    margin: 0 auto;
+    background: var(--text-primary);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--text-primary);
+    }
+
+    &::before {
+      top: -5px;
+    }
+
+    &::after {
+      top: 5px;
+    }
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+    padding: var(--gbt-shell-content-padding, clamp(1rem, 0.25rem + 2vw, 2rem));
+    padding-top: var(--gbt-space-gap);
+
+    @media (min-width: $drawer-breakpoint + 1) {
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    @media print {
+      overflow: visible;
+    }
+
+    &:focus-visible {
+      @include a11y.focus-ring(-2px);
+    }
+  }
+
+  @media (max-width: $drawer-breakpoint) {
+    &__toggle {
+      display: block;
+    }
+
+    &__nav {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1030;
+      transform: translateX(-100%);
+      transition: transform 0.16s ease-out;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+
+      border-radius: 0 var(--gbt-radius-glass) var(--gbt-radius-glass) 0;
+      @include glass.glass(thick);
+
+      &--open {
+        transform: translateX(0);
+      }
+    }
+
+    &__bottom {
+      background: none;
+    }
+
+    &__scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1020;
+      background: rgb(0 0 0 / 0.4);
+    }
+
+    &__collapse-toggle {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__nav,
+    &__toggle {
+      transition: none;
+    }
+
+    &__collapse-toggle gbt-icon {
+      transition: none;
+    }
+  }
+}

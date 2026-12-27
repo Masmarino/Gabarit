@@ -1,0 +1,61 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  @include glass.glass(thin);
+  border-radius: glass.$radius-glass;
+}
+
+.gbt-card-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-card-row__title {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+
+  :host(.gbt-card-row--strong) & {
+    font-weight: 500;
+  }
+
+  :host(.gbt-card-row--done) & {
+    color: var(--text-secondary);
+    text-decoration: line-through;
+  }
+}
+
+.gbt-card-row__details {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.gbt-card-row__note {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}
+
+.gbt-card-row__actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+
+  :host(:hover) &,
+  :host(:focus-within) & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}

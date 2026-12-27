@@ -1,0 +1,61 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gbt-number-stepper__title {
+  flex: 1;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+}
+
+.gbt-number-stepper__field {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--gbt-control-height-sm);
+  border-radius: glass.$radius-pill;
+  @include glass.liquid-control;
+}
+
+button {
+  @include control.bare-button;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 100%;
+  border-radius: inherit;
+  font-size: 0.6875rem;
+
+  &:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--bg-press);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.gbt-number-stepper__value {
+  min-width: 40px;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}

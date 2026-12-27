@@ -1,0 +1,27 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/stage';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: stage.$bar;
+  border: 1px solid stage.$edge;
+  border-radius: 14px;
+  box-shadow: var(--site-shadow-lg);
+}
+
+h2 {
+  margin: 0;
+  color: stage.$ink;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  @include control.ellipsis;
+}
+
+p {
+  margin: 0;
+  color: stage.$ink-2;
+  font-size: 0.6875rem;
+}

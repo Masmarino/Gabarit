@@ -1,0 +1,144 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host(.gbt-segmented-control-host--labelled) {
+  display: inline-block;
+}
+
+:host(.gbt-segmented-control-host--full) {
+  display: block;
+}
+
+.gbt-segmented-control__label {
+  display: block;
+  margin-bottom: 0.375rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gbt-segmented-control {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: glass.$radius-pill;
+  @include glass.liquid-thin;
+}
+
+.gbt-segmented-control__lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: glass.$radius-pill;
+  @include glass.liquid-control;
+  background-image: glass.$lens-light;
+  pointer-events: none;
+
+  &--glides {
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform glass.$bouncy-duration glass.$bouncy,
+        width glass.$bouncy-duration glass.$bouncy,
+        height glass.$bouncy-duration glass.$bouncy;
+    }
+  }
+}
+
+.gbt-segmented-control__option {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--gbt-control-height-sm) - 4px);
+  padding: 0.375rem 0.75rem;
+  background: none;
+  border: none;
+  position: relative;
+  border-radius: glass.$radius-pill;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.12s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover:not(:disabled):not(.gbt-segmented-control__option--selected) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  &:active:not(:disabled):not(.gbt-segmented-control__option--selected) {
+    background: var(--bg-press);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &--selected {
+    @include glass.liquid-control;
+  }
+}
+
+.gbt-segmented-control--lens .gbt-segmented-control__option--selected {
+  &,
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transform: none;
+    transition: color 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}
+
+.gbt-segmented-control--tinted {
+  background: var(--bg-track);
+}
+
+.gbt-segmented-control--sm .gbt-segmented-control__option {
+  padding: 0.1875rem 0.625rem;
+  font-size: 12px;
+}
+
+.gbt-segmented-control--wrap {
+  flex-wrap: wrap;
+
+  .gbt-segmented-control__option {
+    white-space: nowrap;
+  }
+}
+
+:host(.gbt-segmented-control-host--full) .gbt-segmented-control {
+  display: flex;
+}
+
+:host(.gbt-segmented-control-host--full) .gbt-segmented-control__option {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+:host(.gbt-segmented-control-host--full)
+  .gbt-segmented-control--wrap
+  .gbt-segmented-control__option {
+  flex: 1 1 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gbt-segmented-control__option {
+    transition: none;
+  }
+}

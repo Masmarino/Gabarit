@@ -1,0 +1,15 @@
+@use '../src/lib/tokens/glass';
+
+.gbt-date-picker__trigger {
+  width: 220px;
+}
+
+.gbt-date-picker__day {
+  border-radius: 50%;
+
+  &--selected {
+    background: glass.$main;
+    color: glass.$on-main;
+    font-weight: 600;
+  }
+}

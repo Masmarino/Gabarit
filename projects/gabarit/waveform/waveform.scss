@@ -1,0 +1,16 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+i {
+  width: 3px;
+  background: color-mix(in srgb, var(--text-secondary) 60%, transparent);
+  border-radius: 999px;
+}
+
+.gbt-waveform__played {
+  background: var(--color, var(--accent));
+}

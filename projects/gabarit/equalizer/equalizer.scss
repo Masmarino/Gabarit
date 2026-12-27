@@ -1,0 +1,47 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.5px;
+  width: 11px;
+  height: 11px;
+}
+
+i {
+  width: 2.2px;
+  height: 10px;
+  background: var(--color);
+  border-radius: 999px;
+  box-shadow: 0 0 2px var(--color);
+  transform: scaleY(0.6);
+  transform-origin: bottom;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: gbt-equalizer 0.62s ease-in-out infinite alternate;
+  }
+
+  &:nth-child(2) {
+    animation-duration: 0.43s;
+    animation-delay: -0.3s;
+  }
+
+  &:nth-child(3) {
+    animation-duration: 0.75s;
+    animation-delay: -0.55s;
+  }
+}
+
+:host(.gbt-equalizer--paused) i {
+  animation-play-state: paused;
+}
+
+@keyframes gbt-equalizer {
+  from {
+    transform: scaleY(0.3);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}

@@ -1,0 +1,36 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 80px;
+  height: 100%;
+  padding: 12px 8px;
+}
+
+.gbt-navigation-rail__brand {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 12px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.gbt-navigation-rail__pages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.gbt-navigation-rail__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}

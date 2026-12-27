@@ -1,0 +1,51 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.gbt-composer__field {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 16px;
+  @include glass.glass(regular);
+  border-radius: 20px;
+
+  &:hover {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+  }
+
+  &:focus-within {
+    outline: 1.5px solid var(--accent);
+  }
+
+  ::ng-deep :is(textarea, input) {
+    flex: 1;
+    min-width: 0;
+    field-sizing: content;
+    max-height: 160px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    resize: none;
+
+    &::placeholder {
+      color: var(--text-secondary);
+      opacity: 1;
+    }
+  }
+}

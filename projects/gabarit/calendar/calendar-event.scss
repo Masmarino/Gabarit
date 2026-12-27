@@ -1,0 +1,47 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  --ink: var(--color, var(--accent));
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 22px;
+  padding: 2px 6px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 22%, var(--bg-principal));
+  border-left: 3px solid var(--ink);
+  border-radius: 6px;
+  text-align: start;
+
+  &:hover {
+    background: color-mix(in srgb, var(--ink) 28%, var(--bg-principal));
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--ink) 34%, var(--bg-principal));
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(1px);
+  }
+}
+
+.gbt-calendar-event__title,
+.gbt-calendar-event__time {
+  display: block;
+  color: var(--text-primary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  @include control.ellipsis;
+}
+
+.gbt-calendar-event__time {
+  font-size: 0.625rem;
+  font-weight: 400;
+}

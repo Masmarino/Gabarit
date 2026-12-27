@@ -1,0 +1,86 @@
+$breakpoint: 768px;
+$container-breakpoint: 30rem;
+
+@supports (container-type: inline-size) {
+  :host([data-responsive='container']) {
+    display: block;
+    container-type: inline-size;
+  }
+}
+
+.gbt-description-list {
+  margin: 0;
+
+  &[data-layout='stacked'] {
+    display: block;
+  }
+
+  &[data-layout='inline'] {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 1rem;
+    row-gap: 0.5rem;
+    align-items: baseline;
+
+    @media (max-width: $breakpoint) {
+      display: block;
+    }
+  }
+}
+
+.gbt-description-list__term {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.gbt-description-list__value {
+  margin: 0 0 1rem;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.gbt-description-list[data-layout='inline'] .gbt-description-list__value {
+  margin-bottom: 0;
+
+  @media (max-width: $breakpoint) {
+    margin-bottom: 1rem;
+  }
+}
+
+.gbt-description-list[data-value-align='end'] .gbt-description-list__value {
+  text-align: end;
+}
+
+@media (max-width: $breakpoint) {
+  .gbt-description-list[data-layout='inline'][data-value-align='end']:not(
+      [data-responsive='container']
+    )
+    .gbt-description-list__value {
+    text-align: start;
+  }
+
+  .gbt-description-list[data-layout='inline'][data-responsive='container'] {
+    display: grid;
+  }
+
+  .gbt-description-list[data-layout='inline'][data-responsive='container']
+    .gbt-description-list__value {
+    margin-bottom: 0;
+  }
+}
+
+@container (max-width: #{$container-breakpoint}) {
+  .gbt-description-list[data-layout='inline'][data-responsive='container'] {
+    display: block;
+
+    .gbt-description-list__value {
+      margin-bottom: 1rem;
+    }
+
+    &[data-value-align='end'] .gbt-description-list__value {
+      text-align: start;
+    }
+  }
+}

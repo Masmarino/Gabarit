@@ -1,0 +1,47 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  display: inline-flex;
+}
+
+.gbt-day-disc {
+  @include control.bare-button;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &:active {
+    background: var(--bg-press);
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+
+  &--outside {
+    color: var(--text-discret);
+  }
+
+  &--today {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  &--chosen,
+  &--chosen:hover {
+    background: var(--primary);
+    color: var(--text-on-primary);
+    font-weight: 600;
+  }
+}

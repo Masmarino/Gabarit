@@ -1,0 +1,73 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: glass.$radius-row;
+  color: var(--text-secondary);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  &:active {
+    background: var(--bg-press);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(-2px);
+  }
+}
+
+:host(.gbt-rail-item--current) {
+  @include glass.liquid-control;
+  color: var(--text-primary);
+}
+
+.gbt-rail-item__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  font-size: 1.25rem;
+
+  :host(.gbt-rail-item--current) & {
+    color: var(--accent-text);
+  }
+}
+
+.gbt-rail-item__count {
+  position: absolute;
+  top: -6px;
+  left: 14px;
+  display: inline-flex;
+  font-size: 0.625rem;
+}
+
+.gbt-rail-item__label {
+  font-size: 0.625rem;
+  font-weight: 500;
+  white-space: nowrap;
+
+  :host(.gbt-rail-item--current) & {
+    font-weight: 600;
+  }
+}
+
+.gbt-rail-item__told {
+  @include a11y.visually-hidden;
+}

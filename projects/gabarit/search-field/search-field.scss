@@ -1,0 +1,78 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  @include glass.glass-hollow;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+
+  &:hover {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+  }
+
+  &:focus-within {
+    outline: 1.5px solid var(--accent);
+  }
+}
+
+:host([data-size='small']) {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+}
+
+:host([data-size='large']) {
+  gap: 10px;
+  height: 44px;
+  font-size: 1rem;
+}
+
+input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+
+  &::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+button {
+  @include control.bare-button;
+
+  display: inline-flex;
+  border-radius: 50%;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  &:active {
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}

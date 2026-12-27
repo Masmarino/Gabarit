@@ -1,0 +1,22 @@
+// The application serves this folder's files at `$path`.
+
+$path: '/fonts/ibm-plex/' !default;
+
+$faces: (
+  ('IBM Plex Sans', 400, 'ibm-plex-sans-400'),
+  ('IBM Plex Sans', 500, 'ibm-plex-sans-500'),
+  ('IBM Plex Sans', 600, 'ibm-plex-sans-600'),
+  ('IBM Plex Sans Condensed', 600, 'ibm-plex-sans-condensed-600'),
+  ('IBM Plex Mono', 400, 'ibm-plex-mono-400'),
+  ('IBM Plex Mono', 500, 'ibm-plex-mono-500')
+);
+
+@each $family, $weight, $file in $faces {
+  @font-face {
+    font-family: $family;
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('#{$path}#{$file}.woff2') format('woff2');
+  }
+}

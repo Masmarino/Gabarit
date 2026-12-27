@@ -1,0 +1,46 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 4px;
+  background: rgb(0 0 0 / 70%);
+  border-radius: 999px;
+  color: #fff;
+}
+
+button {
+  @include control.bare-button;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 32px;
+  border-radius: 999px;
+  font-size: 1rem;
+
+  &:nth-child(2):not(:last-child) {
+    min-width: 44px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  &:hover:not(:disabled) {
+    background: rgb(255 255 255 / 14%);
+  }
+
+  &:active:not(:disabled) {
+    background: rgb(255 255 255 / 24%);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    @include control.ring-on-dark;
+  }
+}

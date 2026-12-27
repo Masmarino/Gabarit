@@ -1,0 +1,51 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+
+  ::ng-deep gbt-artwork {
+    box-shadow: 0 14px 26px rgb(0 0 0 / 50%);
+  }
+}
+
+:host(.gbt-playing-title--compact) {
+  flex-direction: row;
+  gap: 12px;
+
+  ::ng-deep gbt-artwork {
+    box-shadow: none;
+  }
+}
+
+.gbt-playing-title__words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.gbt-playing-title__title {
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  @include control.ellipsis;
+
+  :host(.gbt-playing-title--compact) & {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+}
+
+.gbt-playing-title__subtitle {
+  color: rgb(255 255 255 / 80%);
+  font-size: 0.9375rem;
+  @include control.ellipsis;
+
+  :host(.gbt-playing-title--compact) & {
+    font-size: 0.75rem;
+  }
+}

@@ -1,0 +1,33 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 6px 12px;
+  background: var(--bg-principal);
+  border: 1px solid var(--gbt-hairline);
+  border-radius: 10px;
+  box-shadow: var(--site-shadow-md);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  pointer-events: none;
+
+  gbt-icon {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  span {
+    @include control.ellipsis;
+  }
+}
+
+:host(.gbt-drag-preview--tinted) {
+  @include glass.floating-glass;
+  border: 2px solid var(--tint);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}

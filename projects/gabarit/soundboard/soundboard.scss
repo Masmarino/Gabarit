@@ -1,0 +1,17 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 288px;
+  max-height: 280px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+p {
+  margin: 0;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}

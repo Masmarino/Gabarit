@@ -1,0 +1,36 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 4px 2px 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-radius: 999px;
+}
+
+.gbt-address-token__name {
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  @include control.ellipsis;
+}
+
+.gbt-address-token__address {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  @include control.ellipsis;
+}
+
+:host(.gbt-address-token--wrong) {
+  background: color-mix(in srgb, var(--color-error-bg-text) 14%, transparent);
+
+  .gbt-address-token__name {
+    color: var(--color-error-bg-text);
+  }
+}
+
+.gbt-address-token__told {
+  @include a11y.visually-hidden;
+}

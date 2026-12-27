@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Galerie web (Storybook)",
+      "type": "shell",
+      "command": "./scripts/storybook.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Galerie SwiftUI",
+      "type": "shell",
+      "command": "./scripts/swiftui.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Galerie GPUI",
+      "type": "shell",
+      "command": "./scripts/gpui.sh",
+      "problemMatcher": []
+    }
+  ]
+}

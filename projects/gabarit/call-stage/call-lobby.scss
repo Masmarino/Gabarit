@@ -1,0 +1,53 @@
+@use '../src/lib/tokens/stage';
+
+:host {
+  --primary: #{stage.$ink};
+  --text-on-primary: #{stage.$ground};
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  color: stage.$ink;
+}
+
+.gbt-call-lobby__sign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border: 1px solid stage.$edge;
+  border-radius: 50%;
+  font-size: 1.875rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+  color: stage.$ink-2;
+  font-size: 0.75rem;
+}
+
+.gbt-call-lobby__note {
+  font-size: 0.6875rem;
+}
+
+.gbt-call-lobby__faces {
+  display: flex;
+
+  ::ng-deep > * + * {
+    margin-left: -8px;
+  }
+
+  &:empty {
+    display: none;
+  }
+}

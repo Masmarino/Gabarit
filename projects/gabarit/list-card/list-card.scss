@@ -1,0 +1,89 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.gbt-list-card {
+  position: relative;
+  container: gbt-list-card / inline-size;
+  display: grid;
+  grid-template-areas:
+    'gbt-list-card-header'
+    'gbt-list-card-box';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+
+.gbt-list-card__header {
+  grid-area: gbt-list-card-header;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--gbt-control-height-md);
+  margin-bottom: 0.5rem;
+}
+
+.gbt-list-card__header:empty {
+  display: none;
+}
+
+@container gbt-list-card (max-width: 559px) {
+  .gbt-list-card__header {
+    gap: 0.5rem;
+  }
+}
+
+.gbt-list-card__box {
+  grid-area: gbt-list-card-box;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.375rem;
+  border-radius: var(--gbt-radius-glass);
+  @include glass.glass;
+}
+
+.gbt-list-card__body {
+  ::ng-deep > ul,
+  ::ng-deep > ol {
+    @include control.bare-list;
+  }
+
+  ::ng-deep > [list-card-message] {
+    margin: 0;
+    padding: 2rem 1rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+}
+
+.gbt-list-card__skeleton-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+
+  > gbt-skeleton {
+    flex: none;
+    margin-top: 0.125rem;
+  }
+}
+
+.gbt-list-card__skeleton-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+@media (pointer: coarse) {
+  .gbt-list-card ::ng-deep .gbt-empty-state__action .gbt-button {
+    min-height: 44px;
+  }
+}

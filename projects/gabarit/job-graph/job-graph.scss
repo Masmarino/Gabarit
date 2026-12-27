@@ -1,0 +1,107 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+.gbt-job-graph {
+  position: relative;
+  overflow-x: auto;
+}
+
+.gbt-job-graph__stages {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 4rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+}
+
+.gbt-job-graph__stage-name {
+  margin: 0 0 0.75rem;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.gbt-job-graph__jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  @include control.bare-list;
+}
+
+.gbt-job-graph__node {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 13rem;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: var(--gbt-radius-tile, var(--gbt-radius-row));
+  @include glass.glass(thin);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--gbt-glass-thick);
+  }
+
+  &:active {
+    background: var(--bg-hover);
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+
+  &[aria-current='true'] {
+    background: var(--gbt-glass-thick);
+    box-shadow:
+      inset 0 0 0 2px var(--primary),
+      var(--gbt-glass-rim-light);
+  }
+}
+
+.gbt-job-graph__glyph {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.gbt-job-graph__name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.gbt-job-graph__duration {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.gbt-job-graph__links {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: var(--border-color);
+    stroke-width: 2;
+  }
+
+  path[data-done] {
+    stroke: var(--color-success-base);
+  }
+}
+
+.sr-only {
+  @include a11y.visually-hidden;
+}

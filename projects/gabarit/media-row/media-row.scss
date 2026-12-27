@@ -1,0 +1,40 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  gap: 12px;
+  padding: 4px 0;
+  border-radius: 10px;
+
+  @include control.pressable;
+}
+
+.gbt-media-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-media-row__title {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  @include control.ellipsis;
+}
+
+.gbt-media-row__subtitle {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  @include control.ellipsis;
+}
+
+.gbt-media-row__chevron {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}

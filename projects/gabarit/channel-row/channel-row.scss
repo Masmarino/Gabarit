@@ -1,0 +1,46 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  text-align: start;
+  text-decoration: none;
+
+  @include control.pressable;
+}
+
+:host(.gbt-channel-row--selected) {
+  @include glass.glass(thick);
+  color: var(--accent-text);
+}
+
+:host(.gbt-channel-row--news) {
+  color: var(--text-primary);
+}
+
+:host(.gbt-channel-row--faded:not(.gbt-channel-row--selected)) {
+  opacity: 0.6;
+}
+
+.gbt-channel-row__title {
+  @include control.ellipsis;
+  flex: 1;
+  color: var(--text-secondary);
+
+  :host(.gbt-channel-row--selected) &,
+  :host(.gbt-channel-row--news) & {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+}

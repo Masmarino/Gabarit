@@ -1,0 +1,96 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  text-decoration: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: box-shadow var(--site-transition-fast);
+  }
+
+  &:hover {
+    box-shadow: 0 0 0 2px var(--gbt-hairline);
+  }
+
+  &:active {
+    opacity: 0.75;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}
+
+.gbt-dock-tile__face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.gbt-dock-tile__corner {
+  position: absolute;
+  top: -4px;
+  right: -7px;
+  display: inline-flex;
+}
+
+.gbt-dock-tile__mark {
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 1px;
+  transform: translateX(-50%);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: width var(--site-transition-fast);
+  }
+
+  :host(.gbt-dock-tile--news) & {
+    width: 4px;
+  }
+
+  :host(.gbt-dock-tile--current) & {
+    width: 14px;
+  }
+}
+
+:host([data-drop])::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+:host([data-drop='before'])::after {
+  left: -6px;
+}
+
+:host([data-drop='after'])::after {
+  right: -6px;
+}
+
+:host([data-drop='into'])::after {
+  inset: -3px;
+  width: auto;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border: 2px solid var(--accent);
+  border-radius: 9px;
+}

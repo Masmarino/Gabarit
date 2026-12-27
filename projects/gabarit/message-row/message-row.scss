@@ -1,0 +1,63 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  gap: 12px;
+  padding: 10px 16px 2px;
+  border-radius: glass.$radius-row;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+}
+
+:host(.gbt-message-row--grouped) {
+  padding-top: 2px;
+}
+
+.gbt-message-row__avatar {
+  flex: none;
+  width: 36px;
+
+  :host(.gbt-message-row--grouped) & {
+    height: 0;
+    overflow: hidden;
+  }
+}
+
+.gbt-message-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gbt-message-row__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+
+  &--hidden {
+    @include a11y.visually-hidden;
+  }
+}
+
+.gbt-message-row__author {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gbt-message-row__time {
+  color: var(--text-discret);
+  font-size: 0.6875rem;
+}
+
+.gbt-message-row__body {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

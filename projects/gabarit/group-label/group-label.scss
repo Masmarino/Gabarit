@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  padding: 6px 12px 4px;
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+:host(.gbt-group-label--quiet) {
+  color: var(--text-discret);
+}

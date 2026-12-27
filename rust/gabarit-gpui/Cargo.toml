@@ -1,0 +1,77 @@
+[package]
+name = "gabarit-gpui"
+version = "1.0.4"
+edition = "2024"
+description = "Gabarit's components for GPUI (Zed's UI framework), from SkollN's design"
+license = "MIT"
+publish = false
+
+# An exact version: `gpui-pre` is Zed's own source, published every week, where Zed's `gpui` crate has not moved since
+# October 2025. Raising it is a decision, never a side effect of `cargo update` (LISEZMOI.md).
+[dependencies]
+gpui = { package = "gpui-pre", version = "=0.3.16" }
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.16", features = ["font-kit"] }
+unicode-segmentation = "1.12"
+image = { version = "0.25", default-features = false }
+env_logger = { version = "0.11", default-features = false, features = ["auto-color"] }
+
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+raw-window-handle = "0.6"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSGeometry", "NSString", "NSThread"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "NSBezierPath",
+    "NSButton",
+    "NSColor",
+    "NSControl",
+    "NSGlassEffectView",
+    "NSGraphics",
+    "NSResponder",
+    "NSView",
+    "NSWindow",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+    "objc2-quartz-core",
+] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGColor", "CGPath"] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "CALayer",
+    "CAShapeLayer",
+    "CATransaction",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+] }
+
+[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.16", features = ["font-kit", "x11", "wayland"] }
+
+# Color emojis under Linux. An app that depends on this crate repeats the patch: Cargo does not pass it on.
+[patch.crates-io]
+gpui-pre-wgpu = { path = "correctifs/gpui-pre-wgpu" }
+
+[dev-dependencies]
+gpui = { package = "gpui-pre", version = "=0.3.16", features = ["test-support"] }
+
+[[bin]]
+name = "galerie"
+path = "src/bin/galerie/main.rs"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 4
+
+# GPUI's callbacks (`Rc<dyn Fn(&mut Window, &mut App)>`) pass Clippy's threshold.
+[lints.clippy]
+type_complexity = "allow"

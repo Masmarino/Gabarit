@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: rgb(255 255 255 / 80%);
+  font-size: 0.6875rem;
+}
+
+:host(.gbt-player-note--lit) {
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

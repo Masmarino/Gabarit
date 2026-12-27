@@ -1,0 +1,203 @@
+@mixin on-ground {
+  --text-discret: var(--gbt-ground-text-discret);
+  --border-color: var(--gbt-ground-border);
+  --color-success-text: var(--color-success-bg-text);
+  --color-warning-text: var(--color-warning-bg-text);
+  --color-error-text: var(--color-error-bg-text);
+}
+
+@mixin ground {
+  background: var(--gbt-ground);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  @include on-ground;
+}
+
+@mixin dense-when-asked {
+  @media (prefers-reduced-transparency: reduce) {
+    background:
+      linear-gradient(var(--gbt-glass-thick), var(--gbt-glass-thick)), var(--bg-principal);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+// `light-dark()` follows the `color-scheme` of the theme or of the ambiance.
+@mixin holds-controls {
+  --gbt-nested-low: light-dark(#{ink($nested-low)}, transparent);
+  --gbt-nested-low-soft: light-dark(#{ink($nested-low-soft)}, transparent);
+  --gbt-nested-contact: light-dark(var(--gbt-glass-shadow-near), transparent);
+  --gbt-nested-group-low: light-dark(#{ink($nested-group-low)}, transparent);
+  --gbt-nested-group-shadow: light-dark(var(--gbt-glass-shadow), transparent);
+}
+
+$nested-float:
+  inset 0 -1px 0 var(--gbt-nested-low, transparent),
+  inset 0 -2px 3px -1px var(--gbt-nested-low-soft, transparent),
+  0 1px 3px var(--gbt-nested-contact, transparent);
+
+$line: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 14%, transparent);
+$line-strong: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 28%, transparent);
+
+@function ink-share($share) {
+  @return color-mix(in srgb, var(--text-primary) $share, transparent);
+}
+
+@mixin surface($trace, $opaque: false) {
+  @if $opaque {
+    background: linear-gradient(ink-share($trace), ink-share($trace)), var(--bg-principal);
+  } @else {
+    background: ink-share($trace);
+  }
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: $line;
+  @include on-ground;
+  @media (prefers-contrast: more) {
+    box-shadow: $line-strong;
+  }
+}
+
+@mixin glass($density: regular) {
+  $trace: 7%;
+  @if $density == thin {
+    $trace: 4%;
+  }
+  @include surface($trace, $opaque: $density == thick);
+}
+
+@mixin liquid-glass($fill: liquid) {
+  @include surface(7%, $opaque: $fill == thick);
+}
+
+@mixin floating-glass {
+  @include liquid-glass(thick);
+  box-shadow: $line-strong;
+}
+
+$radius-pill: var(--site-border-radius);
+$radius-glass: var(--gbt-radius-glass);
+$radius-row: var(--gbt-radius-row);
+$radius-md: var(--site-border-radius);
+
+$press-scale: 1.04;
+$press-light: 0.14;
+$prominent: 86%;
+
+$nested-low: 0.2;
+$nested-low-soft: 0.08;
+$nested-group-low: 0.12;
+
+@function ink($alpha) {
+  @return color-mix(in srgb, var(--text-primary) #{$alpha * 100%}, transparent);
+}
+
+$press-light-core: 0.04;
+$press-glow: linear-gradient(
+  rgba(255, 255, 255, $press-light),
+  rgba(255, 255, 255, $press-light-core) 50%,
+  rgba(255, 255, 255, $press-light)
+);
+
+// A spring (response 0.4 s, damping 0.7) sampled for CSS.
+$bouncy: linear(
+  0,
+  0.089,
+  0.28,
+  0.494,
+  0.685,
+  0.834,
+  0.938,
+  1.001,
+  1.034,
+  1.045,
+  1.044,
+  1.036,
+  1.027,
+  1.017,
+  1.01,
+  1.004,
+  1.001,
+  0.999,
+  0.998 85%,
+  1
+);
+$bouncy-duration: 0.6s;
+
+$lens-light: linear-gradient(var(--gbt-relief-highlight), var(--gbt-relief-highlight));
+
+$accent: var(--gbt-ground-accent, var(--accent));
+$main: var(--gbt-ground-accent, var(--primary));
+$on-main: var(--gbt-ground-on-accent, var(--text-on-primary));
+$main-hover: color-mix(
+  in srgb,
+  var(--gbt-ground-accent, var(--primary-hover)) 85%,
+  var(--gbt-ground-on-accent, var(--primary-hover))
+);
+$main-text: var(--gbt-ground-accent-text, var(--primary));
+$main-text-hover: var(--gbt-ground-accent-text, var(--primary-hover));
+$focus-ring: var(--gbt-focus-ring, var(--gbt-ground-accent, var(--focus-ring)));
+$selection: var(--gbt-ground-selected-fill, color-mix(in srgb, var(--accent) 22%, transparent));
+$glow: 0 0 10px color-mix(in srgb, #{$accent} 45%, transparent);
+$glow-hover: 0 0 14px color-mix(in srgb, #{$accent} 45%, transparent);
+$glow-line: 0 6px 6px -6px color-mix(in srgb, #{$accent} 60%, transparent);
+
+$chosen-tint: var(--gbt-ground-accent, color-mix(in srgb, var(--accent) 50%, var(--primary)));
+
+$liquid-rims:
+  inset 0 1px 0 var(--gbt-liquid-rim-top),
+  inset 0 -1px 0 var(--gbt-liquid-rim-bottom);
+
+@mixin liquid-control {
+  @include surface(7%, $opaque: true);
+  color: var(--text-primary);
+}
+
+@mixin liquid-thin {
+  @include liquid-glass;
+  background: ink-share(5%);
+}
+
+@mixin prominent-glass($tint: $main) {
+  background: #{$tint};
+  color: $on-main;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+@mixin liquid-pressed {
+  background-image: linear-gradient(ink-share(8%), ink-share(8%));
+}
+
+@mixin liquid-motion {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform $bouncy-duration $bouncy,
+      background-color var(--site-transition-fast),
+      color var(--site-transition-fast),
+      box-shadow var(--site-transition-fast),
+      opacity var(--site-transition-fast);
+  }
+}
+
+@mixin glass-hollow {
+  background: var(--gbt-field-ground, #{ink-share(5%)});
+  border: 1px solid var(--gbt-field-border, transparent);
+  box-shadow: var(--gbt-field-hollow, #{$line});
+  @media (prefers-contrast: more) {
+    border-color: var(--gbt-field-border, var(--border-color));
+  }
+}
+
+@mixin glass-hollow-hover {
+  background: var(--gbt-field-ground, var(--gbt-glass-regular));
+}
+
+@mixin glass-hollow-pressed {
+  background-image: linear-gradient(var(--bg-press), var(--bg-press));
+}
+
+@mixin glass-hollow-focus {
+  border-color: $main;
+}

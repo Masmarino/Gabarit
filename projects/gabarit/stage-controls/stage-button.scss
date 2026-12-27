@@ -1,0 +1,55 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/stage';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  background: stage.$edge;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    @include control.ring-on-dark;
+  }
+
+  gbt-icon {
+    font-size: 0.9375rem;
+  }
+}
+
+:host([data-tone='go']) {
+  background: stage.$live-fill;
+}
+
+:host([data-tone='stop']) {
+  background: stage.$stop-fill;
+}
+
+:host(.gbt-stage-button--stacked) {
+  flex: 1;
+  flex-direction: column;
+  padding: 14px;
+}
+
+:host(.gbt-stage-button--large) {
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  font-size: 0.8125rem;
+}

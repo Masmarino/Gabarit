@@ -1,0 +1,54 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  gap: 12px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  color: #fff;
+
+  &:hover {
+    background: rgb(255 255 255 / 12%);
+  }
+
+  &:active {
+    background: rgb(255 255 255 / 20%);
+  }
+
+  &:focus-visible {
+    @include control.ring-on-dark;
+  }
+}
+
+.gbt-queue-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-queue-row__title {
+  color: #fff;
+  font-size: 0.8125rem;
+  @include control.ellipsis;
+}
+
+.gbt-queue-row__subtitle {
+  color: rgb(255 255 255 / 75%);
+  font-size: 0.6875rem;
+  @include control.ellipsis;
+}
+
+:host(.gbt-queue-row--current) {
+  background: rgb(255 255 255 / 10%);
+
+  .gbt-queue-row__title {
+    font-weight: 700;
+  }
+}

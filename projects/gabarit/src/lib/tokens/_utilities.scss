@@ -1,0 +1,361 @@
+@use 'a11y';
+@use 'control';
+@use 'glass';
+
+// Browsers give controls a font of their own.
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+.gbt-form-error {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-error-text);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.gbt-form-success {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-success-text);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.gbt-form-required-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-discret);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.gbt-tooltip-trigger {
+  position: relative;
+}
+
+.gbt-tooltip-trigger .gbt-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  @include glass.floating-glass;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  border-radius: var(--gbt-radius-row);
+  white-space: normal;
+  width: max-content;
+  max-width: 320px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--site-transition-fast);
+  z-index: 20;
+}
+
+.gbt-tooltip-trigger:hover .gbt-tooltip,
+.gbt-tooltip-trigger:focus-visible .gbt-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.5rem 1rem;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:focus {
+    top: 0.75rem;
+  }
+}
+
+// A rail taller than the window scrolls instead of squeezing its links.
+.gbt-app-shell__nav > * {
+  flex-shrink: 0;
+}
+
+.gbt-app-shell__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--gbt-radius-row);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  @include control.ellipsis;
+
+  > span {
+    min-width: 0;
+    @include control.ellipsis;
+  }
+
+  @include control.pressable(-2px);
+
+  &[aria-current] {
+    @include glass.liquid-glass;
+    background: var(--gbt-nav-active-bg, var(--gbt-glass-liquid));
+    color: var(--gbt-nav-active-text, var(--text-primary));
+    font-weight: 600;
+    box-shadow:
+      inset 2px 0 0 var(--gbt-nav-active-mark, transparent),
+      var(--gbt-depth-liquid);
+
+    > gbt-icon {
+      color: glass.$accent;
+    }
+
+    &:hover {
+      background:
+        linear-gradient(var(--bg-hover), var(--bg-hover)),
+        var(--gbt-nav-active-bg, var(--gbt-glass-liquid));
+    }
+  }
+}
+
+@mixin flyout {
+  position: absolute;
+  left: calc(100% + 1.25rem);
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  overflow: visible;
+  opacity: 1;
+  z-index: 1015;
+  padding: 0.375rem 0.625rem;
+  @include glass.floating-glass;
+  color: var(--text-primary);
+  border-radius: var(--gbt-radius-row);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: 1.5rem;
+  }
+}
+
+@media (min-width: 769px) {
+  .gbt-app-shell__nav--collapsed {
+    .gbt-app-shell__link {
+      overflow: visible;
+
+      > span {
+        display: inline-block;
+        width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        opacity: 0;
+        transition:
+          opacity 0.15s ease,
+          width 0.2s ease;
+      }
+
+      &:focus-visible > span {
+        @include flyout;
+      }
+
+      @media (hover: hover) {
+        &:hover > span {
+          @include flyout;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        > span {
+          transition: none;
+        }
+      }
+    }
+  }
+}
+
+.gbt-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+.gbt-app-shell-nav-group__panel .gbt-app-shell__link {
+  padding-left: 2rem;
+  font-size: 0.8125rem;
+}
+
+.gbt-app-shell-nav-group:has(.gbt-app-shell__link[aria-current]) > .gbt-app-shell__link {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+@media (min-width: 769px) {
+  .gbt-app-shell__nav--collapsed .gbt-app-shell-nav-group__panel .gbt-app-shell__link {
+    padding-left: 0.75rem;
+  }
+}
+
+.gbt-menu__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--gbt-radius-menu, var(--gbt-radius-row));
+  color: var(--text-primary);
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+
+  @include control.pressable(-2px);
+}
+
+.gbt-breadcrumb__list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  @include control.bare-list;
+  font-size: 0.875rem;
+}
+
+.gbt-breadcrumb__list > li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.gbt-breadcrumb__list > li:not(:last-child)::after {
+  content: '/';
+  color: var(--text-secondary);
+}
+
+.gbt-breadcrumb__item {
+  color: var(--text-secondary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:active {
+    color: var(--text-primary);
+  }
+}
+
+.gbt-breadcrumb__current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gbt-tooltip-trigger .gbt-tooltip,
+  .gbt-menu__item {
+    transition: none;
+  }
+}
+
+.gbt-ground {
+  @include glass.ground;
+}
+
+.gbt-glass {
+  border-radius: var(--gbt-radius-glass);
+  @include glass.glass;
+
+  &--thin {
+    background: var(--gbt-glass-thin);
+  }
+
+  &--thick {
+    background: var(--gbt-glass-thick);
+  }
+
+  @include glass.dense-when-asked;
+}
+
+.gbt-liquid-glass {
+  @include glass.liquid-glass;
+}
+
+.gbt-chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--gbt-control-height-sm);
+  padding: 0.25rem 0.875rem;
+  border: none;
+  border-radius: glass.$radius-pill;
+  font-family: var(--font-family);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  @include glass.liquid-thin;
+  box-shadow: glass.$liquid-rims, glass.$nested-float;
+  color: var(--text-primary);
+  @include glass.liquid-motion;
+
+  &:hover:not(:disabled) {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+  }
+
+  &:active:not(:disabled) {
+    @include glass.liquid-pressed;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &[aria-pressed='true'],
+  &[aria-selected='true'],
+  &[aria-checked='true'],
+  &--selected {
+    @include glass.prominent-glass(glass.$chosen-tint);
+    box-shadow: glass.$liquid-rims;
+  }
+}

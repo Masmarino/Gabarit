@@ -1,0 +1,46 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  @include glass.floating-glass;
+  border-radius: 999px;
+}
+
+button {
+  @include control.bare-button;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  line-height: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--site-transition-fast);
+  }
+
+  &:hover {
+    background: var(--bg-hover);
+    transform: scale(1.12);
+  }
+
+  &:active {
+    background: var(--bg-press);
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+
+  &[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+}

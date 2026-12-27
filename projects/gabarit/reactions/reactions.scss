@@ -1,0 +1,103 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  position: absolute;
+  top: -20px;
+  display: inline-flex;
+  height: 30px;
+  border-radius: 999px;
+  transform: translateX(calc(100% - 8px));
+  right: 0;
+
+  &:hover {
+    filter: brightness(1.05);
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}
+
+:host(.gbt-reactions--mine) {
+  right: auto;
+  left: 0;
+  flex-direction: row-reverse;
+  transform: translateX(calc(8px - 100%));
+}
+
+.gbt-reactions__bubble {
+  --ground: var(--bg-panel);
+  --edge: var(--gbt-hairline);
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+
+  @for $rank from 1 through 6 {
+    &:nth-child(#{$rank}) {
+      z-index: 7 - $rank;
+    }
+  }
+
+  & + & {
+    margin-inline-start: -8px;
+  }
+
+  :host(.gbt-reactions--mine) & + & {
+    margin-inline: 0 -8px;
+  }
+
+  &--mine {
+    --ground: color-mix(in srgb, var(--accent) 24%, var(--bg-panel));
+    --edge: var(--accent);
+  }
+
+  &:first-child::before,
+  &:first-child::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: -3px;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    background: var(--ground);
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+  }
+
+  &:first-child::after {
+    bottom: -8px;
+    left: -7px;
+    width: 4px;
+    height: 4px;
+    border: 0;
+  }
+
+  :host(.gbt-reactions--mine) &:first-child::before {
+    right: -3px;
+    left: auto;
+  }
+
+  :host(.gbt-reactions--mine) &:first-child::after {
+    right: -7px;
+    left: auto;
+  }
+}

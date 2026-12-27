@@ -1,0 +1,29 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 14px 0 16px;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+}
+
+.gbt-window-header__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gbt-window-header__subtitle {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}

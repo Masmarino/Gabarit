@@ -1,0 +1,38 @@
+:host {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 53px;
+  height: 27px;
+  margin: 0 0 1px 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--gbt-hairline);
+  border-radius: 999px;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+    background: var(--bg-panel);
+    border: 1px solid var(--gbt-hairline);
+    border-radius: 50%;
+  }
+
+  &::before {
+    bottom: -2px;
+    left: -4px;
+    width: 9px;
+    height: 9px;
+    clip-path: polygon(0 0, 60% 0, 60% 45%, 100% 45%, 100% 100%, 0 100%);
+  }
+
+  &::after {
+    bottom: -2px;
+    left: -9px;
+    width: 4px;
+    height: 4px;
+  }
+}

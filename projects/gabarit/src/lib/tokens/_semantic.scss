@@ -1,0 +1,38 @@
+@use 'themes';
+
+:root {
+  color-scheme: light;
+  @include themes.light-tokens;
+
+  @include themes.shape-tokens;
+
+  --gbt-control-height-sm: 2rem;
+  --gbt-control-height-md: 2.375rem;
+  --gbt-control-height-lg: 2.75rem;
+
+  --site-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --site-transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', Arial, sans-serif;
+  --gbt-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    @include themes.dark-tokens;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  @include themes.dark-tokens;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --gbt-hairline: var(--border-color);
+    --gbt-card-border: var(--border-color);
+  }
+}

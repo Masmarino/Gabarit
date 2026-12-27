@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgb(0 0 0 / 55%);
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 18px;
+  color: #fff;
+
+  &:hover {
+    border-color: rgb(255 255 255 / 60%);
+  }
+
+  &:focus-within {
+    border-color: #fff;
+  }
+
+  ::ng-deep :is(input, textarea) {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8125rem;
+
+    &::placeholder {
+      color: rgb(255 255 255 / 85%);
+      opacity: 1;
+    }
+  }
+}

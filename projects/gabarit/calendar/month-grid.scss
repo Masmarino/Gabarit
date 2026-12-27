@@ -1,0 +1,95 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.gbt-month-grid__heads,
+.gbt-month-grid__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.gbt-month-grid__heads {
+  padding: 8px 0 6px;
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+  text-align: center;
+}
+
+.gbt-month-grid__days {
+  flex: 1;
+  grid-auto-rows: minmax(84px, 1fr);
+}
+
+.gbt-month-grid__day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 30px 3px 4px;
+  overflow: hidden;
+  border: solid var(--gbt-hairline);
+  border-width: 1px 0 0 1px;
+
+  > button[gbtCalendarEvent] {
+    position: relative;
+    z-index: 1;
+    flex: none;
+  }
+}
+
+.gbt-month-grid__open {
+  @include control.bare-button;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 4px 3px;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &:active {
+    background: var(--bg-press);
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(-2px);
+  }
+}
+
+.gbt-month-grid__number {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 24px;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  line-height: 24px;
+  text-align: center;
+
+  .gbt-month-grid__day--outside & {
+    color: var(--text-secondary);
+  }
+
+  [aria-current] > & {
+    background: var(--primary);
+    color: var(--text-on-primary);
+    font-weight: 600;
+  }
+}
+
+.gbt-month-grid__more {
+  position: relative;
+  pointer-events: none;
+  padding: 0 6px;
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+}

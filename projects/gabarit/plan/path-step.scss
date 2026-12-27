@@ -1,0 +1,95 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  --path: var(--color, var(--accent));
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gbt-path-step__rail {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 56px;
+  background: linear-gradient(var(--path), var(--path)) center / 3px 100% no-repeat;
+
+  :host([data-state='here']) & {
+    background:
+      linear-gradient(var(--path), var(--path)) center top / 3px 50% no-repeat,
+      linear-gradient(var(--bg-track), var(--bg-track)) center bottom / 3px 50% no-repeat;
+  }
+
+  :host([data-state='ahead']) & {
+    background: linear-gradient(var(--bg-track), var(--bg-track)) center / 3px 100% no-repeat;
+  }
+
+  :host(:first-of-type) & {
+    clip-path: inset(12px 0 0);
+  }
+
+  :host(:last-of-type) & {
+    clip-path: inset(0 0 12px);
+  }
+}
+
+.gbt-path-step__disc {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--bg-panel);
+  border: 2px solid var(--gbt-hairline);
+  border-radius: 50%;
+  color: var(--text-primary);
+
+  :host([data-state='reached']) &,
+  :host([data-state='here']) & {
+    border-color: var(--path);
+  }
+
+  :host([data-state='here']) & {
+    box-shadow: 0 0 6px var(--path);
+  }
+}
+
+.gbt-path-step__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gbt-path-step__title {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+
+  :host([data-state='reached']) &,
+  :host([data-state='here']) & {
+    color: var(--text-primary);
+  }
+
+  :host([data-state='here']) & {
+    font-weight: 600;
+  }
+}
+
+.gbt-path-step__detail {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}
+
+gbt-icon {
+  color: var(--color-success-bg-text);
+}
+
+.gbt-path-step__told {
+  @include a11y.visually-hidden;
+}

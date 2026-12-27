@@ -1,0 +1,18 @@
+:host {
+  box-sizing: border-box;
+  display: block;
+  height: 100%;
+  padding: var(--top) var(--margin) 48px;
+  overflow-y: auto;
+}
+
+.gbt-reading-page__column {
+  max-width: var(--width);
+  margin-inline: auto;
+}
+
+@media (max-width: 40rem) {
+  :host {
+    padding-inline: 16px;
+  }
+}

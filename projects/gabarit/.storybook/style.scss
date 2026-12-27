@@ -1,0 +1,38 @@
+@use '../fonts';
+@use '../src/lib/tokens';
+
+@mixin text-in-ground-inks {
+  --text-primary: var(--gbt-ink);
+  --primary: var(--gbt-ink);
+  --text-secondary: var(--gbt-ink-2);
+  --gbt-liquid-text: var(--gbt-ink-2);
+  --gbt-ground-text-discret: var(--gbt-ink-2);
+}
+
+@include tokens.document-base;
+
+body {
+  padding: 1.5rem;
+}
+
+:root[data-ambiance='black'] {
+  @include tokens.ambiance-black;
+  @include text-in-ground-inks;
+}
+
+:root[data-ambiance='aurore'] {
+  @include tokens.ambiance-aurore;
+  @include text-in-ground-inks;
+}
+
+:root[data-ambiance='dore'] {
+  @include tokens.ambiance-dore;
+  @include text-in-ground-inks;
+}
+
+:root[data-ambiance='dore'][data-ground-accent='none'] {
+  --gbt-ground-accent: initial;
+  --gbt-ground-accent-text: initial;
+  --gbt-ground-on-accent: initial;
+  --gbt-ground-selected-fill: initial;
+}

@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gbt-bubble-item__words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-bubble-item__title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbt-bubble-item__detail {
+  font-size: 0.6875rem;
+  opacity: 0.8;
+}

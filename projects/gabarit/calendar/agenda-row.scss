@@ -1,0 +1,50 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+
+  @include control.pressable;
+}
+
+.gbt-agenda-row__color {
+  flex: none;
+  width: 4px;
+  height: 34px;
+  background: var(--color, var(--accent));
+  border-radius: 999px;
+}
+
+.gbt-agenda-row__time {
+  flex: none;
+  width: 110px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.gbt-agenda-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-agenda-row__title {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  @include control.ellipsis;
+}
+
+.gbt-agenda-row__place {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  @include control.ellipsis;
+}

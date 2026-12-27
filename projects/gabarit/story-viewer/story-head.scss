@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+}
+
+.gbt-story-head__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.6875rem;
+}
+
+strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

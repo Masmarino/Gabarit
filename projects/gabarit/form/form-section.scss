@@ -1,0 +1,48 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding-bottom: 4px;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  gbt-icon {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+  }
+}
+
+.gbt-form-section__card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+  @include glass.glass(regular);
+  border-radius: glass.$radius-glass;
+
+  &:empty {
+    display: none;
+  }
+
+  :host(.gbt-form-section--separated) & ::ng-deep > * + * {
+    border-top: 1px solid var(--gbt-hairline);
+  }
+}
+
+p {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}

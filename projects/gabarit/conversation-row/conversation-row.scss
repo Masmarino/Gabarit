@@ -1,0 +1,77 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: glass.$radius-row;
+  text-align: start;
+  text-decoration: none;
+
+  @include control.pressable;
+}
+
+:host(.gbt-conversation-row--selected) {
+  @include glass.glass(thick);
+}
+
+.gbt-conversation-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gbt-conversation-row__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gbt-conversation-row__title {
+  @include control.ellipsis;
+  flex: 1;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gbt-conversation-row__muted {
+  color: var(--text-discret);
+  font-size: 0.5625rem;
+}
+
+.gbt-conversation-row__time {
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+
+  &--new {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+}
+
+.gbt-conversation-row__preview {
+  @include control.ellipsis;
+  flex: 1;
+  min-height: 1.4em;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+
+  &--typing {
+    color: var(--accent-text);
+  }
+}
+
+.gbt-conversation-row__told {
+  @include a11y.visually-hidden;
+}

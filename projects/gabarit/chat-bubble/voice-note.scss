@@ -1,0 +1,39 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gbt-voice-note__play {
+  @include control.bare-button;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: color-mix(in srgb, currentcolor 16%, transparent);
+  border-radius: 50%;
+  font-size: 0.75rem;
+
+  &:hover {
+    background: color-mix(in srgb, currentcolor 24%, transparent);
+  }
+
+  &:active {
+    background: color-mix(in srgb, currentcolor 32%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+}
+
+.gbt-voice-note__time {
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}

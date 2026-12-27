@@ -1,0 +1,31 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  text-align: start;
+
+  @include control.pressable;
+}
+
+.gbt-suggestion-item__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+}
+
+.gbt-suggestion-item__detail {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}

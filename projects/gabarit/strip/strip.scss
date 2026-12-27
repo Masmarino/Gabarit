@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0 solid var(--gbt-hairline);
+}
+
+:host([data-line='below']) {
+  border-bottom-width: 1px;
+}
+
+:host([data-line='above']) {
+  border-top-width: 1px;
+}

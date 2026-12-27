@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  background: rgb(0 0 0 / 60%);
+  border-radius: 14px;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.gbt-story-views__person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  span {
+    flex: 1;
+  }
+
+  .gbt-story-views__when {
+    flex: none;
+    font-size: 0.6875rem;
+  }
+}

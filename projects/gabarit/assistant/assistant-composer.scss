@@ -1,0 +1,38 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 6px 5px 16px;
+  @include glass.glass(regular);
+  border-radius: 22px;
+
+  &:hover {
+    background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+  }
+
+  &:focus-within {
+    outline: 1.5px solid var(--accent);
+  }
+
+  ::ng-deep :is(input, textarea) {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 0;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.8125rem;
+    resize: none;
+
+    &::placeholder {
+      color: var(--text-secondary);
+      opacity: 1;
+    }
+  }
+}

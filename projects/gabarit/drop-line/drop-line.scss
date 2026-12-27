@@ -1,0 +1,32 @@
+:host {
+  position: absolute;
+  top: -4px;
+  right: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  height: 7px;
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    box-sizing: border-box;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--accent);
+  }
+}
+
+:host(.gbt-drop-line--below) {
+  top: auto;
+  bottom: -4px;
+}

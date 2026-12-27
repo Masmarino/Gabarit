@@ -1,0 +1,36 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/glass';
+
+:host {
+  position: relative;
+  display: flex;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.gbt-sided-page__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  width: var(--side);
+  padding: 12px 8px;
+  overflow-y: auto;
+
+  &:focus-visible {
+    @include a11y.focus-ring(-2px);
+  }
+}
+
+.gbt-sided-page__page {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+@container (max-width: 36rem) {
+  .gbt-sided-page__side {
+    width: 40%;
+  }
+}

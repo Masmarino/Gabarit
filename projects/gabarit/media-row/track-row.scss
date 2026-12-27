@@ -1,0 +1,110 @@
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 10px;
+  border-radius: 8px;
+
+  @include control.pressable;
+}
+
+:host(.gbt-track-row--numbered) {
+  min-height: 40px;
+}
+
+.gbt-track-row__head {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.gbt-track-row__sign {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 35%);
+  border-radius: 4px;
+  color: #fff;
+  opacity: 0;
+
+  :host(.gbt-track-row--numbered) & {
+    background: none;
+    color: var(--text-primary);
+  }
+
+  :host(:is(:hover, :focus-visible, .gbt-track-row--playing)) & {
+    opacity: 1;
+  }
+}
+
+:host(.gbt-track-row--numbered.gbt-track-row--playing) .gbt-track-row__sign {
+  color: var(--accent-text);
+}
+
+.gbt-track-row__number {
+  :host(:is(:hover, :focus-visible, .gbt-track-row--playing)) & {
+    visibility: hidden;
+  }
+}
+
+.gbt-track-row__rank {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: rgb(0 0 0 / 75%);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.gbt-track-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbt-track-row__title {
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  @include control.ellipsis;
+}
+
+.gbt-track-row__subtitle {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  @include control.ellipsis;
+}
+
+:host(.gbt-track-row--playing) .gbt-track-row__title {
+  color: var(--accent-text);
+}
+
+.gbt-track-row__duration {
+  width: 52px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

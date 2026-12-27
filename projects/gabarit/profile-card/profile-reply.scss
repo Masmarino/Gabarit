@@ -1,0 +1,59 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  border-radius: 12px;
+
+  &:focus-within {
+    outline: 1.5px solid var(--text-secondary);
+  }
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+
+  &::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+  }
+}
+
+button {
+  @include control.bare-button;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: var(--primary);
+  border-radius: 50%;
+  color: var(--text-on-primary);
+  font-size: 0.75rem;
+
+  &:hover {
+    opacity: 0.88;
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    @include a11y.focus-ring(2px);
+  }
+}

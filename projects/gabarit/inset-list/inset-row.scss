@@ -1,0 +1,24 @@
+@use '../src/lib/tokens/control';
+@use '../src/lib/tokens/glass';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: glass.$radius-row;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  text-align: start;
+  text-decoration: none;
+
+  @include control.pressable;
+}
+
+:host(.gbt-inset-row--current) {
+  @include glass.glass(thick);
+}

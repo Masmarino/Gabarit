@@ -1,0 +1,30 @@
+@use '../src/lib/tokens/a11y';
+@use '../src/lib/tokens/control';
+
+:host {
+  @include control.bare-button;
+
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 48px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+
+  @include control.pressable;
+}
+
+.gbt-rail-search__label {
+  @include a11y.visually-hidden;
+}
+
+.gbt-rail-search__keys {
+  font-size: 0.625rem;
+  font-weight: 500;
+}

@@ -1,0 +1,30 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+:host(.gbt-file-chip--dropped) {
+  opacity: 0.5;
+}
+
+.gbt-file__name {
+  overflow: hidden;
+  max-width: 220px;
+  color: var(--text-primary);
+  font-size: 0.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbt-file__detail {
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+}

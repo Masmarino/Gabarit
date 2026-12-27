@@ -1,0 +1,9 @@
+# Hand-aligned tables and code samples.
+*.md
+
+.build/
+swift/
+android/
+galerie/
+target
+.build

@@ -1,0 +1,14 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 16px;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+
+  ::ng-deep > :only-child {
+    flex: 1;
+  }
+}
