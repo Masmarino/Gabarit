@@ -20,6 +20,7 @@ pub mod media_shelf;
 pub mod navigation_rail;
 pub mod page_band;
 pub mod participant_tile;
+pub mod photo_stack;
 pub mod plan;
 pub mod player;
 pub mod popover;

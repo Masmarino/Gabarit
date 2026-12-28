@@ -10,6 +10,8 @@ use crate::theme::{ActiveTheme, GTextExt};
 use crate::title_bar::{draws_window_buttons, window_button_click, window_drag};
 use crate::tokens::{radius, text};
 
+pub const HEADER_HEIGHT: f32 = 52.;
+
 #[derive(IntoElement)]
 pub struct GWindowHeader {
     title: SharedString,
@@ -93,7 +95,7 @@ impl RenderOnce for GWindowHeader {
             .items_center()
             .gap(px(10.))
             .w_full()
-            .h(px(52.))
+            .h(px(HEADER_HEIGHT))
             .pl(px(self.leading))
             .pr(px(14.))
             .rounded(px(self.radius))

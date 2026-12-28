@@ -29,6 +29,12 @@ pub const ENTRIES: &[Entry] = &[
         media_row_page,
     ),
     Entry::new(HERE, "Media tile", &["GMediaTile"], media_tile_page),
+    Entry::new(
+        HERE,
+        "Thumbnail strip",
+        &["GThumbnailStrip"],
+        thumbnails_page,
+    ),
     Entry::new(HERE, "Source tile", &["GSourceTile"], source_tile_page),
     Entry::new(
         HERE,
@@ -198,6 +204,21 @@ fn media_tile_page(_: &mut Window, _: &mut App) -> Variants {
         row()
             .child(GMediaTile::photo(180., 120.))
             .child(GMediaTile::video(180., 120., "0:42")),
+    )
+}
+
+fn thumbnails_page(window: &mut Window, cx: &mut App) -> Variants {
+    let current = state("thumbnails", 1_usize, window, cx);
+    let shown = *current.read(cx);
+    one(
+        "Under a picture shown large",
+        on_stage().w(px(420.)).child(
+            GThumbnailStrip::new("thumbnails", shown, |rank, of| {
+                format!("Picture {rank} of {of}")
+            })
+            .pictures((0..5).map(|_| GMediaTile::photo(56., 56.)))
+            .on_choose(move |index, _, cx| put(&current, index, cx)),
+        ),
     )
 }
 

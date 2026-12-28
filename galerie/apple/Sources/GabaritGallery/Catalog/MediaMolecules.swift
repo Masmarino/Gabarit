@@ -23,6 +23,7 @@ extension GalleryEntry {
         GalleryEntry("GMediaTile", .molecules) {
             HStack { GMediaTile { Samples.picture.resizable() }; GMediaTile(isBusy: true) { Samples.picture.resizable() } }.frame(width: 360)
         },
+        .phoneOnly("GThumbnailStrip", .molecules),
         GalleryEntry("GMediaProgress", .molecules, others: ["gMediaRim"]) {
             Live(0.6) { value in
                 Samples.picture.resizable().overlay { GMediaProgress(value.wrappedValue) }.frame(width: 220, height: 140).gMediaRim()

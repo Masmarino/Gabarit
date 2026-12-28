@@ -84,7 +84,7 @@
     "themable": ["background", "surface", "sidebar", "track", "hairline"],
     "apps": {
       "background": {
-        "light": "#F4F4F5",
+        "light": "#F5F4FA",
         "dark": "#19191B"
       },
       "surface": {
@@ -236,7 +236,7 @@
         },
         {
           "name": "bg-principal",
-          "value": "#f4f4f5"
+          "value": "#f5f4fa"
         },
         {
           "name": "bg-panel",
@@ -754,8 +754,8 @@
         "mode": "light",
         "kind": "light",
         "angle": 160,
-        "stops": ["#F4F4F5", "#F4F4F5"],
-        "light": { "color": "#F4F4F5", "x": 0.12, "y": -0.08, "radius": 0.9, "strength": 0 },
+        "stops": ["#F4F6FA", "#F5EFFD", "#E9F2FF"],
+        "light": { "color": "#F5F4FA", "x": 0.12, "y": -0.08, "radius": 0.9, "strength": 0 },
         "glass": "#FFFFFF",
         "shade": "#182030"
       },
@@ -920,6 +920,13 @@
     "reduced": 0.94,
     "flat": {
       "line": 0.14
+    },
+    "card": {
+      "light": 0.7,
+      "lightTinted": 0.45,
+      "dark": 0.045,
+      "darkTinted": 0.05,
+      "black": 0.07
     },
     "control": {
       "pressScale": 1.04,

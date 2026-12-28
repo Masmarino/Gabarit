@@ -46,10 +46,10 @@ class GGroundTest {
     @Test
     fun accentsOnOtherGrounds() {
         fun on(ground: GGroundSpec, accent: Long) = ground.copy(accent = Color(accent)).accentTone()!!
-        assertAccent("dore pale", on(GGrounds.dore, 0xFFE9C979), Color(0xFFE9C979), Color(0xFF10151C), 0.16f)
-        assertAccent("dore dark", on(GGrounds.dore, 0xFF7A5A20), Color(0xFFD7CEBC), Color(0xFFFFFFFF), 0.16f)
+        assertAccent("dore pale", on(GGrounds.dore, 0xFFE9C979), Color(0xFFEDD494), Color(0xFF10151C), 0.16f)
+        assertAccent("dore dark", on(GGrounds.dore, 0xFF7A5A20), Color(0xFFDED6C7), Color(0xFFFFFFFF), 0.16f)
         assertAccent("givre", on(GGrounds.givre, 0xFFB8862B), Color(0xFF7D5E26), Color(0xFF10151C), 0.1f)
-        assertAccent("aurore", on(GGrounds.aurore, 0xFFE9C979), Color(0xFFF2DFAF), Color(0xFF10151C), 0.16f)
+        assertAccent("aurore", on(GGrounds.aurore, 0xFFE9C979), Color(0xFFF7ECD0), Color(0xFF10151C), 0.16f)
         assertAccent("light", on(GGrounds.light, 0xFF2F6FDB), Color(0xFF2D6AD1), Color(0xFF10151C), 0.1f)
     }
 

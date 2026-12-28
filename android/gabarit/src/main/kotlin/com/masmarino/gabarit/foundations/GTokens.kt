@@ -117,7 +117,7 @@ data class GColors(
 )
 
 val GLightColors = GColors(
-    background = Color(0xFFF4F4F5),
+    background = Color(0xFFF5F4FA),
     surface = GPalette.slate0,
     sidebar = GPalette.slate100,
     hover = GPalette.slate900.copy(alpha = 0.07f),
@@ -154,7 +154,7 @@ val GLightColors = GColors(
     rowHover = GPalette.slate900.copy(alpha = 0.035f),
     ink = Color(0xFF10151C),
     ink2 = Color(0xFF10151C).copy(alpha = 0.62f),
-    ink3 = Color(0xFF10151C).copy(alpha = 0.46f),
+    ink3 = Color(0xFF10151C).copy(alpha = 0.47f),
     groundVeil = Color(0xFFFFFFFF).copy(alpha = 0.0f),
     glassThin = Color(0xFFFFFFFF).copy(alpha = 0.46f),
     glassRegular = Color(0xFFFFFFFF).copy(alpha = 0.68f),
@@ -278,6 +278,11 @@ object GGlassValues {
     const val brightnessLiquid = 1.06f
     const val reduced = 0.94f
     const val flatLine = 0.14f
+    const val cardLight = 0.7f
+    const val cardLightTinted = 0.45f
+    const val cardDark = 0.045f
+    const val cardDarkTinted = 0.05f
+    const val cardBlack = 0.07f
     const val shadowLiquidY = 10f
     const val shadowLiquidBlur = 26f
     const val shadowLiquidSpread = -12f
@@ -302,7 +307,7 @@ enum class GGlassKind(val values: GGlassKindValues) {
 }
 
 object GGrounds {
-    val light = GGroundSpec("light", GGroundMode.LIGHT, GGlassKind.LIGHT, 160f, listOf(Color(0xFFF4F4F5), Color(0xFFF4F4F5)), GGroundLight(Color(0xFFF4F4F5), 0.12f, -0.08f, 0.9f, 0f), Color(0xFFFFFFFF), null, Color(0xFF182030))
+    val light = GGroundSpec("light", GGroundMode.LIGHT, GGlassKind.LIGHT, 160f, listOf(Color(0xFFF4F6FA), Color(0xFFF5EFFD), Color(0xFFE9F2FF)), GGroundLight(Color(0xFFF5F4FA), 0.12f, -0.08f, 0.9f, 0f), Color(0xFFFFFFFF), null, Color(0xFF182030))
     val dark = GGroundSpec("dark", GGroundMode.DARK, GGlassKind.DARK, 160f, listOf(Color(0xFF19191B), Color(0xFF19191B)), GGroundLight(Color(0xFF19191B), 0.08f, -0.1f, 0.85f, 0f), Color(0xFF303034), null, Color(0xFF000000))
     val black = GGroundSpec("black", GGroundMode.DARK, GGlassKind.DARK, 160f, listOf(Color(0xFF000000), Color(0xFF000000)), GGroundLight(Color(0xFF000000), 0.08f, -0.1f, 0.8f, 0f), Color(0xFF1E1E21), null, Color(0xFF000000))
     val aurore = GGroundSpec("aurore", GGroundMode.DARK, GGlassKind.TINTED, 135f, listOf(Color(0xFF4A3392), Color(0xFF5442C0), Color(0xFF24346E), Color(0xFF13707E)), GGroundLight(Color(0xFFFF8A7A), 0f, 0f, 0.75f, 0.45f), Color(0xFF14102C), Color(0xFFFFFFFF), null)
@@ -317,22 +322,22 @@ object GGrounds {
 }
 
 object GGroundTones {
-    val light = GGroundTone(0.0f, Color(0xFF10151C), 0.62f, 0.46f, 0.26f, Color(0xFF182030))
+    val light = GGroundTone(0.0f, Color(0xFF10151C), 0.62f, 0.47f, 0.26f, Color(0xFF182030))
     val dark = GGroundTone(0.0f, Color(0xFFE7EBF1), 0.62f, 0.42f, 0.07f, Color(0xFF000000))
     val black = GGroundTone(0.0f, Color(0xFFE7EBF1), 0.62f, 0.42f, 0.07f, Color(0xFF000000))
-    val aurore = GGroundTone(0.14f, Color(0xFFFFFFFF), 0.8f, 0.55f, 0.1f, Color(0xFF0B1021))
-    val lagune = GGroundTone(0.25f, Color(0xFFFFFFFF), 0.8f, 0.55f, 0.1f, Color(0xFF030E16))
-    val braise = GGroundTone(0.12f, Color(0xFFFFFFFF), 0.8f, 0.56f, 0.1f, Color(0xFF110406))
-    val nuitPolaire = GGroundTone(0.0f, Color(0xFFFFFFFF), 0.76f, 0.53f, 0.1f, Color(0xFF03070E))
-    val sousBois = GGroundTone(0.0f, Color(0xFFFFFFFF), 0.8f, 0.54f, 0.1f, Color(0xFF040907))
-    val laiton = GGroundTone(0.11f, Color(0xFFFFFFFF), 0.8f, 0.55f, 0.1f, Color(0xFF0A0704))
+    val aurore = GGroundTone(0.14f, Color(0xFFFFFFFF), 0.87f, 0.6f, 0.1f, Color(0xFF0B1021))
+    val lagune = GGroundTone(0.25f, Color(0xFFFFFFFF), 0.86f, 0.59f, 0.1f, Color(0xFF030E16))
+    val braise = GGroundTone(0.12f, Color(0xFFFFFFFF), 0.87f, 0.6f, 0.1f, Color(0xFF110406))
+    val nuitPolaire = GGroundTone(0.0f, Color(0xFFFFFFFF), 0.83f, 0.57f, 0.1f, Color(0xFF03070E))
+    val sousBois = GGroundTone(0.0f, Color(0xFFFFFFFF), 0.87f, 0.59f, 0.1f, Color(0xFF040907))
+    val laiton = GGroundTone(0.11f, Color(0xFFFFFFFF), 0.87f, 0.59f, 0.1f, Color(0xFF0A0704))
     val givre = GGroundTone(0.0f, Color(0xFF10151C), 0.62f, 0.47f, 0.26f, Color(0xFF46444A))
-    val dore = GGroundTone(0.0f, Color(0xFFFFFFFF), 0.69f, 0.47f, 0.1f, Color(0xFF080603))
+    val dore = GGroundTone(0.0f, Color(0xFFFFFFFF), 0.75f, 0.51f, 0.1f, Color(0xFF080603))
 }
 
 @Immutable
 data class GAccentTone(val accent: Color, val accentText: Color, val onAccent: Color, val selected: Float)
 
 object GAccentTones {
-    val dore = GAccentTone(Color(0xFFE9C979), Color(0xFFE9C979), Color(0xFF10151C), 0.16f)
+    val dore = GAccentTone(Color(0xFFE9C979), Color(0xFFEDD494), Color(0xFF10151C), 0.16f)
 }

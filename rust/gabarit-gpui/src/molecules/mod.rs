@@ -46,6 +46,7 @@ pub mod surfaces;
 mod tab_places;
 pub mod tag_preview;
 pub mod thread_line;
+pub mod thumbnail_strip;
 pub mod transcript;
 pub mod typing_bubble;
 pub mod video_bar;

@@ -19,10 +19,20 @@ private struct GOthersGround<S: InsettableShape>: ViewModifier {
     let shape: S
     let tint: Color?
     @Environment(\.gNestedLight) private var nested
+    @Environment(\.colorScheme) private var scheme
+
+    /// On a card, almost white on a light ground: a trace of ink sets the bubble apart.
+    private var trace: Double { scheme == .light ? 0.06 : 0 }
 
     func body(content: Content) -> some View {
         if nested {
-            content.background { ZStack { shape.fill(GColor.glassThick); shape.fill(tint?.opacity(0.12) ?? .clear) } }
+            content.background {
+                ZStack {
+                    shape.fill(GColor.glassThick)
+                    shape.fill(GColor.ink.opacity(trace))
+                    shape.fill(tint?.opacity(0.12) ?? .clear)
+                }
+            }
         } else {
             content.gSurface(shape, tint: tint)
         }

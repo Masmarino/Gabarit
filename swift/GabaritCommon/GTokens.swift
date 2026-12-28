@@ -80,7 +80,7 @@ public enum GPaletteValues {
 }
 
 public enum GColorValues {
-    public static let background = GColorPair(light: GRGBA(hex: 0xF4F4F5), dark: GRGBA(hex: 0x19191B))
+    public static let background = GColorPair(light: GRGBA(hex: 0xF5F4FA), dark: GRGBA(hex: 0x19191B))
     public static let surface = GColorPair(light: GPaletteValues.slate0, dark: GRGBA(hex: 0x1F1F22))
     public static let sidebar = GColorPair(light: GPaletteValues.slate100, dark: GRGBA(hex: 0x1F1F22))
     public static let hover = GColorPair(light: GPaletteValues.slate900.opacity(0.07), dark: GPaletteValues.graphite100.opacity(0.07))
@@ -117,7 +117,7 @@ public enum GColorValues {
     public static let rowHover = GColorPair(light: GPaletteValues.slate900.opacity(0.035), dark: GPaletteValues.graphite100.opacity(0.045))
     public static let ink = GColorPair(light: GRGBA(hex: 0x10151C), dark: GRGBA(hex: 0xE7EBF1))
     public static let ink2 = GColorPair(light: GRGBA(hex: 0x10151C, alpha: 0.62), dark: GRGBA(hex: 0xE7EBF1, alpha: 0.62))
-    public static let ink3 = GColorPair(light: GRGBA(hex: 0x10151C, alpha: 0.46), dark: GRGBA(hex: 0xE7EBF1, alpha: 0.42))
+    public static let ink3 = GColorPair(light: GRGBA(hex: 0x10151C, alpha: 0.47), dark: GRGBA(hex: 0xE7EBF1, alpha: 0.42))
     public static let groundVeil = GColorPair(light: GRGBA(hex: 0xFFFFFF, alpha: 0.0), dark: GRGBA(hex: 0x303034, alpha: 0.0))
     public static let glassThin = GColorPair(light: GRGBA(hex: 0xFFFFFF, alpha: 0.46), dark: GRGBA(hex: 0x303034, alpha: 0.42))
     public static let glassRegular = GColorPair(light: GRGBA(hex: 0xFFFFFF, alpha: 0.68), dark: GRGBA(hex: 0x303034, alpha: 0.62))
@@ -220,6 +220,11 @@ public enum GGlassValues {
     public static let brightnessLiquid: Double = 1.06
     public static let reduced: Double = 0.94
     public static let flatLine: Double = 0.14
+    public static let cardLight: Double = 0.7
+    public static let cardLightTinted: Double = 0.45
+    public static let cardDark: Double = 0.045
+    public static let cardDarkTinted: Double = 0.05
+    public static let cardBlack: Double = 0.07
     public static let shadowLiquidY: Double = 10
     public static let shadowLiquidBlur: Double = 26
     public static let shadowLiquidSpread: Double = -12
@@ -253,7 +258,7 @@ public enum GGlassKind: String, Sendable, Hashable, CaseIterable {
 }
 
 public enum GGroundValues {
-    public static let light = GGroundSpec(name: "light", mode: .light, kind: .light, angle: 160, stops: [GRGBA(hex: 0xF4F4F5), GRGBA(hex: 0xF4F4F5)], light: GGroundLight(color: GRGBA(hex: 0xF4F4F5), x: 0.12, y: -0.08, radius: 0.9, strength: 0), glass: GRGBA(hex: 0xFFFFFF), ink: nil, shade: GRGBA(hex: 0x182030))
+    public static let light = GGroundSpec(name: "light", mode: .light, kind: .light, angle: 160, stops: [GRGBA(hex: 0xF4F6FA), GRGBA(hex: 0xF5EFFD), GRGBA(hex: 0xE9F2FF)], light: GGroundLight(color: GRGBA(hex: 0xF5F4FA), x: 0.12, y: -0.08, radius: 0.9, strength: 0), glass: GRGBA(hex: 0xFFFFFF), ink: nil, shade: GRGBA(hex: 0x182030))
     public static let dark = GGroundSpec(name: "dark", mode: .dark, kind: .dark, angle: 160, stops: [GRGBA(hex: 0x19191B), GRGBA(hex: 0x19191B)], light: GGroundLight(color: GRGBA(hex: 0x19191B), x: 0.08, y: -0.1, radius: 0.85, strength: 0), glass: GRGBA(hex: 0x303034), ink: nil, shade: GRGBA(hex: 0x000000))
     public static let black = GGroundSpec(name: "black", mode: .dark, kind: .dark, angle: 160, stops: [GRGBA(hex: 0x000000), GRGBA(hex: 0x000000)], light: GGroundLight(color: GRGBA(hex: 0x000000), x: 0.08, y: -0.1, radius: 0.8, strength: 0), glass: GRGBA(hex: 0x1E1E21), ink: nil, shade: GRGBA(hex: 0x000000))
     public static let aurore = GGroundSpec(name: "aurore", mode: .dark, kind: .tinted, angle: 135, stops: [GRGBA(hex: 0x4A3392), GRGBA(hex: 0x5442C0), GRGBA(hex: 0x24346E), GRGBA(hex: 0x13707E)], light: GGroundLight(color: GRGBA(hex: 0xFF8A7A), x: 0, y: 0, radius: 0.75, strength: 0.45), glass: GRGBA(hex: 0x14102C), ink: GRGBA(hex: 0xFFFFFF), shade: nil)
@@ -268,17 +273,17 @@ public enum GGroundValues {
 }
 
 public enum GGroundTones {
-    public static let light = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0x10151C), ink2: 0.62, ink3: 0.46, liquid: 0.26, shade: GRGBA(hex: 0x182030))
+    public static let light = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0x10151C), ink2: 0.62, ink3: 0.47, liquid: 0.26, shade: GRGBA(hex: 0x182030))
     public static let dark = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0xE7EBF1), ink2: 0.62, ink3: 0.42, liquid: 0.07, shade: GRGBA(hex: 0x000000))
     public static let black = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0xE7EBF1), ink2: 0.62, ink3: 0.42, liquid: 0.07, shade: GRGBA(hex: 0x000000))
-    public static let aurore = GGroundTone(veil: 0.14, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.8, ink3: 0.55, liquid: 0.1, shade: GRGBA(hex: 0x0B1021))
-    public static let lagune = GGroundTone(veil: 0.25, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.8, ink3: 0.55, liquid: 0.1, shade: GRGBA(hex: 0x030E16))
-    public static let braise = GGroundTone(veil: 0.12, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.8, ink3: 0.56, liquid: 0.1, shade: GRGBA(hex: 0x110406))
-    public static let nuitPolaire = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.76, ink3: 0.53, liquid: 0.1, shade: GRGBA(hex: 0x03070E))
-    public static let sousBois = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.8, ink3: 0.54, liquid: 0.1, shade: GRGBA(hex: 0x040907))
-    public static let laiton = GGroundTone(veil: 0.11, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.8, ink3: 0.55, liquid: 0.1, shade: GRGBA(hex: 0x0A0704))
+    public static let aurore = GGroundTone(veil: 0.14, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.87, ink3: 0.6, liquid: 0.1, shade: GRGBA(hex: 0x0B1021))
+    public static let lagune = GGroundTone(veil: 0.25, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.86, ink3: 0.59, liquid: 0.1, shade: GRGBA(hex: 0x030E16))
+    public static let braise = GGroundTone(veil: 0.12, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.87, ink3: 0.6, liquid: 0.1, shade: GRGBA(hex: 0x110406))
+    public static let nuitPolaire = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.83, ink3: 0.57, liquid: 0.1, shade: GRGBA(hex: 0x03070E))
+    public static let sousBois = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.87, ink3: 0.59, liquid: 0.1, shade: GRGBA(hex: 0x040907))
+    public static let laiton = GGroundTone(veil: 0.11, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.87, ink3: 0.59, liquid: 0.1, shade: GRGBA(hex: 0x0A0704))
     public static let givre = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0x10151C), ink2: 0.62, ink3: 0.47, liquid: 0.26, shade: GRGBA(hex: 0x46444A))
-    public static let dore = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.69, ink3: 0.47, liquid: 0.1, shade: GRGBA(hex: 0x080603))
+    public static let dore = GGroundTone(veil: 0.0, ink: GRGBA(hex: 0xFFFFFF), ink2: 0.75, ink3: 0.51, liquid: 0.1, shade: GRGBA(hex: 0x080603))
 }
 
 public struct GAccentTone: Sendable, Hashable {
@@ -296,7 +301,7 @@ public struct GAccentTone: Sendable, Hashable {
 }
 
 public enum GAccentTones {
-    public static let dore = GAccentTone(accent: GRGBA(hex: 0xE9C979), accentText: GRGBA(hex: 0xE9C979), onAccent: GRGBA(hex: 0x10151C), selected: 0.16)
+    public static let dore = GAccentTone(accent: GRGBA(hex: 0xE9C979), accentText: GRGBA(hex: 0xEDD494), onAccent: GRGBA(hex: 0x10151C), selected: 0.16)
 }
 
 public enum GFamily: String, Sendable, CaseIterable {

@@ -20,6 +20,12 @@ pub const ENTRIES: &[Entry] = &[
     ),
     Entry::new(
         HERE,
+        "Photo stack",
+        &["GPhotoStack", "GPhotoStackLabels"],
+        stack,
+    ),
+    Entry::new(
+        HERE,
         "Player controls",
         &["GScrubber", "GPlayerToggle", "GPlayerNote"],
         controls,
@@ -57,6 +63,32 @@ fn cropper(window: &mut Window, cx: &mut App) -> Variants {
             .on_zoom(move |factor, _, cx| {
                 put(&place, (x, y, (zoom * factor as f32).clamp(1., 4.)), cx);
             }),
+    )
+}
+
+fn stack(window: &mut Window, cx: &mut App) -> Variants {
+    let index = state("stack", 0_usize, window, cx);
+    let shown = *index.read(cx);
+    let accent = cx.theme().colors.accent;
+    let pile = |id: &'static str| {
+        let index = index.clone();
+        let labels = GPhotoStackLabels {
+            open: "Open".into(),
+            previous: "Previous".into(),
+            next: "Next".into(),
+        };
+        GPhotoStack::new(id, shown, 220., 220., labels)
+            .pictures((0..5).map(|rank| {
+                let shade = accent.alpha(0.3 + 0.15 * rank as f32);
+                GMediaTile::photo(220., 220.).shades(shade, accent)
+            }))
+            .on_turn(move |to, _, cx| put(&index, to, cx))
+    };
+    one(
+        "Received, sent",
+        row()
+            .child(pile("received"))
+            .child(pile("sent").mirrored(true)),
     )
 }
 

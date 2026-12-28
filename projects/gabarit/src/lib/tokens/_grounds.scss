@@ -2,17 +2,17 @@
 
 @mixin ambiance-light {
   --gbt-ground:
-    radial-gradient(circle 90vmax at 12% -8%, rgba(244, 244, 245, 0) 0%, transparent 100%),
-    linear-gradient(160deg, #f4f4f5, #f4f4f5);
+    radial-gradient(circle 90vmax at 12% -8%, rgba(245, 244, 250, 0) 0%, transparent 100%),
+    linear-gradient(160deg, #f4f6fa, #f5effd, #e9f2ff);
   --gbt-ink: #10151c;
   --gbt-ink-2: rgba(16, 21, 28, 0.62);
-  --gbt-ink-3: rgba(16, 21, 28, 0.46);
+  --gbt-ink-3: rgba(16, 21, 28, 0.47);
   --gbt-ground-veil: rgba(255, 255, 255, 0);
   --gbt-glass-thin: rgba(16, 21, 28, 0.04);
   --gbt-glass-hollow: rgba(16, 21, 28, 0.05);
   --gbt-glass-nested: rgba(16, 21, 28, 0.05);
   --gbt-glass-liquid-thin: rgba(16, 21, 28, 0.06);
-  --gbt-glass-regular: rgba(16, 21, 28, 0.07);
+  --gbt-glass-regular: rgba(255, 255, 255, 0.7);
   --gbt-glass-liquid-nested: rgba(16, 21, 28, 0.08);
   --gbt-glass-thick: #eeefef;
   --gbt-glass-liquid: #eeefef;
@@ -32,7 +32,7 @@
   --gbt-glass-hollow: rgba(231, 235, 241, 0.05);
   --gbt-glass-nested: rgba(231, 235, 241, 0.05);
   --gbt-glass-liquid-thin: rgba(231, 235, 241, 0.06);
-  --gbt-glass-regular: rgba(231, 235, 241, 0.07);
+  --gbt-glass-regular: rgba(231, 235, 241, 0.045);
   --gbt-glass-liquid-nested: rgba(231, 235, 241, 0.08);
   --gbt-glass-thick: #3d3d41;
   --gbt-glass-liquid: #3d3d41;
@@ -65,14 +65,14 @@
     radial-gradient(circle 75vmax at 0% 0%, rgba(255, 138, 122, 0.45) 0%, transparent 100%),
     linear-gradient(135deg, #4a3392, #5442c0, #24346e, #13707e);
   --gbt-ink: #ffffff;
-  --gbt-ink-2: rgba(255, 255, 255, 0.8);
-  --gbt-ink-3: rgba(255, 255, 255, 0.55);
+  --gbt-ink-2: rgba(255, 255, 255, 0.87);
+  --gbt-ink-3: rgba(255, 255, 255, 0.6);
   --gbt-ground-veil: rgba(20, 16, 44, 0.14);
   --gbt-glass-thin: #354384;
   --gbt-glass-hollow: #354384;
   --gbt-glass-nested: #354384;
   --gbt-glass-liquid-thin: #354384;
-  --gbt-glass-regular: #354384;
+  --gbt-glass-regular: rgba(255, 255, 255, 0.05);
   --gbt-glass-liquid-nested: #354384;
   --gbt-glass-thick: #354384;
   --gbt-glass-liquid: #354384;
@@ -85,14 +85,14 @@
     radial-gradient(circle 70vmax at 90% 5%, rgba(95, 212, 196, 0.35) 0%, transparent 100%),
     linear-gradient(150deg, #0b4257, #0d5a66, #0b2e4a);
   --gbt-ink: #ffffff;
-  --gbt-ink-2: rgba(255, 255, 255, 0.8);
-  --gbt-ink-3: rgba(255, 255, 255, 0.55);
+  --gbt-ink-2: rgba(255, 255, 255, 0.86);
+  --gbt-ink-3: rgba(255, 255, 255, 0.59);
   --gbt-ground-veil: rgba(6, 34, 46, 0.25);
   --gbt-glass-thin: #0f3f51;
   --gbt-glass-hollow: #0f3f51;
   --gbt-glass-nested: #0f3f51;
   --gbt-glass-liquid-thin: #0f3f51;
-  --gbt-glass-regular: #0f3f51;
+  --gbt-glass-regular: rgba(255, 255, 255, 0.05);
   --gbt-glass-liquid-nested: #0f3f51;
   --gbt-glass-thick: #0f3f51;
   --gbt-glass-liquid: #0f3f51;
@@ -105,14 +105,14 @@
     radial-gradient(circle 70vmax at 15% 0%, rgba(255, 154, 77, 0.45) 0%, transparent 100%),
     linear-gradient(160deg, #6a1a10, #8a2e14, #3a0e14);
   --gbt-ink: #ffffff;
-  --gbt-ink-2: rgba(255, 255, 255, 0.8);
-  --gbt-ink-3: rgba(255, 255, 255, 0.56);
+  --gbt-ink-2: rgba(255, 255, 255, 0.87);
+  --gbt-ink-3: rgba(255, 255, 255, 0.6);
   --gbt-ground-veil: rgba(42, 10, 12, 0.12);
   --gbt-glass-thin: #611f17;
   --gbt-glass-hollow: #611f17;
   --gbt-glass-nested: #611f17;
   --gbt-glass-liquid-thin: #611f17;
-  --gbt-glass-regular: #611f17;
+  --gbt-glass-regular: rgba(255, 255, 255, 0.05);
   --gbt-glass-liquid-nested: #611f17;
   --gbt-glass-thick: #611f17;
   --gbt-glass-liquid: #611f17;
@@ -125,14 +125,14 @@
     radial-gradient(circle 70vmax at 80% -5%, rgba(92, 225, 185, 0.4) 0%, transparent 100%),
     linear-gradient(170deg, #0b1630, #1c2f5e, #0e3b4a);
   --gbt-ink: #ffffff;
-  --gbt-ink-2: rgba(255, 255, 255, 0.76);
-  --gbt-ink-3: rgba(255, 255, 255, 0.53);
+  --gbt-ink-2: rgba(255, 255, 255, 0.83);
+  --gbt-ink-3: rgba(255, 255, 255, 0.57);
   --gbt-ground-veil: rgba(8, 16, 34, 0);
   --gbt-glass-thin: #162f4c;
   --gbt-glass-hollow: #162f4c;
   --gbt-glass-nested: #162f4c;
   --gbt-glass-liquid-thin: #162f4c;
-  --gbt-glass-regular: #162f4c;
+  --gbt-glass-regular: rgba(255, 255, 255, 0.05);
   --gbt-glass-liquid-nested: #162f4c;
   --gbt-glass-thick: #162f4c;
   --gbt-glass-liquid: #162f4c;
@@ -145,14 +145,14 @@
     radial-gradient(circle 70vmax at 10% -5%, rgba(156, 194, 122, 0.4) 0%, transparent 100%),
     linear-gradient(160deg, #16301f, #2e4a2a, #0f1f18);
   --gbt-ink: #ffffff;
-  --gbt-ink-2: rgba(255, 255, 255, 0.8);
-  --gbt-ink-3: rgba(255, 255, 255, 0.54);
+  --gbt-ink-2: rgba(255, 255, 255, 0.87);
+  --gbt-ink-3: rgba(255, 255, 255, 0.59);
   --gbt-ground-veil: rgba(11, 26, 16, 0);
   --gbt-glass-thin: #203725;
   --gbt-glass-hollow: #203725;
   --gbt-glass-nested: #203725;
   --gbt-glass-liquid-thin: #203725;
-  --gbt-glass-regular: #203725;
+  --gbt-glass-regular: rgba(255, 255, 255, 0.05);
   --gbt-glass-liquid-nested: #203725;
   --gbt-glass-thick: #203725;
   --gbt-glass-liquid: #203725;
@@ -165,14 +165,14 @@
     radial-gradient(circle 70vmax at 20% -5%, rgba(224, 180, 101, 0.45) 0%, transparent 100%),
     linear-gradient(150deg, #3a2a12, #6b4e1f, #22180c);
   --gbt-ink: #ffffff;
-  --gbt-ink-2: rgba(255, 255, 255, 0.8);
-  --gbt-ink-3: rgba(255, 255, 255, 0.55);
+  --gbt-ink-2: rgba(255, 255, 255, 0.87);
+  --gbt-ink-3: rgba(255, 255, 255, 0.59);
   --gbt-ground-veil: rgba(28, 20, 10, 0.11);
   --gbt-glass-thin: #423118;
   --gbt-glass-hollow: #423118;
   --gbt-glass-nested: #423118;
   --gbt-glass-liquid-thin: #423118;
-  --gbt-glass-regular: #423118;
+  --gbt-glass-regular: rgba(255, 255, 255, 0.05);
   --gbt-glass-liquid-nested: #423118;
   --gbt-glass-thick: #423118;
   --gbt-glass-liquid: #423118;
@@ -192,7 +192,7 @@
   --gbt-glass-hollow: rgba(16, 21, 28, 0.05);
   --gbt-glass-nested: rgba(16, 21, 28, 0.05);
   --gbt-glass-liquid-thin: rgba(16, 21, 28, 0.06);
-  --gbt-glass-regular: rgba(16, 21, 28, 0.07);
+  --gbt-glass-regular: rgba(255, 255, 255, 0.7);
   --gbt-glass-liquid-nested: rgba(16, 21, 28, 0.08);
   --gbt-glass-thick: #eeefef;
   --gbt-glass-liquid: #eeefef;
@@ -205,20 +205,20 @@
     radial-gradient(circle 70vmax at 18% -6%, rgba(233, 201, 121, 0.3) 0%, transparent 100%),
     linear-gradient(155deg, #2b200d, #4a3816, #1a1309);
   --gbt-ink: #ffffff;
-  --gbt-ink-2: rgba(255, 255, 255, 0.69);
-  --gbt-ink-3: rgba(255, 255, 255, 0.47);
+  --gbt-ink-2: rgba(255, 255, 255, 0.75);
+  --gbt-ink-3: rgba(255, 255, 255, 0.51);
   --gbt-ground-veil: rgba(23, 17, 10, 0);
   --gbt-glass-thin: #342813;
   --gbt-glass-hollow: #342813;
   --gbt-glass-nested: #342813;
   --gbt-glass-liquid-thin: #342813;
-  --gbt-glass-regular: #342813;
+  --gbt-glass-regular: rgba(255, 255, 255, 0.05);
   --gbt-glass-liquid-nested: #342813;
   --gbt-glass-thick: #342813;
   --gbt-glass-liquid: #342813;
   --gbt-glass-selected: rgba(255, 255, 255, 0.1);
   --gbt-ground-accent: #e9c979;
-  --gbt-ground-accent-text: #e9c979;
+  --gbt-ground-accent-text: #edd494;
   --gbt-ground-on-accent: #10151c;
   --gbt-ground-selected-fill: rgba(233, 201, 121, 0.16);
   color-scheme: dark;

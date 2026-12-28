@@ -1,6 +1,6 @@
 use gpui::{
-    AnyElement, App, Hsla, ImageSource, IntoElement, ObjectFit, ParentElement, RenderOnce,
-    SharedString, Styled, Window, div, img, linear_color_stop, linear_gradient, prelude::*, px,
+    App, Hsla, ImageSource, IntoElement, ObjectFit, ParentElement, RenderOnce, SharedString,
+    Styled, Window, div, img, linear_color_stop, linear_gradient, prelude::*, px,
 };
 
 use crate::assets::icon;
@@ -14,7 +14,7 @@ pub struct GMediaTile {
     height: f32,
     radius: f32,
     shades: Option<(Hsla, Hsla)>,
-    images: Vec<AnyElement>,
+    images: Vec<ImageSource>,
     empty: Option<&'static str>,
     play: bool,
     caption: Option<SharedString>,
@@ -43,6 +43,12 @@ impl GMediaTile {
         }
     }
 
+    pub fn sized(mut self, width: f32, height: f32) -> Self {
+        self.width = width;
+        self.height = height;
+        self
+    }
+
     pub fn radius(mut self, radius: f32) -> Self {
         self.radius = radius;
         self
@@ -54,18 +60,7 @@ impl GMediaTile {
     }
 
     pub fn image(mut self, source: Option<impl Into<ImageSource>>) -> Self {
-        // GPUI clips a child to a rectangle only.
-        let radius = px(self.radius);
-        self.images.extend(source.map(|source| {
-            img(source)
-                .absolute()
-                .top_0()
-                .left_0()
-                .size_full()
-                .rounded(radius)
-                .object_fit(ObjectFit::Cover)
-                .into_any_element()
-        }));
+        self.images.extend(source.map(Into::into));
         self
     }
 }
@@ -75,6 +70,17 @@ impl RenderOnce for GMediaTile {
         let colors = cx.theme().colors;
         let (from, to) = self.shades.unwrap_or((colors.track, colors.track));
         let nothing = self.images.is_empty();
+        // GPUI clips a child to a rectangle only.
+        let radius = px(self.radius);
+        let images = self.images.into_iter().map(move |source| {
+            img(source)
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full()
+                .rounded(radius)
+                .object_fit(ObjectFit::Cover)
+        });
         div()
             .relative()
             .w(px(self.width))
@@ -89,7 +95,7 @@ impl RenderOnce for GMediaTile {
             .items_center()
             .justify_center()
             .overflow_hidden()
-            .children(self.images)
+            .children(images)
             .children(
                 self.empty
                     .filter(|_| nothing)

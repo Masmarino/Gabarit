@@ -16,21 +16,21 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 
 private const val THIN_FILL = 0.04f
-private const val REGULAR_FILL = 0.07f
+private const val OPAQUE_FILL = 0.07f
 private const val TINTED_STEP = 0.02f
 internal val gHairline = 1.dp
 
 @Composable
 internal fun gFlatFill(density: GGlassDensity): Color = when {
+    density == GGlassDensity.Regular -> G.ground.cardFill
     G.ground.kind == GGlassKind.TINTED -> gFlatBase()
     density == GGlassDensity.Thin -> G.colors.ink.copy(alpha = THIN_FILL)
-    density == GGlassDensity.Regular -> G.colors.ink.copy(alpha = REGULAR_FILL)
     else -> gFlatOpaque()
 }
 
 @Composable
 internal fun gFlatOpaque(): Color =
-    if (G.ground.kind == GGlassKind.TINTED) gFlatBase() else lerp(gFlatBase(), G.colors.ink.copy(alpha = 1f), REGULAR_FILL)
+    if (G.ground.kind == GGlassKind.TINTED) gFlatBase() else lerp(gFlatBase(), G.colors.ink.copy(alpha = 1f), OPAQUE_FILL)
 
 @Composable
 private fun gFlatBase(): Color {

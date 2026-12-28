@@ -70,10 +70,10 @@ struct GGroundTests {
     }
 
     @Test(arguments: [
-        ("dore", 0xE9C979, 0xE9C979, 0x10151C, 0.16, true),
-        ("dore", 0x7A5A20, 0xD7CEBC, 0xFFFFFF, 0.16, false),
+        ("dore", 0xE9C979, 0xEDD494, 0x10151C, 0.16, true),
+        ("dore", 0x7A5A20, 0xDED6C7, 0xFFFFFF, 0.16, false),
         ("givre", 0xB8862B, 0x7D5E26, 0x10151C, 0.10, false),
-        ("aurore", 0xE9C979, 0xF2DFAF, 0x10151C, 0.16, true),
+        ("aurore", 0xE9C979, 0xF7ECD0, 0x10151C, 0.16, true),
         ("light", 0x2F6FDB, 0x2D6AD1, 0x10151C, 0.10, false),
     ] as [(String, UInt32, UInt32, UInt32, Double, Bool)])
     func accentReferences(_ name: String, _ accent: UInt32, _ text: UInt32, _ on: UInt32, _ selected: Double,

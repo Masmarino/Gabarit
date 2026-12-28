@@ -1,4 +1,6 @@
-use crate::tokens::{self, GAccentTone, GGroundMode, GGroundSpec, GGroundToneValues, GRgba, glass};
+use crate::tokens::{
+    self, GAccentTone, GGlassKind, GGroundMode, GGroundSpec, GGroundToneValues, GRgba, glass,
+};
 
 type Rgb = [f64; 3];
 
@@ -86,12 +88,37 @@ pub fn worst_points(spec: &GGroundSpec) -> Vec<Rgb> {
     points
 }
 
+/// A card is a veil the ground shows through: white on a light ground, ink on a dark one.
+pub fn card_fill(spec: &GGroundSpec) -> GRgba {
+    let tinted = spec.kind == GGlassKind::Tinted;
+    let black = spec.stops.iter().all(|stop| rgb(*stop) == [0.0; 3]);
+    let (color, alpha) = match spec.mode {
+        GGroundMode::Light if tinted => (GRgba::hex(0xFFFFFF), glass::CARD_LIGHT_TINTED),
+        GGroundMode::Light => (GRgba::hex(0xFFFFFF), glass::CARD_LIGHT),
+        GGroundMode::Dark if black => (ink(spec), glass::CARD_BLACK),
+        GGroundMode::Dark if tinted => (ink(spec), glass::CARD_DARK_TINTED),
+        GGroundMode::Dark => (ink(spec), glass::CARD_DARK),
+    };
+    GRgba { alpha, ..color }
+}
+
 pub fn tone(spec: &GGroundSpec) -> Option<GGroundToneValues> {
     let (ink_colour, glass_colour, points) = (ink(spec), rgb(spec.glass), worst_points(spec));
     let ink = rgb(ink_colour);
     let holds = |veil: f64, alpha: f64, minimum: f64, white: f64| {
         points.iter().all(|point| {
             let under = laid([1.0; 3], white, laid(glass_colour, veil, *point));
+            contrast(laid(ink, alpha, under), under) >= minimum
+        })
+    };
+    let card = card_fill(spec);
+    let holds_on_card = |veil: f64, alpha: f64, minimum: f64| {
+        points.iter().all(|point| {
+            let under = laid(
+                rgb(card),
+                card.alpha as f64,
+                laid(glass_colour, veil, *point),
+            );
             contrast(laid(ink, alpha, under), under) >= minimum
         })
     };
@@ -106,7 +133,11 @@ pub fn tone(spec: &GGroundSpec) -> Option<GGroundToneValues> {
         steps
             .iter()
             .copied()
-            .find(|&a| a >= from as f64 - 1e-6 && holds(veil, a, minimum, 0.0))
+            .find(|&a| {
+                a >= from as f64 - 1e-6
+                    && holds(veil, a, minimum, 0.0)
+                    && holds_on_card(veil, a, minimum)
+            })
             .unwrap_or(1.0)
     };
     let (ink2, ink3) = (
@@ -167,7 +198,7 @@ fn veiled_points(spec: &GGroundSpec, tone: &GGroundToneValues) -> Vec<Rgb> {
 }
 
 pub fn accent_surfaces(spec: &GGroundSpec, tone: &GGroundToneValues) -> Vec<Rgb> {
-    let (kind, glass_colour) = (spec.kind.values(), rgb(spec.glass));
+    let (kind, glass_colour, card) = (spec.kind.values(), rgb(spec.glass), card_fill(spec));
     veiled_points(spec, tone)
         .into_iter()
         .flat_map(|veiled| {
@@ -176,6 +207,7 @@ pub fn accent_surfaces(spec: &GGroundSpec, tone: &GGroundToneValues) -> Vec<Rgb>
                 laid(glass_colour, kind.thin as f64, veiled),
                 laid(glass_colour, kind.regular as f64, veiled),
                 laid(glass_colour, kind.thick as f64, veiled),
+                laid(rgb(card), card.alpha as f64, veiled),
             ]
         })
         .collect()

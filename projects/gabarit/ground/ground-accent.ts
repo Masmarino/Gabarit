@@ -135,6 +135,7 @@ export function groundAccent(
   const surfaces = veiled.flatMap((under) => [
     under,
     ...[kind.thin, kind.regular, kind.thick].map((opacity) => laid(glass, opacity, under)),
+    ...(spec.card ? [laid(rgb(spec.card.color), spec.card.opacity, under)] : []),
   ])
 
   const count = Math.round(1 / GROUND_RULE.step)

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,20 +54,23 @@ fun GSelectableLabel(title: String, selected: Boolean, modifier: Modifier = Modi
     }
 }
 
-/** A small square to choose, its `ground` its own (a colour, a gradient): a ring away from it and a tick at its corner once chosen. */
+/** A small square to choose, its `ground` its own (a colour, a gradient): a ring away from it and a tick on the corner of the ring once chosen. `locked`: a padlock instead. */
 @Composable
 fun GSelectableSwatch(name: String, selected: Boolean, ground: Modifier, modifier: Modifier = Modifier, framed: Boolean = false, side: Dp = 56.dp,
-                      onClick: () -> Unit, content: @Composable () -> Unit = {}) {
+                      locked: Boolean = false, onClick: () -> Unit, content: @Composable () -> Unit = {}) {
     val colors = G.colors
     val shape = RoundedCornerShape(10.dp)
-    val ring = RoundedCornerShape(13.dp)
-    Box(modifier.size(side + 6.dp).then(if (selected) Modifier.border(2.dp, colors.accent, ring) else Modifier)
-        .semantics { this.selected = selected; contentDescription = name }
-        .clip(ring).clickable(role = Role.RadioButton, onClick = onClick), contentAlignment = Alignment.Center) {
+    val ring = RoundedCornerShape(14.dp)
+    Box(modifier.size(side + 6.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.matchParentSize().semantics { this.selected = selected; contentDescription = name }.then(if (selected) Modifier.border(2.dp, colors.accent, ring) else Modifier)
+            .clip(ring).clickable(role = Role.RadioButton, onClick = onClick))
         Box(Modifier.size(if (selected) side - 2.dp else side).clip(shape).then(ground)
-            .then(if (framed || !selected) Modifier.border(1.dp, colors.hairline, shape) else Modifier)) { content() }
-        if (selected) Box(Modifier.align(Alignment.TopEnd).size(20.dp).background(colors.accent, CircleShape)
-            .border(2.dp, colors.surface, CircleShape), contentAlignment = Alignment.Center) {
+            .then(if (framed || !selected) Modifier.border(1.dp, colors.hairline, shape) else Modifier)) {
+            content()
+            if (locked) GLockedVeil()
+        }
+        if (selected && !locked) Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp).size(20.dp)
+            .background(colors.accent, CircleShape), contentAlignment = Alignment.Center) {
             GIcon("checkmark", null, tint = G.onAccent, modifier = Modifier.size(12.dp))
         }
     }

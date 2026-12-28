@@ -12,6 +12,7 @@ pub const ENTRIES: &[Entry] = &[
         &[
             "scroll_area",
             "scroll_page",
+            "under_band",
             "held_page",
             "side_column",
             "page_column",
@@ -88,7 +89,7 @@ fn shell_page(_: &mut Window, cx: &mut App) -> Variants {
         frame(560., 300., cx).child(shell(
             div(),
             div().w(px(80.)).h_full().child(place("Rail", cx)),
-            div().h(px(56.)).child(place("Band", cx)),
+            (div().h(px(56.)).child(place("Band", cx)), 56.),
             div().p(px(12.)).child(words("Page", cx)),
             [over_page(centered(GBadge::new("Over the page"))).into_any_element()],
             gpui::Corners::all(px(tokens::radius::GLASS)),

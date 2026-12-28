@@ -28,15 +28,15 @@ pub use molecules::{
     form_rows, gate, gif_tile, glass_tabs, hover_actions, hover_card, mail_paper, media_row,
     media_tile, menu, menu_row, message_row, nav_tabs, notice, option_tile, picker, quote,
     rail_item, row_action, search_field, search_result, section_header, sidebar_row, source_tile,
-    stage_controls, step_row, strip, suggestion, surfaces, tag_preview, thread_line, transcript,
-    typing_bubble, video_bar, voice_overlay,
+    stage_controls, step_row, strip, suggestion, surfaces, tag_preview, thread_line,
+    thumbnail_strip, transcript, typing_bubble, video_bar, voice_overlay,
 };
 pub use organisms::{
     assistant, calendar, call_stage, call_window, channel_row, chart, command_palette, composer,
     conversation_row, dock, emoji_picker, floating_assistant, form, image_cropper, inset_list,
     invitation_card, long_list, mail_row, media_shelf, navigation_rail, page_band,
-    participant_tile, plan, player, popover, profile_card, reactions, sheet, soundboard,
-    story_viewer, toast, window_header,
+    participant_tile, photo_stack, plan, player, popover, profile_card, reactions, sheet,
+    soundboard, story_viewer, toast, window_header,
 };
 pub use pages::{reading_page, settings_page, sided_page, window_page};
 
@@ -71,6 +71,7 @@ pub use chart::{
 };
 pub use chat_bubble::{
     GBubbleInk, GBubbleItem, GBubbleSide, GChatBubble, GLinkPreview, GVoiceNote, chat_bubble,
+    received_ground,
 };
 pub use chat_line::GChatLine;
 pub use check_circle::GCheckCircle;
@@ -147,6 +148,7 @@ pub use overlay_pill::GOverlayPill;
 pub use page_title::GPageTitle;
 pub use panel::GPanel;
 pub use participant_tile::GParticipantTile;
+pub use photo_stack::{GPhotoStack, GPhotoStackLabels};
 pub use picker::GPicker;
 pub use plan::{GLitCard, GPathState, GPathStep, GPlanCard};
 pub use player::{GMiniPlayer, GNowPlaying, GPlayerNote, GPlayerToggle, GPlayingTitle, GScrubber};
@@ -181,6 +183,7 @@ pub use text_field::{GFieldFrame, GTextField, GTextInput, GTextInputEvent};
 pub use text_link::GTextLink;
 pub use theme::{ActiveTheme, GAppearance, GTextExt, GTheme};
 pub use thread_line::GThreadLine;
+pub use thumbnail_strip::GThumbnailStrip;
 pub use tip::{GSide, GTip};
 pub use transcript::GTranscriptEntry;
 pub use typing_bubble::GTypingBubble;

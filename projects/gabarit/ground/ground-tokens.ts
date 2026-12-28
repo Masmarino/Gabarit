@@ -7,10 +7,11 @@ export const GROUND_AMBIANCES = {
     mode: 'light',
     kind: 'light',
     angle: 160,
-    stops: ['#F4F4F5', '#F4F4F5'],
-    light: { color: '#F4F4F5', x: 0.12, y: -0.08, strength: 0 },
+    stops: ['#F4F6FA', '#F5EFFD', '#E9F2FF'],
+    light: { color: '#F5F4FA', x: 0.12, y: -0.08, strength: 0 },
     glass: '#FFFFFF',
     ink: '#10151C',
+    card: { color: '#FFFFFF', opacity: 0.7 },
   },
   dark: {
     mode: 'dark',
@@ -20,6 +21,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#19191B', x: 0.08, y: -0.1, strength: 0 },
     glass: '#303034',
     ink: '#E7EBF1',
+    card: { color: '#E7EBF1', opacity: 0.045 },
   },
   black: {
     mode: 'dark',
@@ -29,6 +31,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#000000', x: 0.08, y: -0.1, strength: 0 },
     glass: '#1E1E21',
     ink: '#E7EBF1',
+    card: { color: '#E7EBF1', opacity: 0.07 },
   },
   aurore: {
     mode: 'dark',
@@ -38,6 +41,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#FF8A7A', x: 0, y: 0, strength: 0.45 },
     glass: '#14102C',
     ink: '#FFFFFF',
+    card: { color: '#FFFFFF', opacity: 0.05 },
   },
   lagune: {
     mode: 'dark',
@@ -47,6 +51,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#5FD4C4', x: 0.9, y: 0.05, strength: 0.35 },
     glass: '#06222E',
     ink: '#FFFFFF',
+    card: { color: '#FFFFFF', opacity: 0.05 },
   },
   braise: {
     mode: 'dark',
@@ -56,6 +61,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#FF9A4D', x: 0.15, y: 0, strength: 0.45 },
     glass: '#2A0A0C',
     ink: '#FFFFFF',
+    card: { color: '#FFFFFF', opacity: 0.05 },
   },
   nuitPolaire: {
     mode: 'dark',
@@ -65,6 +71,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#5CE1B9', x: 0.8, y: -0.05, strength: 0.4 },
     glass: '#081022',
     ink: '#FFFFFF',
+    card: { color: '#FFFFFF', opacity: 0.05 },
   },
   sousBois: {
     mode: 'dark',
@@ -74,6 +81,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#9CC27A', x: 0.1, y: -0.05, strength: 0.4 },
     glass: '#0B1A10',
     ink: '#FFFFFF',
+    card: { color: '#FFFFFF', opacity: 0.05 },
   },
   laiton: {
     mode: 'dark',
@@ -83,6 +91,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#E0B465', x: 0.2, y: -0.05, strength: 0.45 },
     glass: '#1C140A',
     ink: '#FFFFFF',
+    card: { color: '#FFFFFF', opacity: 0.05 },
   },
   givre: {
     mode: 'light',
@@ -92,6 +101,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#FFFFFF', x: 0.15, y: -0.05, strength: 1 },
     glass: '#FFFFFF',
     ink: '#10151C',
+    card: { color: '#FFFFFF', opacity: 0.7 },
   },
   dore: {
     mode: 'dark',
@@ -101,6 +111,7 @@ export const GROUND_AMBIANCES = {
     light: { color: '#E9C979', x: 0.18, y: -0.06, strength: 0.3 },
     glass: '#17110A',
     ink: '#FFFFFF',
+    card: { color: '#FFFFFF', opacity: 0.05 },
     accent: '#E9C979',
   },
 } as const satisfies Record<string, GroundAmbiance>

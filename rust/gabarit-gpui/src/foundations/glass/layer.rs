@@ -97,6 +97,13 @@ pub fn regular_panel(cx: &App) -> Div {
     )
 }
 
+/// A panel whose content scrolls: what goes past its edges is cut inside its line, never over it.
+pub fn framed_panel(content: impl IntoElement, cx: &App) -> Div {
+    regular_panel(cx)
+        .p(px(1.))
+        .child(div().size_full().overflow_hidden().child(content))
+}
+
 pub fn panel_on(base: Div, material: GMaterial, radius: f32, cx: &App) -> Div {
     glass_on(base, material, px(radius), cx).text_color(cx.theme().colors.ink)
 }

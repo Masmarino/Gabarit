@@ -22,13 +22,13 @@ function near(actual: string, expected: string): void {
 describe('groundAccent (the rule of tools/tokens.py)', () => {
   it('finds the reference values of the shared brief, within 1/255', () => {
     const dore = groundAccent('#E9C979', 'dore')!
-    near(dore.accentText, '#E9C979')
+    near(dore.accentText, '#EDD494')
     near(dore.onAccent, '#10151C')
     expect(dore.selected).toBe(0.16)
     expect(dore.holds).toBe(true)
 
     const deep = groundAccent('#7A5A20', 'dore')!
-    near(deep.accentText, '#D7CEBC')
+    near(deep.accentText, '#DED6C7')
     near(deep.onAccent, '#FFFFFF')
     expect(deep.edge).toBeCloseTo(1.18, 2)
     expect(deep.holds).toBe(false)
@@ -39,7 +39,7 @@ describe('groundAccent (the rule of tools/tokens.py)', () => {
     expect(givre.selected).toBe(0.1)
 
     const aurore = groundAccent('#E9C979', 'aurore')!
-    near(aurore.accentText, '#F2DFAF')
+    near(aurore.accentText, '#F7ECD0')
     near(aurore.onAccent, '#10151C')
 
     const light = groundAccent('#2F6FDB', 'light')!

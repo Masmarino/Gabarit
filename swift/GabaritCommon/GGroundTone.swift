@@ -35,6 +35,16 @@ extension GGroundSpec {
         stops + [GLuminance.laid(light.color, light.strength, on: stops[lightStop])]
     }
 
+    /// A card is a veil the ground shows through: white on a light ground, ink on a dark one.
+    package var cardFill: GRGBA {
+        let tinted = kind == .tinted
+        guard mode == .dark else {
+            return GRGBA(hex: 0xFFFFFF).opacity(tinted ? GGlassValues.cardLightTinted : GGlassValues.cardLight)
+        }
+        if stops.allSatisfy({ $0.red == 0 && $0.green == 0 && $0.blue == 0 }) { return resolvedInk.opacity(GGlassValues.cardBlack) }
+        return resolvedInk.opacity(tinted ? GGlassValues.cardDarkTinted : GGlassValues.cardDark)
+    }
+
     /// The veil and the ink opacities that keep every text readable at the ground's worst point.
     public func tone() -> GGroundTone? {
         let (ink, points) = (resolvedInk, worstPoints)
@@ -44,13 +54,20 @@ extension GGroundSpec {
                 return GLuminance.contrast(GLuminance.laid(ink, alpha, on: under), under) >= minimum
             }
         }
+        let card = cardFill
+        func holdsOnCard(_ veil: Double, _ alpha: Double, _ minimum: Double) -> Bool {
+            points.allSatisfy { point in
+                let under = GLuminance.laid(card, card.alpha, on: GLuminance.laid(glass, veil, on: point))
+                return GLuminance.contrast(GLuminance.laid(ink, alpha, on: under), under) >= minimum
+            }
+        }
         let steps = (0...100).map { Double($0) / 100 }
         let (text, edge) = (GGlassValues.textMinimum, GGlassValues.edgeMinimum)
         guard let veil = steps.first(where: {
             holds($0, 1, text) && holds($0, GGlassValues.inkSecondaryMax, text) && holds($0, GGlassValues.inkDiscretMax, edge)
         }) else { return nil }
-        let ink2 = steps.first { $0 >= GGlassValues.inkSecondary - 1e-9 && holds(veil, $0, text) } ?? 1
-        let ink3 = steps.first { $0 >= GGlassValues.inkDiscret - 1e-9 && holds(veil, $0, edge) } ?? 1
+        let ink2 = steps.first { $0 >= GGlassValues.inkSecondary - 1e-9 && holds(veil, $0, text) && holdsOnCard(veil, $0, text) } ?? 1
+        let ink3 = steps.first { $0 >= GGlassValues.inkDiscret - 1e-9 && holds(veil, $0, edge) && holdsOnCard(veil, $0, edge) } ?? 1
         let liquid = steps.reversed().first { $0 <= kind.values.liquid + 1e-9 && holds(veil, 1, text, white: $0) } ?? 0
         return GGroundTone(veil: veil, ink: ink, ink2: ink2, ink3: ink3, liquid: liquid, shade: resolvedShade)
     }

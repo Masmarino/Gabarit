@@ -103,17 +103,19 @@ public struct GSelectableSwatch: View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         shape.fill(ground)
             .frame(width: 56, height: 56)
-            .overlay { if outlined { shape.strokeBorder(Color.black.opacity(0.08), lineWidth: 1) } }
+            .overlay { if outlined { shape.strokeBorder(GColor.hairline, lineWidth: 1) } }
             .overlay {
                 if isLocked { GSymbolDisc("lock.fill", size: 28, font: .system(size: 14, weight: .semibold), ground: Color.black.opacity(0.35)) }
             }
-            .overlay { if isSelected { shape.inset(by: -3).strokeBorder(GColor.accent, lineWidth: 2) } }
+            .overlay { if isSelected { shape.inset(by: -5).strokeBorder(GColor.accent, lineWidth: 2) } }
             .overlay(alignment: .topTrailing) {
+                // Centred on the corner of the ring.
                 if isSelected && !isLocked {
-                    GSymbolDisc("checkmark", size: 18, font: .system(size: 9, weight: .heavy), ground: GColor.accent).offset(x: 7, y: -7)
+                    GSymbolDisc("checkmark", size: 20, font: .system(size: 10, weight: .heavy), ground: GColor.accent)
+                        .offset(x: 9, y: -9)
                 }
             }
-            .padding(4)
+            .padding(5)
             .contentShape(Rectangle())
     }
 }

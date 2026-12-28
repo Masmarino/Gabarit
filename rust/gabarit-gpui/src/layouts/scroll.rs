@@ -49,3 +49,16 @@ pub fn page_column(width: f32, margin: f32, top: f32, content: impl IntoElement)
         .pb(px(48.))
         .child(div().w_full().max_w(px(width)).child(content))
 }
+
+/// A page that scrolls beneath the band above it, `height` tall; `page` leaves that much above its content.
+pub fn under_band(height: f32, page: impl IntoElement) -> Div {
+    div().relative().size_full().flex_1().min_w_0().child(
+        div()
+            .absolute()
+            .top(px(-height))
+            .left_0()
+            .right_0()
+            .bottom_0()
+            .child(page),
+    )
+}

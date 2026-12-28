@@ -5,8 +5,9 @@ use gpui::{
 
 use crate::atoms::icon_tile::GIconTile;
 use crate::atoms::waveform::GWaveform;
+use crate::glass::thick_ground;
 use crate::theme::{ActiveTheme, GTextExt, alpha, mix, white};
-use crate::tokens::text;
+use crate::tokens::{GGroundMode, text};
 
 const RADIUS: f32 = 10.;
 
@@ -57,15 +58,24 @@ impl GBubbleInk {
     }
 }
 
+/// The ground of a message received: apart from the card it lies on, which is almost white on a light ground.
+pub fn received_ground(cx: &App) -> Hsla {
+    let theme = cx.theme();
+    match theme.ground.mode {
+        GGroundMode::Light => mix(thick_ground(cx), theme.colors.ink, 0.06),
+        GGroundMode::Dark => theme.colors.glass_thick,
+    }
+}
+
 pub fn chat_bubble(side: GBubbleSide, last: bool, cx: &App) -> Div {
     let colors = cx.theme().colors;
     let bubble = div().rounded(px(RADIUS));
     let bubble = match side {
         GBubbleSide::Mine(color) => bubble.bg(color).text_color(white(1.)),
-        GBubbleSide::Other => bubble.bg(colors.glass_thick).text_color(colors.ink),
+        GBubbleSide::Other => bubble.bg(received_ground(cx)).text_color(colors.ink),
         GBubbleSide::Named => bubble
             .text_color(colors.ink)
-            .bg(mix(colors.glass_thick, colors.accent, 0.10))
+            .bg(mix(received_ground(cx), colors.accent, 0.10))
             .border_1()
             .border_color(alpha(colors.accent, 0.35)),
     };

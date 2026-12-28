@@ -6,10 +6,11 @@ package enum GAccentRule {
 
 extension GGroundSpec {
     func accentSurfaces(veil: Double) -> [GRGBA] {
-        let kind = kind.values
+        let (kind, card) = (kind.values, cardFill)
         return worstPoints.flatMap { point -> [GRGBA] in
             let veiled = GLuminance.laid(glass, veil, on: point)
             return [veiled] + [kind.thin, kind.regular, kind.thick].map { GLuminance.laid(glass, $0, on: veiled) }
+                + [GLuminance.laid(card, card.alpha, on: veiled)]
         }
     }
 

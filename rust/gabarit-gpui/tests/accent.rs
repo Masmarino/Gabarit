@@ -66,7 +66,7 @@ fn the_rule_gives_its_reference_values() {
         grounds::DORE,
         tones::DORE,
         0xE9C979,
-        0xE9C979,
+        0xEDD494,
         0x10151C,
         0.16,
     );
@@ -82,7 +82,7 @@ fn the_rule_gives_its_reference_values() {
         grounds::AURORE,
         tones::AURORE,
         0xE9C979,
-        0xF2DFAF,
+        0xF7ECD0,
         0x10151C,
         0.16,
     );
@@ -90,7 +90,7 @@ fn the_rule_gives_its_reference_values() {
         grounds::DORE,
         tones::DORE,
         0x7A5A20,
-        0xD7CEBC,
+        0xDED6C7,
         0xFFFFFF,
         0.16,
     );

@@ -16,5 +16,7 @@ export interface GroundAmbiance {
   }
   readonly glass: string
   readonly ink: string
+  /** The veil of a card laid on the ground. */
+  readonly card?: { readonly color: string; readonly opacity: number }
   readonly accent?: string
 }

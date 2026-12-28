@@ -8,7 +8,7 @@ struct GTokensTests {
     }
 
     @Test func rolesPointAtThePalette() {
-        #expect(GColorValues.background.light == GRGBA(hex: 0xF4F4F5))
+        #expect(GColorValues.background.light == GRGBA(hex: 0xF5F4FA))
         #expect(GColorValues.background.dark == GRGBA(hex: 0x19191B))
         #expect(GColorValues.hover.light == GPaletteValues.slate900.opacity(0.07))
         #expect(GColorValues.frame.light == GColorValues.frame.dark)

@@ -1,7 +1,8 @@
 use gpui::{App, Hsla};
 
-use crate::theme::{ActiveTheme, alpha, mix};
+use crate::theme::{ActiveTheme, alpha, hsla, mix};
 use crate::tokens::{GGlassKind, glass};
+use crate::tone::card_fill;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum GGlassDensity {
@@ -73,12 +74,15 @@ impl GMaterial {
         match self {
             GMaterial::Tinted { tint } => Hsla { a: 1., ..tint },
             GMaterial::Selected => ink_at(0.10, cx),
+            GMaterial::Content {
+                density: GGlassDensity::Regular,
+                nested: false,
+            } => hsla(card_fill(&theme.ground)),
             _ if theme.ground.kind == GGlassKind::Tinted => toward_ink(0.02),
             GMaterial::Content { density, nested } => match (density, nested) {
                 (GGlassDensity::Thin, _) => ink_at(0.04, cx),
                 (_, true) => ink_at(0.05, cx),
-                (GGlassDensity::Regular, false) => ink_at(0.07, cx),
-                (GGlassDensity::Thick, false) => toward_ink(0.07),
+                (_, false) => toward_ink(0.07),
             },
             GMaterial::Liquid { nested: false } => toward_ink(0.07),
             GMaterial::Liquid { nested: true } => ink_at(0.08, cx),

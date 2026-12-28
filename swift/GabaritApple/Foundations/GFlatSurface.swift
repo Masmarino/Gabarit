@@ -28,7 +28,9 @@ struct GFlatSurface<S: Shape>: View {
         let tone = GGroundToneCache.tone(of: ground)
         let ink = Color(tone.ink)
         ZStack {
-            if ground.kind == .tinted {
+            if density == .regular {
+                shape.fill(Color(ground.cardFill))
+            } else if ground.kind == .tinted {
                 shape.fill(Color(ground.tintedSurface(tone: tone)))
             } else {
                 if density == .thick { shape.fill(Color(ground.flatBase(tone: tone))) }

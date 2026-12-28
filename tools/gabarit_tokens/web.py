@@ -1,7 +1,7 @@
 import re
 
 from .source import AMBIANCES, GLASS, HEADER, KINDS, PALETTE, TOKENS, css_name, resolve
-from .tone import ACCENT, ACCENTS, EDGE_MINIMUM, ROLES, TEXT_MINIMUM, TONES, ambiance_ink, glass_roles, hexa_opacity, laid, rgb
+from .tone import ACCENT, ACCENTS, EDGE_MINIMUM, ROLES, TEXT_MINIMUM, TONES, ambiance_ink, card_fill, glass_roles, hexa_opacity, laid, rgb
 
 # The web draws the glass flat, as GPUI does: a share of ink and a line, no rim, no sheen, no shadow.
 APPS_ONLY = ("glassRim", "glassRimEdge", "liquidRim", "liquidRimSoft", "glassRimTop", "glassRimBottom", "glassSheen",
@@ -52,7 +52,7 @@ def css_ground(ambiance: dict) -> str:
 
 
 GLASS_SHARES = {"glass-thin": 0.04, "glass-hollow": 0.05, "glass-nested": 0.05, "glass-liquid-thin": 0.06,
-                "glass-regular": 0.07, "glass-liquid-nested": 0.08}
+                "glass-regular": 0, "glass-liquid-nested": 0.08}
 OPAQUE_SHARE, TINTED_SHARE, SELECTED_SHARE = 0.07, 0.02, 0.10
 
 
@@ -79,6 +79,7 @@ def web_materials(name: str) -> dict:
     else:
         materials = {glass: css_rgba(hexa_opacity(ink, share)) for glass, share in GLASS_SHARES.items()}
         materials |= {glass: opaque(OPAQUE_SHARE) for glass in ("glass-thick", "glass-liquid")}
+    materials["glass-regular"] = css_rgba(hexa_opacity(*card_fill(AMBIANCES[name])))
     return materials | {"glass-selected": css_rgba(hexa_opacity(ink, SELECTED_SHARE))}
 
 
@@ -110,6 +111,8 @@ def web_ground_ts() -> str:
                   f"    light: {{ color: '{light['color'].upper()}', x: {number(light['x'])}, y: {number(light['y'])}, "
                   f"strength: {number(light['strength'])} }},",
                   f"    glass: '{ambiance['glass'].upper()}',", f"    ink: '{ambiance_ink(ambiance).upper()}',"]
+        card, opacity = card_fill(ambiance)
+        lines.append(f"    card: {{ color: '{card.upper()}', opacity: {number(opacity)} }},")
         if "accent" in ambiance:
             lines.append(f"    accent: '{ambiance['accent'].upper()}',")
         lines.append("  },")

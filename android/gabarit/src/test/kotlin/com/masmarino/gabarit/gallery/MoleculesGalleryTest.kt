@@ -284,5 +284,8 @@ class MoleculesGalleryTest : Gallery() {
         }
         GMediaTile(1.5f, "Open", Modifier.width(200.dp), onClick = {}) { Box(Modifier.fillMaxSize().background(G.colors.success)) }
         GOverMediaCapsule("Reply", icon = "arrowshape.turn.up.left", onClick = {})
+        Box(Modifier.background(Color.Black).padding(vertical = 12.dp)) {
+            GThumbnailStrip(5, 1, { "Photo $it of 5" }, {}) { Box(Modifier.fillMaxSize().background(G.colors.success)) }
+        }
     }
 }

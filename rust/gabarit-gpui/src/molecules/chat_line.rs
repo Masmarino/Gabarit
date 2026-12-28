@@ -3,6 +3,7 @@ use gpui::{
     Window, div, px, white,
 };
 
+use crate::molecules::chat_bubble::received_ground;
 use crate::theme::ActiveTheme;
 use crate::tokens::text;
 use crate::zoom::{GScaledText, scaled};
@@ -109,7 +110,7 @@ impl RenderOnce for GChatLine {
                     bubble
                         .max_w(k(280.))
                         .rounded_bl(k(4.))
-                        .bg(colors.glass_thick)
+                        .bg(received_ground(cx))
                         .shadow(vec![
                             BoxShadow::new(px(0.), px(1.), colors.glass_rim_top).inset(),
                         ])

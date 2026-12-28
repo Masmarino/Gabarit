@@ -56,14 +56,27 @@ def ambiance_points(ambiance: dict) -> list:
     return stops + [laid(rgb(light["color"]), light["strength"], stops[light_stop(ambiance)])]
 
 
+def card_fill(ambiance: dict) -> tuple[str, float]:
+    """A card is a veil the ground shows through: white on a light ground, ink on a dark one."""
+    shares, tinted = GLASS["card"], "Tinted" if ambiance["kind"] == "tinted" else ""
+    if ambiance["mode"] == "light":
+        return "#FFFFFF", shares[f"light{tinted}"]
+    black = all(rgb(stop) == (0, 0, 0) for stop in ambiance["stops"])
+    return ambiance_ink(ambiance), shares["black" if black else f"dark{tinted}"]
+
+
 def tone(ambiance: dict) -> dict:
     kind = KINDS[ambiance["kind"]]
     ink, glass, points = rgb(ambiance_ink(ambiance)), rgb(ambiance["glass"]), ambiance_points(ambiance)
     inks = GLASS["ink"]
 
-    def holds(veil: float, alpha: float, minimum: float, white: float = 0) -> bool:
+    card, share = card_fill(ambiance)
+
+    def holds(veil: float, alpha: float, minimum: float, white: float = 0, on_card: bool = False) -> bool:
         for point in points:
             under = laid((1, 1, 1), white, laid(glass, veil, point))
+            if on_card:
+                under = laid(rgb(card), share, under)
             if contrast(laid(ink, alpha, under), under) < minimum:
                 return False
         return True
@@ -73,8 +86,10 @@ def tone(ambiance: dict) -> dict:
                  and holds(v, inks["discretMax"], EDGE_MINIMUM)), None)
     if veil is None:
         return {"veil": None}
-    ink2 = next(a for a in steps if a >= inks["secondary"] - 1e-9 and holds(veil, a, TEXT_MINIMUM))
-    ink3 = next(a for a in steps if a >= inks["discret"] - 1e-9 and holds(veil, a, EDGE_MINIMUM))
+    ink2 = next(a for a in steps if a >= inks["secondary"] - 1e-9 and holds(veil, a, TEXT_MINIMUM)
+                and holds(veil, a, TEXT_MINIMUM, on_card=True))
+    ink3 = next(a for a in steps if a >= inks["discret"] - 1e-9 and holds(veil, a, EDGE_MINIMUM)
+                and holds(veil, a, EDGE_MINIMUM, on_card=True))
     liquid = next((w for w in reversed(steps) if w <= kind["liquid"] + 1e-9 and holds(veil, 1, TEXT_MINIMUM, w)), 0.0)
     return {"veil": veil, "ink": ambiance_ink(ambiance), "ink2": ink2, "ink3": ink3, "liquid": liquid,
             "shade": ambiance_shade(ambiance)}
@@ -99,6 +114,8 @@ def accent_surfaces(ambiance: dict, t: dict) -> list:
         veiled = laid(glass, t["veil"], point)
         out.append(veiled)
         out += [laid(glass, kind[name], veiled) for name in ("thin", "regular", "thick")]
+        card, share = card_fill(ambiance)
+        out.append(laid(rgb(card), share, veiled))
     return out
 
 
@@ -170,6 +187,7 @@ def glass_constants() -> list[tuple[str, float]]:
            ("saturationContent", GLASS["saturation"]["content"]), ("saturationLiquid", GLASS["saturation"]["liquid"]),
            ("brightnessLiquid", GLASS["brightness"]["liquid"]), ("reduced", GLASS["reduced"])]
     out += [(f"flat{camel(name)}", value) for name, value in GLASS["flat"].items()]
+    out += [(f"card{camel(name)}", value) for name, value in GLASS["card"].items()]
     out += [(f"shadow{camel(name)}", value) for name, value in GLASS["shadow"].items() if name.startswith("liquid")]
     out += [(f"ink{camel(name)}", value) for name, value in GLASS["ink"].items()]
     out += [(f"control{camel(name)}", value) for name, value in GLASS["control"].items()]

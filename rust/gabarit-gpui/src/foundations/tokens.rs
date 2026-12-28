@@ -210,7 +210,7 @@ impl<C: Copy> GColorRoles<C> {
 pub type GColorValues = GColorRoles<GRgba>;
 
 pub const LIGHT: GColorValues = GColorRoles {
-    background: GRgba::hex(0xF4F4F5),
+    background: GRgba::hex(0xF5F4FA),
     surface: palette::SLATE_0,
     sidebar: palette::SLATE_100,
     hover: palette::SLATE_900.opacity(0.07),
@@ -247,7 +247,7 @@ pub const LIGHT: GColorValues = GColorRoles {
     row_hover: palette::SLATE_900.opacity(0.035),
     ink: GRgba::hex(0x10151C),
     ink_2: GRgba::hexa(0x10151C, 0.62),
-    ink_3: GRgba::hexa(0x10151C, 0.46),
+    ink_3: GRgba::hexa(0x10151C, 0.47),
     ground_veil: GRgba::hexa(0xFFFFFF, 0.0),
     glass_thin: GRgba::hexa(0xFFFFFF, 0.46),
     glass_regular: GRgba::hexa(0xFFFFFF, 0.68),
@@ -371,6 +371,11 @@ pub mod glass {
     pub const BRIGHTNESS_LIQUID: f32 = 1.06;
     pub const REDUCED: f32 = 0.94;
     pub const FLAT_LINE: f32 = 0.14;
+    pub const CARD_LIGHT: f32 = 0.7;
+    pub const CARD_LIGHT_TINTED: f32 = 0.45;
+    pub const CARD_DARK: f32 = 0.045;
+    pub const CARD_DARK_TINTED: f32 = 0.05;
+    pub const CARD_BLACK: f32 = 0.07;
     pub const SHADOW_LIQUID_Y: f32 = 10.0;
     pub const SHADOW_LIQUID_BLUR: f32 = 26.0;
     pub const SHADOW_LIQUID_SPREAD: f32 = -12.0;
@@ -455,7 +460,7 @@ pub struct GGroundSpec {
 pub mod grounds {
     use super::*;
 
-    pub const LIGHT: GGroundSpec = GGroundSpec { name: "light", mode: GGroundMode::Light, kind: GGlassKind::Light, angle: 160.0, stops: &[GRgba::hex(0xF4F4F5), GRgba::hex(0xF4F4F5)], light: GGroundLight { color: GRgba::hex(0xF4F4F5), x: 0.12, y: -0.08, radius: 0.9, strength: 0.0 }, glass: GRgba::hex(0xFFFFFF), ink: None, shade: Some(GRgba::hex(0x182030)) };
+    pub const LIGHT: GGroundSpec = GGroundSpec { name: "light", mode: GGroundMode::Light, kind: GGlassKind::Light, angle: 160.0, stops: &[GRgba::hex(0xF4F6FA), GRgba::hex(0xF5EFFD), GRgba::hex(0xE9F2FF)], light: GGroundLight { color: GRgba::hex(0xF5F4FA), x: 0.12, y: -0.08, radius: 0.9, strength: 0.0 }, glass: GRgba::hex(0xFFFFFF), ink: None, shade: Some(GRgba::hex(0x182030)) };
     pub const DARK: GGroundSpec = GGroundSpec { name: "dark", mode: GGroundMode::Dark, kind: GGlassKind::Dark, angle: 160.0, stops: &[GRgba::hex(0x19191B), GRgba::hex(0x19191B)], light: GGroundLight { color: GRgba::hex(0x19191B), x: 0.08, y: -0.1, radius: 0.85, strength: 0.0 }, glass: GRgba::hex(0x303034), ink: None, shade: Some(GRgba::hex(0x000000)) };
     pub const BLACK: GGroundSpec = GGroundSpec { name: "black", mode: GGroundMode::Dark, kind: GGlassKind::Dark, angle: 160.0, stops: &[GRgba::hex(0x000000), GRgba::hex(0x000000)], light: GGroundLight { color: GRgba::hex(0x000000), x: 0.08, y: -0.1, radius: 0.8, strength: 0.0 }, glass: GRgba::hex(0x1E1E21), ink: None, shade: Some(GRgba::hex(0x000000)) };
     pub const AURORE: GGroundSpec = GGroundSpec { name: "aurore", mode: GGroundMode::Dark, kind: GGlassKind::Tinted, angle: 135.0, stops: &[GRgba::hex(0x4A3392), GRgba::hex(0x5442C0), GRgba::hex(0x24346E), GRgba::hex(0x13707E)], light: GGroundLight { color: GRgba::hex(0xFF8A7A), x: 0.0, y: 0.0, radius: 0.75, strength: 0.45 }, glass: GRgba::hex(0x14102C), ink: Some(GRgba::hex(0xFFFFFF)), shade: None };
@@ -492,17 +497,17 @@ pub struct GGroundToneValues {
 pub mod tones {
     use super::*;
 
-    pub const LIGHT: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0x10151C), ink2: 0.62, ink3: 0.46, liquid: 0.26, shade: GRgba::hex(0x182030) };
+    pub const LIGHT: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0x10151C), ink2: 0.62, ink3: 0.47, liquid: 0.26, shade: GRgba::hex(0x182030) };
     pub const DARK: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0xE7EBF1), ink2: 0.62, ink3: 0.42, liquid: 0.07, shade: GRgba::hex(0x000000) };
     pub const BLACK: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0xE7EBF1), ink2: 0.62, ink3: 0.42, liquid: 0.07, shade: GRgba::hex(0x000000) };
-    pub const AURORE: GGroundToneValues = GGroundToneValues { veil: 0.14, ink: GRgba::hex(0xFFFFFF), ink2: 0.8, ink3: 0.55, liquid: 0.1, shade: GRgba::hex(0x0B1021) };
-    pub const LAGUNE: GGroundToneValues = GGroundToneValues { veil: 0.25, ink: GRgba::hex(0xFFFFFF), ink2: 0.8, ink3: 0.55, liquid: 0.1, shade: GRgba::hex(0x030E16) };
-    pub const BRAISE: GGroundToneValues = GGroundToneValues { veil: 0.12, ink: GRgba::hex(0xFFFFFF), ink2: 0.8, ink3: 0.56, liquid: 0.1, shade: GRgba::hex(0x110406) };
-    pub const NUIT_POLAIRE: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0xFFFFFF), ink2: 0.76, ink3: 0.53, liquid: 0.1, shade: GRgba::hex(0x03070E) };
-    pub const SOUS_BOIS: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0xFFFFFF), ink2: 0.8, ink3: 0.54, liquid: 0.1, shade: GRgba::hex(0x040907) };
-    pub const LAITON: GGroundToneValues = GGroundToneValues { veil: 0.11, ink: GRgba::hex(0xFFFFFF), ink2: 0.8, ink3: 0.55, liquid: 0.1, shade: GRgba::hex(0x0A0704) };
+    pub const AURORE: GGroundToneValues = GGroundToneValues { veil: 0.14, ink: GRgba::hex(0xFFFFFF), ink2: 0.87, ink3: 0.6, liquid: 0.1, shade: GRgba::hex(0x0B1021) };
+    pub const LAGUNE: GGroundToneValues = GGroundToneValues { veil: 0.25, ink: GRgba::hex(0xFFFFFF), ink2: 0.86, ink3: 0.59, liquid: 0.1, shade: GRgba::hex(0x030E16) };
+    pub const BRAISE: GGroundToneValues = GGroundToneValues { veil: 0.12, ink: GRgba::hex(0xFFFFFF), ink2: 0.87, ink3: 0.6, liquid: 0.1, shade: GRgba::hex(0x110406) };
+    pub const NUIT_POLAIRE: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0xFFFFFF), ink2: 0.83, ink3: 0.57, liquid: 0.1, shade: GRgba::hex(0x03070E) };
+    pub const SOUS_BOIS: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0xFFFFFF), ink2: 0.87, ink3: 0.59, liquid: 0.1, shade: GRgba::hex(0x040907) };
+    pub const LAITON: GGroundToneValues = GGroundToneValues { veil: 0.11, ink: GRgba::hex(0xFFFFFF), ink2: 0.87, ink3: 0.59, liquid: 0.1, shade: GRgba::hex(0x0A0704) };
     pub const GIVRE: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0x10151C), ink2: 0.62, ink3: 0.47, liquid: 0.26, shade: GRgba::hex(0x46444A) };
-    pub const DORE: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0xFFFFFF), ink2: 0.69, ink3: 0.47, liquid: 0.1, shade: GRgba::hex(0x080603) };
+    pub const DORE: GGroundToneValues = GGroundToneValues { veil: 0.0, ink: GRgba::hex(0xFFFFFF), ink2: 0.75, ink3: 0.51, liquid: 0.1, shade: GRgba::hex(0x080603) };
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -516,7 +521,7 @@ pub struct GAccentTone {
 pub mod accent_tones {
     use super::*;
 
-    pub const DORE: GAccentTone = GAccentTone { accent: GRgba::hex(0xE9C979), accent_text: GRgba::hex(0xE9C979), on_accent: GRgba::hex(0x10151C), selected: 0.16 };
+    pub const DORE: GAccentTone = GAccentTone { accent: GRgba::hex(0xE9C979), accent_text: GRgba::hex(0xEDD494), on_accent: GRgba::hex(0x10151C), selected: 0.16 };
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

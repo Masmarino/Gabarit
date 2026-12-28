@@ -105,6 +105,22 @@ pub fn option_cell(
         .child(label)
 }
 
+/// The mark of the chosen one, centred on the corner of its ring.
+fn chosen_mark(cx: &App) -> Div {
+    let (_, ink) = accent_glass(cx);
+    div()
+        .absolute()
+        .top(px(-6.))
+        .right(px(-6.))
+        .size(px(20.))
+        .rounded_full()
+        .flex()
+        .items_center()
+        .justify_center()
+        .bg(cx.theme().colors.accent)
+        .child(icon("check", px(12.), ink))
+}
+
 pub fn preview_tile(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
@@ -129,40 +145,28 @@ pub fn preview_tile(
         .cursor_pointer()
         .hover_dim()
         .child(
+            // The mark lies beside the ring, not in it: a border is drawn over what its frame holds.
             div()
                 .relative()
-                .p(px(3.))
-                .rounded(px(13.))
-                .border_2()
-                .border_color(if chosen {
-                    colors.accent
-                } else {
-                    transparent_black()
-                })
                 .child(
                     div()
-                        .size(px(52.))
-                        .rounded(px(10.))
-                        .bg(ground.into())
-                        .when(edged, |look| look.border_1().border_color(colors.hairline)),
+                        .p(px(3.))
+                        .rounded(px(14.))
+                        .border_2()
+                        .border_color(if chosen {
+                            colors.accent
+                        } else {
+                            transparent_black()
+                        })
+                        .child(
+                            div()
+                                .size(px(52.))
+                                .rounded(px(9.))
+                                .bg(ground.into())
+                                .when(edged, |look| look.border_1().border_color(colors.hairline)),
+                        ),
                 )
-                .when(chosen, |frame| {
-                    frame.child(
-                        div()
-                            .absolute()
-                            .top(px(-6.))
-                            .right(px(-6.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .size(px(20.))
-                            .rounded_full()
-                            .bg(colors.accent)
-                            .border_2()
-                            .border_color(colors.surface)
-                            .child(icon("check", px(10.), colors.on_primary)),
-                    )
-                }),
+                .when(chosen, |frame| frame.child(chosen_mark(cx))),
         )
         .child(
             div()

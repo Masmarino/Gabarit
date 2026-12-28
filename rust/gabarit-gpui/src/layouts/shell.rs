@@ -2,10 +2,11 @@ use gpui::{AnyElement, Corners, Div, IntoElement, ParentElement, Pixels, Styled,
 
 use crate::ground::window_ground;
 
+/// The page sits under the band, `height` tall; one that scrolls may go up beneath it (`scroll::under_band`).
 pub fn shell<E: Styled + ParentElement>(
     root: E,
     rail: impl IntoElement,
-    band: impl IntoElement,
+    (band, height): (impl IntoElement, f32),
     page: impl IntoElement,
     over: impl IntoIterator<Item = AnyElement>,
     corners: Corners<Pixels>,
@@ -17,22 +18,23 @@ pub fn shell<E: Styled + ParentElement>(
         .child(rail)
         .child(
             div()
-                .flex()
-                .flex_col()
+                .relative()
                 .flex_1()
                 .min_w_0()
                 .h_full()
-                .child(band)
+                .rounded_br(corners.bottom_right)
+                .overflow_hidden()
                 .child(
                     div()
-                        .relative()
-                        .flex_1()
-                        .min_h_0()
-                        .rounded_br(corners.bottom_right)
-                        .overflow_hidden()
+                        .absolute()
+                        .top(px(height))
+                        .left_0()
+                        .right_0()
+                        .bottom_0()
                         .child(page)
                         .children(over),
-                ),
+                )
+                .child(div().absolute().top_0().left_0().right_0().child(band)),
         )
 }
 

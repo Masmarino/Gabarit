@@ -26,6 +26,7 @@ extension GGroundSpec {
     package func tintedSurface(tone: GGroundTone) -> GRGBA { flatBase(tone: tone).mixed(with: tone.ink, GFlatValues.tintedMix) }
 
     func flatPanel(_ density: GGlassDensity, on under: GRGBA, tone: GGroundTone) -> GRGBA {
+        if density == .regular { return GLuminance.laid(cardFill, cardFill.alpha, on: under) }
         if kind == .tinted { return tintedSurface(tone: tone) }
         return GLuminance.laid(tone.ink, GFlatValues.trace(density), on: density == .thick ? flatBase(tone: tone) : under)
     }
