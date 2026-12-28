@@ -4,7 +4,7 @@ use gpui::{
     SpringAnimation, SpringConfig, SpringTarget, Styled, Window, px,
 };
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 fn place<E: Styled>(element: E, motion: GMotion, reduced: bool, t: f32, fade_speed: f32) -> E {
     let shown = if reduced { t } else { t * fade_speed };
@@ -51,6 +51,34 @@ pub trait GMotionExt: Styled + IntoElement + Sized + 'static {
             motion.animations(reduced, true),
             move |element, _, t| place(element, motion, reduced, 1. - t, 1.),
         )
+    }
+
+    /// Enters, then leaves, under one identity: what is inside keeps its state when it leaves.
+    fn g_presence(
+        self,
+        id: impl Into<ElementId>,
+        leaving: bool,
+        enter: GMotion,
+        exit: GMotion,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self {
+        let clock = window.use_keyed_state(id.into(), cx, |_, _| (leaving, Instant::now()));
+        if clock.read(cx).0 != leaving {
+            clock.update(cx, |clock, _| *clock = (leaving, Instant::now()));
+        }
+        let since = clock.read(cx).1.elapsed();
+        let reduced = reduced(cx);
+        let motion = if leaving { exit } else { enter };
+        let (t, running) = motion.progress(since, reduced, leaving);
+        if running {
+            window.request_animation_frame();
+        }
+        if leaving {
+            place(self, motion, reduced, 1. - t, 1.)
+        } else {
+            place(self, motion, reduced, t, 1.5)
+        }
     }
 
     fn g_enter_on_change(

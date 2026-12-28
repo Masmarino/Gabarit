@@ -16,14 +16,14 @@ internal fun gInkOnTint(tint: Color): Color {
     return remember(ground, liquid, tint) { ground.inkOnTint(tint, liquid) }
 }
 
-/** The accent of a chosen control: its darker step where white only holds on that one. */
+/** The accent of a chosen control: the first of its darker steps white holds on. */
 @Composable
 internal fun gChosenAccent(): Color {
     val colors = G.colors
     if (G.accentTone != null) return colors.accent
     val ground = G.ground
     val liquid = G.groundTone.liquid
-    return remember(ground, liquid, colors) { ground.chosenAccent(colors.accent, colors.accentText, liquid) }
+    return remember(ground, liquid, colors) { ground.chosenAccent(colors.accent, liquid) }
 }
 
 @Composable
@@ -37,8 +37,8 @@ internal fun GGroundSpec.inkOnTint(tint: Color, liquid: Float): Color =
     if (worstContrast(Color.White, tint, liquid) >= GGlassValues.textMinimum) Color.White
     else listOf(Color.White, GPalette.graphite1000).maxBy { worstContrast(it, tint, liquid) }
 
-internal fun GGroundSpec.chosenAccent(accent: Color, darker: Color, liquid: Float): Color =
-    listOf(accent, darker).firstOrNull { worstContrast(Color.White, gProminent(it), liquid) >= GGlassValues.textMinimum } ?: accent
+internal fun GGroundSpec.chosenAccent(accent: Color, liquid: Float): Color =
+    listOf(accent, GPalette.rust500, GPalette.rust600).firstOrNull { worstContrast(Color.White, gProminent(it), liquid) >= GGlassValues.textMinimum } ?: accent
 
 internal fun GGroundSpec.worstContrast(text: Color, tint: Color, liquid: Float): Double =
     tintPoints(tint, liquid).minOf { GLuminance.contrast(GLuminance.rgb(it), GLuminance.rgb(text)) }

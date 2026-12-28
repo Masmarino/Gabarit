@@ -15,7 +15,7 @@ public enum GProminentTint: Sendable, Hashable {
             return Color(light ? GColorValues.primary.light : GColorValues.primary.dark)
         case .accent:
             if let accent { return Color(accent.accent) }
-            return Color(light ? GColorValues.accentText.light : GColorValues.accent.dark)
+            return Color(GPaletteValues.rust600)
         }
     }
 }
@@ -28,6 +28,7 @@ struct GOnProminent: ShapeStyle {
 
     func resolve(in environment: EnvironmentValues) -> Color.Resolved {
         if tint != .danger, let accent = environment.gAccentTone { return Color(accent.onAccent).resolve(in: environment) }
+        if tint == .accent { return Color.white.resolve(in: environment) }
         let onPrimary = GColorValues.onPrimary
         return Color(environment.gResolvedGround.mode == .light ? onPrimary.light : onPrimary.dark).resolve(in: environment)
     }

@@ -210,15 +210,14 @@ impl RenderOnce for GSheet {
         })
         .child(self.title)
         .child(div().flex_1().min_h_0().child(self.content));
-        let panel = if self.closing {
-            panel
-                .g_exit(named("closing"), GMotion::rise(10.), cx)
-                .into_any_element()
-        } else {
-            panel
-                .g_enter(named("opening"), GMotion::present(), cx)
-                .into_any_element()
-        };
+        let panel = panel.g_presence(
+            named("presence"),
+            self.closing,
+            GMotion::present(),
+            GMotion::rise(10.),
+            window,
+            cx,
+        );
         let veil = crate::ground::sheet_veil(named("veil"), self.closing, window, cx);
         let size = window.viewport_size();
         let closing = self.closing;

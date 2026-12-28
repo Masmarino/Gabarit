@@ -119,11 +119,15 @@ fn worst_contrast(text: Hsla, tint: Hsla, cx: &App) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-fn tinted_glass(tint: Hsla, darker: Option<Hsla>, cx: &App) -> (GMaterial, Hsla) {
+fn tinted_glass(tint: Hsla, darker: &[Hsla], cx: &App) -> (GMaterial, Hsla) {
     let white = gpui::white();
     let dark = hsla(palette::GRAPHITE_1000);
     let holds_white = |tint: &Hsla| worst_contrast(white, *tint, cx) >= TEXT_MINIMUM;
-    if let Some(tint) = [Some(tint), darker].into_iter().flatten().find(holds_white) {
+    if let Some(tint) = [tint]
+        .into_iter()
+        .chain(darker.iter().copied())
+        .find(holds_white)
+    {
         return (GMaterial::tinted(tint), white);
     }
     let text = if worst_contrast(white, tint, cx) > worst_contrast(dark, tint, cx) {
@@ -139,7 +143,11 @@ pub fn accent_glass(cx: &App) -> (GMaterial, Hsla) {
     let colors = theme.colors;
     match theme.on_accent() {
         Some(ink) => (GMaterial::tinted(colors.accent), ink),
-        None => tinted_glass(colors.accent, Some(colors.accent_text), cx),
+        None => tinted_glass(
+            colors.accent,
+            &[hsla(palette::RUST_500), hsla(palette::RUST_600)],
+            cx,
+        ),
     }
 }
 
@@ -148,6 +156,6 @@ pub fn ink_glass(cx: &App) -> (GMaterial, Hsla) {
     let primary = theme.colors.primary;
     match theme.on_accent() {
         Some(ink) => (GMaterial::tinted(primary), ink),
-        None => tinted_glass(primary, None, cx),
+        None => tinted_glass(primary, &[], cx),
     }
 }

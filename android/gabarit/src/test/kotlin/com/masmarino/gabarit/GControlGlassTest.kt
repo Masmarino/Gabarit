@@ -21,11 +21,13 @@ class GControlGlassTest {
         }
     }
 
-    @Test fun chosenControlsAreWhiteOnTheLightGround() {
-        val light = GGrounds.all.first { it.mode == GGroundMode.LIGHT && it.accent == null }
-        val liquid = gToneOf(light).liquid
-        val tint = gProminent(light.chosenAccent(GLightColors.accent, GLightColors.accentText, liquid))
-        assertEquals(Color.White, light.inkOnTint(tint, liquid))
+    @Test fun chosenControlsAreWhite() {
+        for (ground in GGrounds.all.filter { it.accent == null }) {
+            val colors = if (ground.mode == GGroundMode.LIGHT) GLightColors else GDarkColors
+            val liquid = gToneOf(ground).liquid
+            val tint = gProminent(ground.chosenAccent(colors.accent, liquid))
+            assertEquals(ground.name, Color.White, ground.inkOnTint(tint, liquid))
+        }
     }
 
     @Test fun accentHoldsOnItsGround() {

@@ -145,6 +145,18 @@ impl GMotion {
         self
     }
 
+    pub(super) fn progress(&self, since: Duration, reduced: bool, exit: bool) -> (f32, bool) {
+        let delay = if exit { Duration::ZERO } else { self.delay };
+        let motion = GMotion {
+            delay: Duration::ZERO,
+            ..*self
+        };
+        let movement = &motion.animations(reduced, exit)[0];
+        let moving = since.saturating_sub(delay).as_secs_f32();
+        let t = (moving / movement.duration.as_secs_f32().max(f32::EPSILON)).min(1.);
+        ((movement.easing)(t), t < 1.)
+    }
+
     pub(super) fn animations(&self, reduced: bool, exit: bool) -> Vec<Animation> {
         let mut animations = Vec::with_capacity(2);
         if !self.delay.is_zero() {

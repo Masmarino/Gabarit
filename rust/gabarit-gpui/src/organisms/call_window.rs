@@ -23,7 +23,6 @@ pub fn call_window(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
         .id(id)
         .w(px(300.))
         .p(px(18.))
-        .rounded(px(18.))
         .flex()
         .flex_col()
         .items_center()

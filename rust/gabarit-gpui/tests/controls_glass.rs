@@ -2,7 +2,7 @@ use gabarit_gpui::glass::{
     GMaterial, accent_glass, hover_light, ink_glass, legible_on_glass, press_light, thin_glass_ink,
 };
 use gabarit_gpui::theme::{GAppearance, GTheme};
-use gabarit_gpui::tokens::{self, glass, grounds};
+use gabarit_gpui::tokens::{glass, grounds};
 use gabarit_gpui::tone::{contrast, laid, worst_points};
 use gabarit_gpui::{ActiveTheme, theme};
 use gpui::{App, Hsla, TestAppContext};
@@ -145,21 +145,16 @@ fn the_press_lights_gabarits_grounds(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn the_tinted_glass_prefers_the_accent(cx: &mut TestAppContext) {
+fn text_on_the_accent_is_white(cx: &mut TestAppContext) {
     check(cx, |name, cx| {
         let colors = cx.theme().colors;
         let (material, text) = accent_glass(cx);
         let GMaterial::Tinted { tint } = material else {
             panic!("a tinted glass")
         };
-        let dark = cx.theme().ground.mode == tokens::GGroundMode::Dark;
-        let expected = if dark || cx.theme().accent.is_some() {
-            colors.accent
+        if cx.theme().accent.is_some() {
+            assert_eq!(rgb(tint), rgb(colors.accent), "{name}");
         } else {
-            colors.accent_text
-        };
-        assert_eq!(rgb(tint), rgb(expected), "{name}");
-        if name == "light" {
             assert_eq!(text, gpui::white(), "{name}: the text on the accent");
         }
     });
