@@ -3,11 +3,14 @@ import SwiftUI
 
 public struct GCloseButton: View {
     let title: String
+    let glass: Bool
     let action: () -> Void
     @ScaledMetric(relativeTo: .caption) private var glyph: CGFloat = 11
     @ScaledMetric(relativeTo: .caption) private var circle: CGFloat = 28
 
-    public init(title: String? = nil, action: @escaping () -> Void) {
+    /// `glass`: a 44 pt disc in the system's liquid glass, as at the top of a sheet.
+    public init(title: String? = nil, glass: Bool = false, action: @escaping () -> Void) {
+        self.glass = glass
         self.title = title ?? gText("Close")
         self.action = action
     }
@@ -25,7 +28,19 @@ public struct GCloseButton: View {
         .accessibilityLabel(title)
     }
 
-    private func cross(_ hovering: Bool, _ pressed: Bool) -> some View {
+    @ViewBuilder private func cross(_ hovering: Bool, _ pressed: Bool) -> some View {
+        if glass {
+            Image(systemName: "xmark")
+                .font(.system(size: 17, weight: .medium)).foregroundStyle(.gInk)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+                .gLiquidGlass(in: Circle(), keepGlass: true)
+        } else {
+            flatCross(hovering, pressed)
+        }
+    }
+
+    private func flatCross(_ hovering: Bool, _ pressed: Bool) -> some View {
         Image(systemName: "xmark")
             .font(.system(size: glyph, weight: .bold))
             .foregroundStyle(hovering ? AnyShapeStyle(.gInk) : AnyShapeStyle(.gInk2))
