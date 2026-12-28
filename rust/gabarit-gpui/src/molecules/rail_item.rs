@@ -75,7 +75,7 @@ impl RenderOnce for GRailItem {
             frame.text_secondary
         };
         let icon_color = if self.current { accent } else { foreground };
-        let on_accent = theme.on_accent().unwrap_or(theme.colors.on_primary);
+        let on_accent = theme.on_accent().unwrap_or(gpui::white());
         let follows = self.preview.is_none();
         let hover_on = !self.current && (lit || (follows && hovered));
         let (selected, hover_text) = (frame.selected, frame.text);
