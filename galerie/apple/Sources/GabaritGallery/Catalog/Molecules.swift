@@ -18,6 +18,7 @@ extension GalleryEntry {
             Live("Profile") { GScrollingTabs(selection: $0, tabs: ["Profile", "Privacy", "Themes", "Sounds"], title: { $0 }, isLocked: { $0 == "Themes" }) }
         },
         GalleryEntry("GSearchField", .molecules) { Live("") { GSearchField(text: $0, prompt: "Search").frame(width: 320) } },
+        GalleryEntry("GBarSearchField", .molecules, others: ["gBarSearchPanel"]) { BarSearchSample() },
         GalleryEntry("GSearchBox", .molecules) {
             Variant("Rest") { Live("") { GSearchBox(text: $0, prompt: "Search", clearTitle: "Clear") } }
             Variant("Busy") { Live("Music") { GSearchBox(text: $0, prompt: "Search", isBusy: true, clearTitle: "Clear") } }
@@ -82,6 +83,15 @@ extension GalleryEntry {
                 HStack(spacing: 8) {
                     ForEach([("Today", "sun.max", 0), ("Messages", "bubble.left", 4), ("Spaces", "square.grid.2x2", 120)], id: \.0) { name, symbol, badge in
                         GRailItem(title: name, systemImage: symbol, current: page.wrappedValue == name, badge: badge) { page.wrappedValue = name }.frame(width: 80)
+                    }
+                }
+            }
+        },
+        GalleryEntry("GRailTool", .molecules) {
+            Live("Translate") { page in
+                HStack(spacing: 4) {
+                    ForEach([("Translate", "translate"), ("Hands free", "ear")], id: \.0) { name, symbol in
+                        GRailTool(name, symbol: symbol, current: page.wrappedValue == name) { page.wrappedValue = name }.frame(width: 38)
                     }
                 }
             }
@@ -198,4 +208,16 @@ extension GalleryEntry {
             }
         },
     ] }
+}
+
+private struct BarSearchSample: View {
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(spacing: 8) {
+            GBarSearchField(text: $text, prompt: "Search in Messages", focus: $focused) {}.frame(width: 360)
+            Text("Results").font(GFont.body).foregroundStyle(.gInk).padding(16).frame(maxWidth: .infinity, alignment: .leading).gBarSearchPanel()
+        }
+    }
 }

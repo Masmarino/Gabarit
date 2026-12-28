@@ -49,6 +49,8 @@ private struct GValidationRefusal: View {
 public struct GCloseCross: ToolbarContent {
     let title: String
     let action: () -> Void
+    /// At the end of the title's row on a large iPad, as in a desktop window.
+    @Environment(\.gControlFace) private var face
 
     public init(_ title: String? = nil, action: @escaping () -> Void) {
         self.title = title ?? gText("Close")
@@ -56,7 +58,7 @@ public struct GCloseCross: ToolbarContent {
     }
 
     public var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: face == .flat ? .topBarTrailing : .topBarLeading) {
             Button(role: .close, action: action).tint(GColor.textPrimary).accessibilityLabel(title).keyboardShortcut(.cancelAction)
         }
     }
@@ -129,13 +131,29 @@ private struct GSmallTitleFollowing: View {
     var body: some View { GSmallTitle(title, visible: scroll.small) }
 }
 
+/// The title on the row of the bar's buttons: how far it goes up, and the room it leaves them at the end.
+private struct GRaisedTitle: Equatable {
+    static let top: CGFloat = 14
+    let bar, buttons: CGFloat
+
+    var rise: CGFloat { max(0, bar - Self.top) }
+}
+
 private struct GMarginedTitle: View {
     let title: String
     let summary: String
+    var raised: GRaisedTitle?
 
     var body: some View {
-        GPageTitle(title: title, summary: summary)
-            .padding(.horizontal, GFormMetrics.sheetMargin).padding(.top, GFormMetrics.pageTop).padding(.bottom, 8)
+        if let raised {
+            GPageTitle(title: title, summary: summary)
+                .padding(.leading, GFormMetrics.sheetMargin).padding(.trailing, raised.buttons).padding(.bottom, 12)
+                // Never shorter than the bar: the content starts under the buttons.
+                .frame(maxWidth: .infinity, minHeight: raised.rise + 8, alignment: .topLeading)
+        } else {
+            GPageTitle(title: title, summary: summary)
+                .padding(.horizontal, GFormMetrics.sheetMargin).padding(.top, GFormMetrics.pageTop).padding(.bottom, 8)
+        }
     }
 }
 
@@ -143,10 +161,11 @@ private struct GLargeTitle: View {
     let title: String
     let summary: String
     let scroll: GTitleScroll
+    var raised: GRaisedTitle?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        GMarginedTitle(title: title, summary: summary)
+        GMarginedTitle(title: title, summary: summary, raised: raised)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scroll.height = $0 }
             .fixedSize(horizontal: false, vertical: true)
             .offset(y: -scroll.rise)
@@ -157,6 +176,7 @@ private struct GLargeTitle: View {
                                        .init(color: .black, location: 0.16)], startPoint: .top, endPoint: .bottom)
                     .padding(.bottom, min(0, scroll.rise))
             }
+            .padding(.top, scroll.folded ? 0 : -(raised?.rise ?? 0))
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: scroll.folded)
             .allowsHitTesting(false)
     }
@@ -186,7 +206,11 @@ public extension View {
     }
 
     func gLargeTitle(_ title: String, _ summary: String, _ scroll: GTitleScroll) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) { GLargeTitle(title: title, summary: summary, scroll: scroll) }
+        gLargeTitle(title, summary, scroll, raised: nil)
+    }
+
+    fileprivate func gLargeTitle(_ title: String, _ summary: String, _ scroll: GTitleScroll, raised: GRaisedTitle?) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { GLargeTitle(title: title, summary: summary, scroll: scroll, raised: raised) }
             .onScrollGeometryChange(for: GTitleScroll.Measure.self) { .init($0) } action: { _, m in
                 if !scroll.chosen { scroll.follow(m) }
             }
@@ -234,6 +258,7 @@ private struct GSheetHeader: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.gInSheet) private var inSheet
     @Environment(\.gSheetFull) private var full
+    @Environment(\.gControlFace) private var face
     @State private var scroll = GTitleScroll()
     @State private var titleHeight: CGFloat = 0
     @State private var contentHeight: CGFloat = 0
@@ -241,8 +266,14 @@ private struct GSheetHeader: ViewModifier {
 
     private var height: PresentationDetent {
         guard !pushed, !full, contentHeight > 0 else { return .large }
-        let wanted = (barHeight + titleHeight + contentHeight + 12).rounded(.up)
+        let wanted = (barHeight - (raised?.rise ?? 0) + titleHeight + contentHeight + 12).rounded(.up)
         return wanted < Self.screenHeight * 0.8 ? .height(wanted) : .large
+    }
+
+    /// Large iPad: the title shares the row of the cross, which leaves the height to the content.
+    private var raised: GRaisedTitle? {
+        guard face == .flat, !pushed else { return nil }
+        return GRaisedTitle(bar: barHeight, buttons: validation == nil ? 72 : 210)
     }
 
     private static var screenHeight: CGFloat {
@@ -260,10 +291,10 @@ private struct GSheetHeader: ViewModifier {
     private func page(_ content: Content) -> some View {
         content.environment(\.gFormTitle, nil).environment(\.gHeaded, true).frame(maxHeight: .infinity)
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, height in contentHeight = height }
-            .gLargeTitle(title, summary, scroll)
+            .gLargeTitle(title, summary, scroll, raised: raised)
             .background(alignment: .top) {
                 VStack(spacing: 0) {
-                    GMarginedTitle(title: title, summary: summary)
+                    GMarginedTitle(title: title, summary: summary, raised: raised)
                     GValidationRefusal(text: validation?.refusal)
                 }
                 .fixedSize(horizontal: false, vertical: true).hidden().accessibilityHidden(true)
@@ -277,16 +308,16 @@ private struct GSheetHeader: ViewModifier {
             .navigationBarTitleDisplayMode(.inline)
             .gFrameToolbar()
             .toolbar {
+                ToolbarItem(placement: .principal) { GSmallTitleFollowing(title: title, scroll: scroll) }
+                if let validation {
+                    ToolbarItem(placement: .topBarTrailing) { GValidationButton(validation) }.sharedBackgroundVisibility(.hidden)
+                }
                 if !pushed {
                     GCloseCross(closeLabel) {
                         if let close { close(); return }
                         onClose?()
                         dismiss()
                     }
-                }
-                ToolbarItem(placement: .principal) { GSmallTitleFollowing(title: title, scroll: scroll) }
-                if let validation {
-                    ToolbarItem(placement: .topBarTrailing) { GValidationButton(validation) }.sharedBackgroundVisibility(.hidden)
                 }
             }
     }

@@ -13,7 +13,14 @@ extension GalleryEntry {
             Variant("Destructive") { PointerStates { Button("Leave", role: .destructive) {}.buttonStyle(GButtonStyle()) } }
             Variant("Large") { Button("Continue") {}.buttonStyle(GButtonStyle(variant: .primary, compact: false)) }
         },
-        GalleryEntry("GCloseButton", .atoms) { PointerStates { GCloseButton {} } },
+        GalleryEntry("GCloseButton", .atoms) {
+            Variant("Flat") { PointerStates { GCloseButton {} } }
+            Variant("Glass") { GCloseButton(glass: true) {} }
+        },
+        GalleryEntry("GAddButton", .atoms) {
+            Variant("On glass") { GAddButton("Add") {} }
+            Variant("Flat controls") { GAddButton("Add") {}.environment(\.gControlFace, .flat) }
+        },
         GalleryEntry("GSheetButton", .atoms) {
             Variant("Primary") { GSheetButton(title: "Create") {} }
             Variant("Danger") { GSheetButton(title: "Delete", variant: .danger) {} }
