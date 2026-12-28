@@ -1,4 +1,4 @@
-#if canImport(SwiftUI) && os(macOS)
+#if canImport(SwiftUI)
 import SwiftUI
 
 public struct GWindowHeader<Icon: View, Trailing: View>: View {

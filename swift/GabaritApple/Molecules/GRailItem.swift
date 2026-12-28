@@ -70,4 +70,36 @@ public struct GRailItem: View {
         }
     }
 }
+
+/// A small icon at the bottom of the rail, two per row: a page without a label, or a switch.
+public struct GRailTool: View {
+    let title: String
+    let symbol: String
+    let current: Bool
+    let action: () -> Void
+
+    public init(_ title: String, symbol: String, current: Bool, action: @escaping () -> Void) {
+        self.title = title
+        self.symbol = symbol
+        self.current = current
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) {
+            GLive { hovering, pressed in
+                Image(systemName: symbol).font(.system(size: 14))
+                    .foregroundStyle(current ? AnyShapeStyle(.gAccentText) : hovering ? AnyShapeStyle(.gInk) : AnyShapeStyle(.gInk2))
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .background(pressed ? GColor.press : current ? GColor.track : hovering ? GColor.rowHover : .clear,
+                                in: .rect(cornerRadius: GRadius.row, style: .continuous))
+                    .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(GLiveStyle())
+        .help(title)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(current ? .isSelected : [])
+    }
+}
 #endif

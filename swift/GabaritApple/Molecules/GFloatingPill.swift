@@ -21,7 +21,7 @@ public struct GFloatingPill: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .gLiquidGlass(in: Capsule(), keepGlass: true)
+        .gControlGlass(in: Capsule())
     }
 }
 #endif

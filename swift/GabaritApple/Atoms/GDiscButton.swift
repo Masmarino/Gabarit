@@ -31,6 +31,30 @@ public struct GOverMediaButton: View {
     }
 }
 
+/// The accented "+" of a section header: a disc on glass, a rounded square when controls are flat.
+public struct GAddButton: View {
+    let title: String
+    let action: () -> Void
+    @Environment(\.gControlFace) private var face
+
+    public init(_ title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(GColor.accent, in: face == .flat ? AnyShape(RoundedRectangle(cornerRadius: GRadius.row, style: .continuous)) : AnyShape(Circle()))
+                .frame(width: 34, height: 34).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .help(title)
+    }
+}
+
 struct GDismissButton: View {
     let title: String
     let size: CGFloat
@@ -67,7 +91,7 @@ public struct GComposerFace: View {
     public var body: some View {
         Image(systemName: symbol).font(.system(size: glyph, weight: .semibold)).foregroundStyle(tint)
             .frame(width: size, height: size)
-            .gLiquidGlass(in: Circle(), keepGlass: true)
+            .gControlGlass(in: Circle())
     }
 }
 
@@ -134,7 +158,7 @@ public struct GGlassDiscStyle: ButtonStyle {
             .foregroundStyle(.gInk)
             .frame(width: size, height: size)
             .contentShape(Circle())
-            .gLiquidGlass(in: Circle(), keepGlass: true)
+            .gControlGlass(in: Circle())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

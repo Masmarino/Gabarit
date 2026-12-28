@@ -7,6 +7,7 @@ public struct GSendButton: View {
     let size: CGFloat
     let color: Color
     let action: () -> Void
+    @Environment(\.gControlFace) private var face
 
     public init(_ title: String, symbol: String = "arrow.up", size: CGFloat = 44, color: Color = GColor.accent, action: @escaping () -> Void) {
         self.title = title
@@ -20,16 +21,29 @@ public struct GSendButton: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
                 .frame(width: size, height: size)
-                .gOwnGround(Circle(), color: color)
+                .modifier(GSendGround(face: face, color: color))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
     }
 }
 
+private struct GSendGround: ViewModifier {
+    let face: GControlFace
+    let color: Color
+
+    func body(content: Content) -> some View {
+        switch face {
+        case .glass: content.gOwnGround(Circle(), color: color)
+        case .flat: content.gLiquidControl(prominent: .accent)
+        }
+    }
+}
+
 public struct GRecordDisc: View {
     let isRecording: Bool
     let size: CGFloat
+    @Environment(\.gControlFace) private var face
 
     public init(isRecording: Bool, size: CGFloat = 44) {
         self.isRecording = isRecording
@@ -38,13 +52,20 @@ public struct GRecordDisc: View {
 
     public var body: some View {
         Image(systemName: isRecording ? "stop.fill" : "mic").font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(isRecording ? AnyShapeStyle(Color.white) : AnyShapeStyle(.gInk))
+            .foregroundStyle(ink)
             .frame(width: size, height: size)
-            .background { if isRecording { Circle().fill(Color.red) } }
-            .gLiquidGlass(in: Circle(), interactive: false, keepGlass: true)
+            .background { if isRecording, face == .glass { Circle().fill(Color.red) } }
+            .gControlGlass(in: Circle(), interactive: false, prominent: isRecording ? .danger : .ink)
             .scaleEffect(isRecording ? 1.12 : 1)
             .animation(.spring(response: 0.3), value: isRecording)
             .contentShape(Circle())
+    }
+
+    private var ink: AnyShapeStyle {
+        switch face {
+        case .glass: isRecording ? AnyShapeStyle(Color.white) : AnyShapeStyle(.gInk)
+        case .flat: AnyShapeStyle(GOnProminent(isRecording ? .danger : .ink))
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import SwiftUI
 public struct GButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.gPointerPreview) private var preview
+    @Environment(\.gControlFace) private var controlFace
     public var variant: GButtonVariant
     public var compact: Bool
 
@@ -25,12 +26,14 @@ public struct GButtonStyle: ButtonStyle {
             .foregroundStyle(foreground(configuration.role))
             .padding(.horizontal, compact ? 14 : 18)
             .frame(minHeight: height)
-            .modifier(GGlassControl(shape: Capsule(), prominent: prominent, hovering: hovering, pressed: pressed))
-            .modifier(GDestructiveWash(active: configuration.role == .destructive && prominent == nil, hovering: hovering, pressed: pressed))
+            .modifier(GButtonGround(face: controlFace, prominent: prominent, hovering: hovering, pressed: pressed))
+            .modifier(GDestructiveWash(shape: shape, active: configuration.role == .destructive && prominent == nil, hovering: hovering, pressed: pressed))
             .opacity(isEnabled ? 1 : GOpacity.disabled)
-            .contentShape(Capsule())
+            .contentShape(shape)
             .gTouchTarget(height: height)
     }
+
+    private var shape: AnyShape { controlFace == .flat ? AnyShape(GControlShape()) : AnyShape(Capsule()) }
 
     private var height: CGFloat { compact ? GControlMetrics.button : GControlMetrics.large }
 
@@ -63,7 +66,22 @@ struct GDestructiveInk: ShapeStyle {
     }
 }
 
+private struct GButtonGround: ViewModifier {
+    let face: GControlFace
+    let prominent: GProminentTint?
+    let hovering: Bool
+    let pressed: Bool
+
+    func body(content: Content) -> some View {
+        switch face {
+        case .glass: content.modifier(GGlassControl(shape: Capsule(), prominent: prominent, hovering: hovering, pressed: pressed))
+        case .flat: content.gLiquidControl(prominent: prominent, hovering: hovering, pressed: pressed)
+        }
+    }
+}
+
 private struct GDestructiveWash: ViewModifier {
+    let shape: AnyShape
     let active: Bool
     let hovering: Bool
     let pressed: Bool
@@ -71,7 +89,7 @@ private struct GDestructiveWash: ViewModifier {
 
     func body(content: Content) -> some View {
         if active, ground.mode == .dark {
-            content.background { Capsule().fill(Color(GPaletteValues.red400).opacity(0.3)).allowsHitTesting(false) }
+            content.background { shape.fill(Color(GPaletteValues.red400).opacity(0.3)).allowsHitTesting(false) }
         } else {
             content
         }

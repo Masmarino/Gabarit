@@ -9,6 +9,7 @@ public struct GConversationRow<Photo: View, Extract: View, Trailing: View>: View
     let photo: Photo
     let extract: Extract
     let trailing: Trailing
+    @Environment(\.gControlFace) private var face
 
     public init(_ title: String, when: String?, isUnread: Bool = false, muted: String? = nil, @ViewBuilder photo: () -> Photo,
                 @ViewBuilder extract: () -> Extract, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
@@ -23,7 +24,7 @@ public struct GConversationRow<Photo: View, Extract: View, Trailing: View>: View
 
     public var body: some View {
         HStack(spacing: 12) {
-            photo.frame(width: 48, height: 48)
+            photo.frame(width: face.rowPhoto, height: face.rowPhoto)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(title)
