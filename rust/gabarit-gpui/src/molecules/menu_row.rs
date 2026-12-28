@@ -10,7 +10,7 @@ use crate::button::ClickHandler;
 use crate::foundations::form_metrics as metrics;
 use crate::keyboard::GReachable;
 use crate::theme::{ActiveTheme, GTextExt};
-use crate::tokens::{radius, text};
+use crate::tokens::{opacity, radius, text};
 
 const GROUP: &str = "g-menu-row";
 
@@ -21,6 +21,7 @@ pub struct GMenuRow {
     icon: Option<&'static str>,
     value: Option<SharedString>,
     content: Option<AnyElement>,
+    disabled: bool,
     on_click: Option<ClickHandler>,
 }
 
@@ -32,6 +33,7 @@ impl GMenuRow {
             icon: None,
             value: None,
             content: None,
+            disabled: false,
             on_click: None,
         }
     }
@@ -51,6 +53,11 @@ impl GMenuRow {
         self
     }
 
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
     pub fn on_click(
         mut self,
         handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
@@ -63,6 +70,7 @@ impl GMenuRow {
 impl RenderOnce for GMenuRow {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.theme().colors;
+        let active = !self.disabled;
         let content = self.content.unwrap_or_else(|| {
             div()
                 .flex()
@@ -85,7 +93,10 @@ impl RenderOnce for GMenuRow {
             .group(GROUP)
             .role(Role::Button)
             .aria_label(self.title)
-            .reachable(cx)
+            .when(active, |this| {
+                this.reachable(cx).cursor(CursorStyle::PointingHand)
+            })
+            .when(!active, |this| this.opacity(opacity::DISABLED))
             .relative()
             .flex()
             .w_full()
@@ -96,8 +107,7 @@ impl RenderOnce for GMenuRow {
             .py(px(8.))
             .min_h(px(metrics::ROW_HEIGHT))
             .rounded(px(radius::ROW))
-            .cursor(CursorStyle::PointingHand)
-            .when_some(self.on_click, |this, handler| {
+            .when_some(self.on_click.filter(|_| active), |this, handler| {
                 this.on_click(move |event, window, cx| handler(event, window, cx))
             })
             .child(
@@ -110,7 +120,9 @@ impl RenderOnce for GMenuRow {
                     .rounded(px(radius::ROW))
                     .bg(colors.row_hover)
                     .opacity(0.)
-                    .group_hover(GROUP, |style| style.opacity(1.)),
+                    .when(active, |this| {
+                        this.group_hover(GROUP, |style| style.opacity(1.))
+                    }),
             )
             .child(div().relative().flex_1().min_w_0().child(content))
             .children(self.value.map(|value| {

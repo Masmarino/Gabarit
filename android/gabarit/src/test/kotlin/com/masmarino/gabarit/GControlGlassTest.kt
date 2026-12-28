@@ -2,6 +2,7 @@ package com.masmarino.gabarit
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,6 +19,13 @@ class GControlGlassTest {
                 assertTrue("${ground.name} $name: $worst", worst >= GGlassValues.textMinimum)
             }
         }
+    }
+
+    @Test fun chosenControlsAreWhiteOnTheLightGround() {
+        val light = GGrounds.all.first { it.mode == GGroundMode.LIGHT && it.accent == null }
+        val liquid = gToneOf(light).liquid
+        val tint = gProminent(light.chosenAccent(GLightColors.accent, GLightColors.accentText, liquid))
+        assertEquals(Color.White, light.inkOnTint(tint, liquid))
     }
 
     @Test fun accentHoldsOnItsGround() {

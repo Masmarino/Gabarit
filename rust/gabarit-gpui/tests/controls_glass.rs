@@ -148,17 +148,20 @@ fn the_press_lights_gabarits_grounds(cx: &mut TestAppContext) {
 fn the_tinted_glass_prefers_the_accent(cx: &mut TestAppContext) {
     check(cx, |name, cx| {
         let colors = cx.theme().colors;
-        let (material, _) = accent_glass(cx);
+        let (material, text) = accent_glass(cx);
         let GMaterial::Tinted { tint } = material else {
             panic!("a tinted glass")
         };
         let dark = cx.theme().ground.mode == tokens::GGroundMode::Dark;
-        let expected = if dark || name == "light" || cx.theme().accent.is_some() {
+        let expected = if dark || cx.theme().accent.is_some() {
             colors.accent
         } else {
             colors.accent_text
         };
         assert_eq!(rgb(tint), rgb(expected), "{name}");
+        if name == "light" {
+            assert_eq!(text, gpui::white(), "{name}: the text on the accent");
+        }
     });
 }
 

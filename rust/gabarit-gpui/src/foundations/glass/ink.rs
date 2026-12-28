@@ -110,31 +110,28 @@ pub fn hover_edge(cx: &App) -> Hsla {
     alpha(cx.theme().colors.ink, HOVER_EDGE)
 }
 
-fn prominent_ink(tint: Hsla, cx: &App) -> (Hsla, f64) {
+fn worst_contrast(text: Hsla, tint: Hsla, cx: &App) -> f64 {
     let tint = rgb(tint);
-    let fills: Vec<Rgb> = worst_glasses(1., cx)
+    worst_glasses(1., cx)
         .into_iter()
         .map(|glass| laid(tint, glass::CONTROL_PROMINENT as f64, glass))
-        .collect();
-    [gpui::white(), hsla(palette::GRAPHITE_1000)]
-        .into_iter()
-        .map(|text| {
-            let worst = fills
-                .iter()
-                .map(|fill| contrast(rgb(text), *fill))
-                .fold(f64::INFINITY, f64::min);
-            (text, worst)
-        })
-        .max_by(|a, b| a.1.total_cmp(&b.1))
-        .expect("two candidates")
+        .map(|fill| contrast(rgb(text), fill))
+        .fold(f64::INFINITY, f64::min)
 }
 
 fn tinted_glass(tint: Hsla, darker: Option<Hsla>, cx: &App) -> (GMaterial, Hsla) {
-    let (text, worst) = prominent_ink(tint, cx);
-    match darker {
-        Some(darker) if worst < TEXT_MINIMUM => tinted_glass(darker, None, cx),
-        _ => (GMaterial::tinted(tint), text),
+    let white = gpui::white();
+    let dark = hsla(palette::GRAPHITE_1000);
+    let holds_white = |tint: &Hsla| worst_contrast(white, *tint, cx) >= TEXT_MINIMUM;
+    if let Some(tint) = [Some(tint), darker].into_iter().flatten().find(holds_white) {
+        return (GMaterial::tinted(tint), white);
     }
+    let text = if worst_contrast(white, tint, cx) > worst_contrast(dark, tint, cx) {
+        white
+    } else {
+        dark
+    };
+    (GMaterial::tinted(tint), text)
 }
 
 pub fn accent_glass(cx: &App) -> (GMaterial, Hsla) {

@@ -25,7 +25,7 @@ fun GChip(title: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(GRadius.pill)
     val interaction = remember { MutableInteractionSource() }
     val pressed = interaction.gPressed()
-    val tint = gProminent(colors.accent)
+    val tint = gProminent(gChosenAccent())
     Box(
         Modifier.heightIn(min = GControlMetrics.compact)
             .gControlGlass(shape, pressed, if (selected) tint else Color.Transparent, thin = !selected).clip(shape)

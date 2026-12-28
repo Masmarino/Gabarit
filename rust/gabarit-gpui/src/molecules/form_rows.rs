@@ -129,35 +129,50 @@ impl RenderOnce for GFormRowButton {
                 .child(gpui::Text::new_inaccessible(title.clone()))
         };
         let row = div()
-            .id(self.id)
-            .group(ROW)
-            .relative()
             .flex()
             .items_center()
             .w_full()
-            .min_h(px(metrics::ROW_HEIGHT))
-            .px(px(16.))
+            .min_h(px(metrics::ROW_HEIGHT));
+        let button = div()
+            .id(self.id)
+            .group(ROW)
+            .relative()
             .rounded(px(radius::ROW))
             .role(Role::Button)
             .aria_label(self.title)
-            .when(!active, |this| this.opacity(opacity::DISABLED));
-        let row = match purpose.filter(|_| active) {
-            Some(purpose) => {
-                let (cover, ink) = purpose.cover(ROW, px(radius::ROW), lit, cx);
-                row.justify_end().child(
-                    div().relative().child(label(foreground)).child(
+            .when(!active, |this| this.opacity(opacity::DISABLED))
+            .when(follows, |this| {
+                this.reachable(cx)
+                    .cursor(CursorStyle::PointingHand)
+                    .when_some(self.on_click, |this, handler| {
+                        this.on_click(move |event, window, cx| handler(event, window, cx))
+                    })
+            });
+        if let Some(purpose) = purpose {
+            let cover = active.then(|| purpose.cover(ROW, px(radius::ROW), lit, cx));
+            return row.px(px(16.)).justify_end().child(
+                button
+                    .mx(px(-8.))
+                    .px(px(8.))
+                    .py(px(5.))
+                    .child(label(foreground))
+                    .children(cover.map(|(cover, ink)| {
                         div()
                             .absolute()
-                            .top(px(-5.))
-                            .bottom(px(-5.))
-                            .left(px(-8.))
-                            .right(px(-8.))
-                            .child(cover.px(px(8.)).child(label(ink))),
-                    ),
-                )
-            }
-            None => row
-                .when(purpose.is_some(), |this| this.justify_end())
+                            .top_0()
+                            .left_0()
+                            .size_full()
+                            .child(cover.px(px(8.)).child(label(ink)))
+                    })),
+            );
+        }
+        row.child(
+            button
+                .flex()
+                .items_center()
+                .w_full()
+                .min_h(px(metrics::ROW_HEIGHT))
+                .px(px(16.))
                 .child(
                     div()
                         .absolute()
@@ -179,14 +194,7 @@ impl RenderOnce for GFormRowButton {
                             this.opacity(0.6)
                         }),
                 ),
-        };
-        row.when(follows, |this| {
-            this.reachable(cx)
-                .cursor(CursorStyle::PointingHand)
-                .when_some(self.on_click, |this, handler| {
-                    this.on_click(move |event, window, cx| handler(event, window, cx))
-                })
-        })
+        )
     }
 }
 
