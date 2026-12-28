@@ -35,7 +35,7 @@ mod on_linux {
             return content;
         };
         window.set_client_inset(SHADOW);
-        let corners = super::window_corners(window);
+        let corners = crate::title_bar::window_corners(window);
         window.set_client_corner_radii(corners);
         let last = window.use_keyed_state("g-window-edge", cx, |_, _| None::<ResizeEdge>);
         div()
