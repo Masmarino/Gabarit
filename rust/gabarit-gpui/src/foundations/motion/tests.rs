@@ -37,8 +37,14 @@ fn less_motion_is_a_short_fade() {
 fn a_motion_starts_at_nothing_and_stops_once_done() {
     for (motion, leaving) in [(GMotion::present(), false), (GMotion::rise(10.), true)] {
         assert_eq!(motion.progress(Duration::ZERO, false, leaving), (0., true));
-        assert_eq!(motion.progress(Duration::from_secs(3), false, leaving), (1., false));
+        assert_eq!(
+            motion.progress(Duration::from_secs(3), false, leaving),
+            (1., false)
+        );
     }
     let late = GMotion::fade().delay(Duration::from_millis(80));
-    assert_eq!(late.progress(Duration::from_millis(40), false, false), (0., true));
+    assert_eq!(
+        late.progress(Duration::from_millis(40), false, false),
+        (0., true)
+    );
 }

@@ -128,10 +128,10 @@ impl RenderOnce for GFormSection {
             } else {
                 card(shape, cx)
             };
-            let mut card = card
-                .flex()
-                .flex_col()
-                .when(!self.separated, |this| this.gap(px(2.)).py(px(2.)));
+            let mut card = card.flex().flex_col().when(!self.separated, |this| {
+                this.gap(px(2.))
+                    .py(px(metrics::ROW_INSET - metrics::ROW_GAP))
+            });
             for (index, row) in self.rows.into_iter().enumerate() {
                 if index > 0 && self.separated {
                     card = card.child(div().pl(px(16.)).child(div().h(px(1.)).bg(colors.hairline)));
