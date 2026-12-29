@@ -92,6 +92,7 @@ public struct GComposerFace: View {
         Image(systemName: symbol).font(.system(size: glyph, weight: .semibold)).foregroundStyle(tint)
             .frame(width: size, height: size)
             .gControlGlass(in: Circle())
+            .modifier(GFlatGround())
     }
 }
 

@@ -32,7 +32,9 @@ import kotlinx.coroutines.flow.merge
 /** A bar of tools above the keyboard, on glass, that scrolls sideways. */
 @Composable
 fun GToolbar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).gGlassCard(RoundedCornerShape(12.dp)).horizontalScroll(rememberScrollState())
+    // On a phone, a capsule of liquid glass like the buttons around it; a card elsewhere.
+    val ground = if (gRealGlass()) Modifier.gLiquidGlass(CircleShape, keepGlass = true).clip(CircleShape) else Modifier.gGlassCard(RoundedCornerShape(12.dp))
+    Row(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).then(ground).horizontalScroll(rememberScrollState())
         .padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp), content = content)
 }
 

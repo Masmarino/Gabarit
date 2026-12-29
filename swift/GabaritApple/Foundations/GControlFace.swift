@@ -25,10 +25,20 @@ public extension View {
     /// The ground of a message field: it keeps its corners when the text grows.
     func gComposerField(height: CGFloat) -> some View {
         gControlGlass(in: RoundedRectangle(cornerRadius: height / 2, style: .continuous), interactive: false)
+            .modifier(GFlatGround())
     }
 
     internal func gControlGlass<S: Shape>(in shape: S, interactive: Bool = true, prominent: GProminentTint? = nil) -> some View {
         modifier(GControlGlass(shape: shape, interactive: interactive, prominent: prominent))
+    }
+}
+
+/// A control that floats over a list: flat, it lets the messages show through, so it gets an opaque ground of its own.
+internal struct GFlatGround: ViewModifier {
+    @Environment(\.gControlFace) private var face
+
+    func body(content: Content) -> some View {
+        content.background { if face == .flat { GControlShape().fill(GColor.surfaceOpaque) } }
     }
 }
 

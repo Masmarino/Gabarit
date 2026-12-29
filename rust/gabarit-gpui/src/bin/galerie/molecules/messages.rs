@@ -72,6 +72,12 @@ fn floating_pill_page(_: &mut Window, _: &mut App) -> Variants {
         "Over a list",
         GFloatingPill::new("new", "3 new messages").icon("arrow-down"),
     )
+    .with(
+        "Compact",
+        GFloatingPill::new("latest", "3 new messages")
+            .compact(true)
+            .compact_label("Latest message"),
+    )
 }
 
 fn gate_page(_: &mut Window, cx: &mut App) -> Variants {

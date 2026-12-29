@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,7 +50,8 @@ import kotlin.math.roundToInt
 @Composable
 fun <T> GSegmentedControl(options: List<T>, selection: T, title: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     val colors = G.colors
-    val shape = RoundedCornerShape(GRadius.pill)
+    // On a phone, a capsule like the buttons around it; the shape of the flat controls elsewhere.
+    val shape: Shape = if (gRealGlass()) CircleShape else RoundedCornerShape(GRadius.pill)
     val still = gReduceMotion()
     val places = remember { mutableStateMapOf<Int, SegmentPlace>() }
     val current = options.indexOf(selection).coerceAtLeast(0)

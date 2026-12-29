@@ -217,6 +217,7 @@ class MoleculesGalleryTest : Gallery() {
         GSuggestion("Dentist", "Tomorrow at 10:00", "calendar", false, {}, "Dismiss", {}, warning = "Another event is at 10:00")
         GSuggestion("Dentist", "Added", "calendar", true, {}, "Dismiss", {}, undoTitle = "Undo")
         Box(Modifier.fillMaxWidth().height(60.dp)) { GFloatingPill("New messages", "arrow.down", true) {} }
+        Box(Modifier.fillMaxWidth().height(60.dp)) { GFloatingPill("New messages", "arrow.down", true, compact = true, compactTitle = "Latest message") {} }
     }
 
     @Test fun empty() = drawColumn("molecules-empty") {

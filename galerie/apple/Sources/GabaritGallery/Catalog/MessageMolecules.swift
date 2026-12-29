@@ -34,7 +34,12 @@ extension GalleryEntry {
             GFileRow(name: "Report.pdf", detail: "Sending…", symbol: "doc.fill", ink: .white, ground: .indigo, isLoading: true).foregroundStyle(.gInk)
         },
         GalleryEntry("GAttachmentRow", .molecules) { GAttachmentRow("Report.pdf", detail: "2 MB", symbol: "doc", ink: .indigo) },
-        GalleryEntry("GFloatingPill", .molecules) { GFloatingPill("New messages", symbol: "arrow.down") {} },
+        GalleryEntry("GFloatingPill", .molecules) {
+            HStack {
+                GFloatingPill("New messages", symbol: "arrow.down") {}
+                GFloatingPill("New messages", symbol: "arrow.down", isCompact: true, compactTitle: "Latest message") {}
+            }
+        },
         GalleryEntry("gMapCard", .molecules, others: ["gMapPin"]) {
             Samples.picture.resizable().frame(width: 260, height: 150).gMapCard().overlay { Samples.avatar("Alice", size: 40).gMapPin() }
         },

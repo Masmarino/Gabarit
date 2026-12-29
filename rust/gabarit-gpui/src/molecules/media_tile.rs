@@ -18,6 +18,8 @@ pub struct GMediaTile {
     empty: Option<&'static str>,
     play: bool,
     caption: Option<SharedString>,
+    hidden: bool,
+    hidden_label: Option<SharedString>,
 }
 
 impl GMediaTile {
@@ -31,6 +33,8 @@ impl GMediaTile {
             empty: Some("image"),
             play: false,
             caption: None,
+            hidden: false,
+            hidden_label: None,
         }
     }
 
@@ -59,6 +63,13 @@ impl GMediaTile {
         self
     }
 
+    /// Its place and its shades without its picture, until the person asks to see it; `label` in the middle.
+    pub fn hidden(mut self, label: Option<SharedString>) -> Self {
+        self.hidden = true;
+        self.hidden_label = label;
+        self
+    }
+
     pub fn image(mut self, source: Option<impl Into<ImageSource>>) -> Self {
         self.images.extend(source.map(Into::into));
         self
@@ -69,10 +80,11 @@ impl RenderOnce for GMediaTile {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.theme().colors;
         let (from, to) = self.shades.unwrap_or((colors.track, colors.track));
-        let nothing = self.images.is_empty();
+        let nothing = self.images.is_empty() && !self.hidden;
         // GPUI clips a child to a rectangle only.
         let radius = px(self.radius);
-        let images = self.images.into_iter().map(move |source| {
+        let shown = if self.hidden { Vec::new() } else { self.images };
+        let images = shown.into_iter().map(move |source| {
             img(source)
                 .absolute()
                 .top_0()
@@ -101,7 +113,25 @@ impl RenderOnce for GMediaTile {
                     .filter(|_| nothing)
                     .map(|name| icon(name, px(28.), white(0.7))),
             )
-            .when(self.play, |tile| {
+            .children(self.hidden_label.map(|label| {
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(7.))
+                    .px(px(12.))
+                    .py(px(6.))
+                    .rounded_full()
+                    .bg(black(0.45))
+                    .child(icon("eye-slash", px(16.), white(1.)))
+                    .child(
+                        div()
+                            .g_text(text::CALLOUT)
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .text_color(white(1.))
+                            .child(label),
+                    )
+            }))
+            .when(self.play && !self.hidden, |tile| {
                 tile.child(
                     div()
                         .flex()
@@ -115,7 +145,7 @@ impl RenderOnce for GMediaTile {
                         .child(icon("play-fill", px(20.), white(1.))),
                 )
             })
-            .children(self.caption.map(|caption| {
+            .children(self.caption.filter(|_| !self.hidden).map(|caption| {
                 div()
                     .absolute()
                     .bottom(px(8.))

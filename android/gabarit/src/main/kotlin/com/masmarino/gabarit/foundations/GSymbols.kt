@@ -74,6 +74,7 @@ object GSymbols {
         "checkmark.seal" to '\uE606',
         "checkmark.shield" to '\uE40C',
         "chevron.down" to '\uE136',
+        "chevron.down.2" to '\uE126',
         "chevron.left" to '\uE138',
         "chevron.left.forwardslash.chevron.right" to '\uE1BC',
         "chevron.right" to '\uE13A',

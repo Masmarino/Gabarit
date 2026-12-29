@@ -26,6 +26,10 @@ struct GLensSegments<Value: Hashable>: View {
     var fill = false
     @Namespace private var lens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.gControlFace) private var face
+
+    /// On a phone, a capsule like the buttons around it; on a tablet and a computer, the shape of their controls.
+    private var shape: AnyShape { face == .glass ? AnyShape(Capsule()) : AnyShape(GControlShape()) }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -42,10 +46,10 @@ struct GLensSegments<Value: Hashable>: View {
                             .background {
                                 if current {
                                     Color.clear
-                                        .gLiquidControl(hovering: hovering, pressed: pressed)
+                                        .gLiquidControl(in: shape, hovering: hovering, pressed: pressed)
                                         .matchedGeometryEffect(id: "lens", in: lens)
                                 } else if hovering {
-                                    GControlShape().fill(GColor.hover)
+                                    shape.fill(GColor.hover)
                                 }
                             }
                             .contentShape(Capsule())
@@ -57,7 +61,7 @@ struct GLensSegments<Value: Hashable>: View {
             }
         }
         .padding(2)
-        .gLiquidGlass(interactive: false, thin: true)
+        .gLiquidGlass(in: shape, interactive: false, thin: true)
         .fixedSize(horizontal: !fill, vertical: true)
         .gDimmedWhenDisabled()
         .accessibilityElement(children: .contain)
