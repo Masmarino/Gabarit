@@ -1934,7 +1934,7 @@ dependencies = [
 
 [[package]]
 name = "gabarit-gpui"
-version = "1.0.8"
+version = "1.0.9"
 dependencies = [
  "env_logger",
  "gpui-pre",
