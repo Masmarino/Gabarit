@@ -268,6 +268,8 @@ object GSymbols {
         "rectangle.portrait.and.arrow.forward" to '\uE428',
         "rectangle.portrait.and.arrow.right" to '\uE42A',
         "rectangle.split.3x1" to '\uE546',
+        "repeat" to '\uE3F6',
+        "repeat.1" to '\uE3F8',
         "safari" to '\uE1C8',
         "scale.3d" to '\uE1DA',
         "scope" to '\uE1D6',

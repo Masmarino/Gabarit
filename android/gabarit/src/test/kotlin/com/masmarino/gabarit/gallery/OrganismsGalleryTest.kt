@@ -34,6 +34,21 @@ class OrganismsGalleryTest : Gallery() {
             GTab("spaces", "Spaces", "square.grid.2x2", 120)), "messages", {})
     }
 
+    @Test fun player() = drawColumn("organisms-player") {
+        val words = GPlayerWords("Open the player", "Play", "Pause", "Previous", "Next")
+        GMediaHeader("Night drive", detail = "Various artists · 2026", glow = G.colors.info, actions = {
+            GButton("Play", {}, Modifier.weight(1f), GButtonVariant.Primary, icon = "play.fill")
+            GButton("Shuffle", {}, Modifier.weight(1f), icon = "shuffle")
+        }) { GCover(it, symbol = "square.stack") }
+        GMiniPlayer("Low tide", "Harbour Lights", true, words, {}, {}, {}) { GCover(it) }
+        Column(Modifier.fillMaxWidth().gMediaGround(listOf(G.colors.info, G.colors.accent, G.colors.success)).padding(16.dp)) {
+            GScrubber(80f, {}, 0f..222f, "Position", "1:20 of 3:42")
+            GPlayerControls(true, words, {}, {}, {}, start = { GMediaToggle("shuffle", "Shuffle", true, "On", {}) },
+                end = { GMediaToggle("repeat.1", "Repeat", false, "Off", {}) })
+            GMediaChip("moon.zzz", "Sleep timer", true, text = "14:59") {}
+        }
+    }
+
     @Test fun form() = draw("organisms-form", padding = 0.dp) {
         GLazyForm {
             gFormSection("Messages", "Muted conversations never ring.") {

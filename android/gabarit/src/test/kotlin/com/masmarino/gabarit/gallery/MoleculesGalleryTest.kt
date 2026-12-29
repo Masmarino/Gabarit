@@ -47,6 +47,18 @@ class MoleculesGalleryTest : Gallery() {
         GNumberedLine("1", "Open the settings.")
     }
 
+    @Test fun records() = drawColumn("molecules-records", gap = 4.dp) {
+        GGroupTitle("Recently played")
+        Line(12.dp) {
+            GCoverTile("Night drive", 140.dp, detail = "Various artists", onClick = {}) { GCover(it, symbol = "square.stack") }
+            GCoverTile("Picked for you this week", 180.dp, detail = "Playlist", large = true, onClick = {}) { GCover(it, symbol = "music.note.list") }
+        }
+        GCoverRow("Harbour Lights", detail = "Playlist", onClick = {}) { GCover(it, round = true, symbol = "music.mic") }
+        Box { GMediaRow("Low tide", detail = "Harbour Lights", duration = "3:42", onClick = {}) { GCover(it) }; GRankDisc(1) }
+        GMediaRow("Slow ferry", detail = "Harbour Lights", duration = "4:05", playing = "Playing", onClick = {}) { GCover(it) }
+        GMediaRow("Breakwater", number = 3, duration = "2:58", onClick = {})
+    }
+
     @Test fun choices() = drawColumn("molecules-choices") {
         GPicker("Appearance", listOf("System", "Light"), "Light", { it }, {})
         GPicker("Size", listOf("Small", "Medium", "Large"), "Medium", { it }, {}, style = GPickerStyle.Chips)
