@@ -39,9 +39,9 @@ import androidx.compose.ui.unit.dp
 fun GSearchLink(prompt: String, modifier: Modifier = Modifier, floating: Boolean = false, backdrop: GBackdrop? = null, onClick: () -> Unit) {
     val colors = G.colors
     val shape = if (floating) CircleShape else RoundedCornerShape(GRadius.lg)
-    Row(modifier.fillMaxWidth().height(40.dp)
-        .then(if (floating) Modifier.gLiquidGlass(shape, backdrop, shadow = false) else Modifier.background(colors.surface, shape).border(1.dp, colors.hairline, shape))
-        .clip(shape).clickable(role = Role.Button, onClickLabel = prompt, onClick = onClick).padding(horizontal = 12.dp),
+    Row(modifier.fillMaxWidth().height(if (floating) 44.dp else 40.dp)
+        .then(if (floating) Modifier.gLiquidGlass(shape, backdrop, shadow = false, keepGlass = true) else Modifier.background(colors.surface, shape).border(1.dp, colors.hairline, shape))
+        .clip(shape).clickable(role = Role.Button, onClickLabel = prompt, onClick = onClick).padding(horizontal = if (floating) 16.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         GIcon("magnifyingglass", null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
         Text(prompt, style = G.type.body, color = colors.textDiscret, maxLines = 1, overflow = TextOverflow.Ellipsis)
