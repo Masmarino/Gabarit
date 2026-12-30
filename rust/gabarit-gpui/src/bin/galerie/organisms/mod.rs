@@ -8,6 +8,7 @@ mod media;
 mod navigation;
 mod panels;
 mod people;
+mod weather;
 
 pub use lists::long_list_page;
 
@@ -24,4 +25,5 @@ pub const GROUPS: &[&[Entry]] = &[
     navigation::ENTRIES,
     panels::ENTRIES,
     people::ENTRIES,
+    weather::ENTRIES,
 ];

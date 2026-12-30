@@ -30,4 +30,5 @@ pub mod sheet;
 pub mod soundboard;
 pub mod story_viewer;
 pub mod toast;
+pub mod weather;
 pub mod window_header;

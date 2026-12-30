@@ -188,6 +188,31 @@ extension GalleryEntry {
             }
             Variant("The stage") { GVoiceStage { Text("A shared screen").foregroundStyle(.white) }.frame(height: 160) }
         },
+        GalleryEntry("GDayCurve", .organisms, others: ["GTemperature", "GDayCourse"]) {
+            Variant("Now, with rain") { dayCurve(now: 700, rain: (0..<24).map { $0 > 16 ? 0.7 : 0 }) }
+            Variant("Compared") { dayCurve(behind: day.map { $0 - 1.5 }) }
+        },
+        GalleryEntry("GWeekBars", .organisms, others: ["GWeatherSymbol"]) {
+            Variant("One chosen: click") {
+                Live(1) { selected in
+                    GWeekBars([
+                        .init("Mon", spoken: "Monday, 4 to 11", low: 4, high: 11, symbol: "sun.max.fill"),
+                        .init("Tue", spoken: "Tuesday, 7 to 10", low: 7, high: 10, symbol: "cloud.rain.fill"),
+                        .init("Wed", spoken: "Wednesday, 12 to 21", low: 12, high: 21, symbol: "cloud.sun.fill"),
+                        .init("Thu", spoken: "Thursday, -3 to 2", low: -3, high: 2, symbol: "cloud.snow.fill"),
+                    ], selected: selected)
+                    .frame(width: 320)
+                }
+            }
+        },
+        GalleryEntry("GFigureRow", .organisms) {
+            Variant("Plain and chosen: click") {
+                Live(false) { chosen in
+                    GFigureRow("Wind", value: "14 km/h", note: "from the south", chosen: chosen.wrappedValue) { chosen.wrappedValue.toggle() }
+                        .frame(width: 320)
+                }
+            }
+        },
     ] }
 
     private static func header(isWide: Bool) -> some View {
@@ -196,6 +221,15 @@ extension GalleryEntry {
         } actions: {
             Button("Play", systemImage: "play.fill") {}.buttonStyle(GButtonStyle(variant: .primary))
         }
+    }
+
+    private static let day = (0..<24).map { 7 - 4 * cos(Double($0 - 3) * .pi / 12) }
+
+    private static func dayCurve(now: Double? = nil, behind: [Double]? = nil, rain: [Double] = []) -> some View {
+        GDayCurve("Temperature", values: day, in: 1...13, color: { GTemperature.color($0, dark: false) }, behind: behind, rain: rain,
+                  sunrise: .init(minute: 500, written: "08:20"), sunset: .init(minute: 1040, written: "17:20"), now: now,
+                  write: { "\(Int($0.rounded()))°" })
+            .frame(width: 520, height: 260)
     }
 
     private static func voiceTile(_ name: String, isSpeaking: Bool, sharing: String?) -> some View {

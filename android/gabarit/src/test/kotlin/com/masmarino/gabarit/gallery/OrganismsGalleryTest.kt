@@ -107,6 +107,19 @@ class OrganismsGalleryTest : Gallery() {
         }
     }
 
+    @Test fun weather() = drawColumn("organisms-weather", listOf(Light, Dark, Accessible)) {
+        val dark = G.isDark
+        val day = List(24) { 7 - 4 * kotlin.math.cos((it - 3) * Math.PI / 12).toFloat() }
+        GDayCurve("Temperature", day, 1f..13f, { gTemperatureColor(it, dark) }, { "${it.toInt()}°" }, Modifier.fillMaxWidth().height(260.dp),
+            behind = day.map { it - 1.5f }, rain = List(24) { if (it > 16) 0.7f else 0f }, sunrise = GDayMoment(500f, "08:20"),
+            sunset = GDayMoment(1040f, "17:20"), now = 700f)
+        GWeekBars(listOf(GWeekDay("Mon", "Monday, 4 to 11", 4f, 11f, "sun.max.fill"), GWeekDay("Tue", "Tuesday, 7 to 10", 7f, 10f, "cloud.rain.fill"),
+            GWeekDay("Wed", "Wednesday, 12 to 21", 12f, 21f, "cloud.sun.fill"), GWeekDay("Thu", "Thursday, -3 to 2", -3f, 2f, "cloud.snow.fill")), 1, {})
+        GFigureRow("Wind", "14 km/h", "from the south", true, {})
+        GFigureRow("Pressure", "1018 hPa", "falling", false, {})
+        GWeatherSymbol("cloud.bolt.rain.fill", "Storm", size = 40.dp, cloud = G.colors.textSecondary)
+    }
+
     @Test fun toast() = draw("organisms-toast") {
         val toasts = rememberGToastState()
         remember { toasts.show("Link copied", "link"); 0 }

@@ -36,7 +36,7 @@ pub use organisms::{
     conversation_row, dock, emoji_picker, floating_assistant, form, image_cropper, inset_list,
     invitation_card, long_list, mail_row, media_shelf, navigation_rail, page_band,
     participant_tile, photo_stack, plan, player, popover, profile_card, reactions, sheet,
-    soundboard, story_viewer, toast, window_header,
+    soundboard, story_viewer, toast, weather, window_header,
 };
 pub use pages::{reading_page, settings_page, sided_page, window_page};
 
@@ -191,6 +191,7 @@ pub use video_bar::GVideoBar;
 pub use voice_overlay::GVoiceOverlayRow;
 pub use volume::GVolumeSlider;
 pub use waveform::GWaveform;
+pub use weather::{GDayCurve, GFigureRow, GWeekBars, GWeekDay};
 pub use window::{GWindow, open_window, window_frame};
 pub use zoom::{GScaledText, GZoom, GZoomClock};
 
