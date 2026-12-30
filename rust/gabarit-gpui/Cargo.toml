@@ -1,6 +1,6 @@
 [package]
 name = "gabarit-gpui"
-version = "1.0.10"
+version = "1.0.11"
 edition = "2024"
 description = "Gabarit's components for GPUI (Zed's UI framework), from SkollN's design"
 license = "MIT"
