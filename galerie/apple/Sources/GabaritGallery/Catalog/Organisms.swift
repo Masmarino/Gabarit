@@ -188,29 +188,49 @@ extension GalleryEntry {
             }
             Variant("The stage") { GVoiceStage { Text("A shared screen").foregroundStyle(.white) }.frame(height: 160) }
         },
-        GalleryEntry("GDayCurve", .organisms, others: ["GTemperature", "GDayCourse"]) {
-            Variant("Now, with rain") { dayCurve(now: 700, rain: (0..<24).map { $0 > 16 ? 0.7 : 0 }) }
-            Variant("Compared") { dayCurve(behind: day.map { $0 - 1.5 }) }
-        },
-        GalleryEntry("GWeekBars", .organisms, others: ["GWeatherSymbol"]) {
+        GalleryEntry("GMomentCard", .organisms, others: ["GWeatherSymbol", "GWeatherTone"]) {
             Variant("One chosen: click") {
-                Live(1) { selected in
-                    GWeekBars([
-                        .init("Mon", spoken: "Monday, 4 to 11", low: 4, high: 11, symbol: "sun.max.fill"),
-                        .init("Tue", spoken: "Tuesday, 7 to 10", low: 7, high: 10, symbol: "cloud.rain.fill"),
-                        .init("Wed", spoken: "Wednesday, 12 to 21", low: 12, high: 21, symbol: "cloud.sun.fill"),
-                        .init("Thu", spoken: "Thursday, -3 to 2", low: -3, high: 2, symbol: "cloud.snow.fill"),
-                    ], selected: selected)
-                    .frame(width: 320)
+                Live(0) { chosen in
+                    HStack(spacing: 10) {
+                        moment("21°", "sun.max.fill", "Sunny", 0, chosen)
+                        moment("11°", "cloud.fill", "Overcast", 1, chosen)
+                        moment("9°", "cloud.rain.fill", "Rain until 8", 2, chosen)
+                        moment("2°", "moon.stars.fill", "Clear", 3, chosen)
+                    }
+                    .frame(width: 640)
                 }
             }
         },
-        GalleryEntry("GFigureRow", .organisms) {
-            Variant("Plain and chosen: click") {
-                Live(false) { chosen in
-                    GFigureRow("Wind", value: "14 km/h", note: "from the south", chosen: chosen.wrappedValue) { chosen.wrappedValue.toggle() }
-                        .frame(width: 320)
+        GalleryEntry("GForecastHours", .organisms) {
+            Variant("Now, then rain") {
+                GForecastHours([.init("Now", symbol: "cloud.fill", value: "11°", current: true), .init("15 h", symbol: "cloud.fill", value: "11°", rain: "30 %"),
+                                .init("16 h", symbol: "cloud.rain.fill", value: "10°", rain: "75 %")])
+                    .frame(width: 360)
+            }
+        },
+        GalleryEntry("GForecastRow", .organisms) {
+            Variant("Dry, then wet") {
+                VStack(spacing: 0) {
+                    GForecastRow("Thursday", date: "31 Dec", symbol: "sun.max.fill", note: "Sunny", high: "8°", low: "-7°")
+                    GForecastRow("Friday", date: "1 Jan", symbol: "cloud.rain.fill", note: "Rain, 8 mm", rain: "90 %", high: "13°", low: "7°")
                 }
+                .frame(width: 360)
+            }
+        },
+        GalleryEntry("GWeatherWidget", .organisms) {
+            Variant("Small, medium, large") {
+                HStack(alignment: .top, spacing: 16) {
+                    weatherWidget(.small, width: 158, height: 158)
+                    weatherWidget(.medium, width: 338, height: 158)
+                    weatherWidget(.large, width: 338, height: 354)
+                }
+            }
+        },
+        GalleryEntry("GWeatherFigures", .organisms) {
+            Variant("Two columns") {
+                GWeatherFigures([.init("Wind", icon: "wind", value: "14 km/h", note: "Gusts at 43"), .init("Humidity", icon: "drop", value: "72 %", note: "Pleasant"),
+                                 .init("UV", icon: "sun.max", value: "1", note: "Low")], columns: 2)
+                    .frame(width: 360)
             }
         },
     ] }
@@ -223,13 +243,23 @@ extension GalleryEntry {
         }
     }
 
-    private static let day = (0..<24).map { 7 - 4 * cos(Double($0 - 3) * .pi / 12) }
+    private static func weatherWidget(_ size: GWeatherWidget.Size, width: CGFloat, height: CGFloat) -> some View {
+        let date = Date(), symbols = ["cloud.rain.fill", "cloud.rain.fill", "cloud.fill", "cloud.moon.fill", "moon.stars.fill", "moon.stars.fill"]
+        let glance = GWeatherGlance(
+            place: "Paris",
+            hours: symbols.enumerated().map { .init(start: date.addingTimeInterval(Double($0) * 3600), temperature: 11 - $0, symbol: $1, rain: $0 < 2 ? 75 : 0,
+                                                    sky: "Raining.", next: "Clearing around 8.") },
+            days: ["Thursday", "Friday", "Saturday", "Sunday", "Monday"].enumerated().map {
+                .init(start: date.addingTimeInterval(Double($0 + 1) * 86_400), name: $1, symbol: "cloud.sun.fill", rain: $0 * 15, high: 10 + $0, low: 4 - $0)
+            })
+        return GWeatherWidget(glance, at: date, size: size, now: "Now", empty: "Open SkollN")
+            .padding(16)
+            .frame(width: width, height: height)
+            .background(GWeatherWidget.ground(glance, at: date), in: .rect(cornerRadius: 24, style: .continuous))
+    }
 
-    private static func dayCurve(now: Double? = nil, behind: [Double]? = nil, rain: [Double] = []) -> some View {
-        GDayCurve("Temperature", values: day, in: 1...13, color: { GTemperature.color($0, dark: false) }, behind: behind, rain: rain,
-                  sunrise: .init(minute: 500, written: "08:20"), sunset: .init(minute: 1040, written: "17:20"), now: now,
-                  write: { "\(Int($0.rounded()))°" })
-            .frame(width: 520, height: 260)
+    private static func moment(_ value: String, _ symbol: String, _ note: String, _ index: Int, _ chosen: Binding<Int>) -> some View {
+        GMomentCard("This evening", value: value, symbol: symbol, note: note, chosen: chosen.wrappedValue == index) { chosen.wrappedValue = index }
     }
 
     private static func voiceTile(_ name: String, isSpeaking: Bool, sharing: String?) -> some View {

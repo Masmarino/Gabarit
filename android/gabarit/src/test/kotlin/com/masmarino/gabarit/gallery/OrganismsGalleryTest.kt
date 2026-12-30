@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -108,16 +109,21 @@ class OrganismsGalleryTest : Gallery() {
     }
 
     @Test fun weather() = drawColumn("organisms-weather", listOf(Light, Dark, Accessible)) {
-        val dark = G.isDark
-        val day = List(24) { 7 - 4 * kotlin.math.cos((it - 3) * Math.PI / 12).toFloat() }
-        GDayCurve("Temperature", day, 1f..13f, { gTemperatureColor(it, dark) }, { "${it.toInt()}°" }, Modifier.fillMaxWidth().height(260.dp),
-            behind = day.map { it - 1.5f }, rain = List(24) { if (it > 16) 0.7f else 0f }, sunrise = GDayMoment(500f, "08:20"),
-            sunset = GDayMoment(1040f, "17:20"), now = 700f)
-        GWeekBars(listOf(GWeekDay("Mon", "Monday, 4 to 11", 4f, 11f, "sun.max.fill"), GWeekDay("Tue", "Tuesday, 7 to 10", 7f, 10f, "cloud.rain.fill"),
-            GWeekDay("Wed", "Wednesday, 12 to 21", 12f, 21f, "cloud.sun.fill"), GWeekDay("Thu", "Thursday, -3 to 2", -3f, 2f, "cloud.snow.fill")), 1, {})
-        GFigureRow("Wind", "14 km/h", "from the south", true, {})
-        GFigureRow("Pressure", "1018 hPa", "falling", false, {})
-        GWeatherSymbol("cloud.bolt.rain.fill", "Storm", size = 40.dp, cloud = G.colors.textSecondary)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GMomentCard("This evening", "9°", "cloud.rain.fill", "Rain until 8", true, {}, Modifier.weight(1f))
+            GMomentCard("Tonight", "2°", "moon.stars.fill", "Clear", false, {}, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GMomentCard("Morning", "21°", "cloud.sun.fill", "Bright spells", false, {}, Modifier.weight(1f))
+            GMomentCard("Afternoon", "11°", "cloud.fill", "Overcast", false, {}, Modifier.weight(1f))
+        }
+        GForecastHours(listOf(GForecastHour("Now", "cloud.fill", "11°", current = true), GForecastHour("15 h", "cloud.fill", "11°", "30 %"),
+            GForecastHour("16 h", "cloud.rain.fill", "10°", "75 %")))
+        GForecastRow("Thursday", "31 Dec", "sun.max.fill", "Sunny", "8°", "-7°", {})
+        GForecastRow("Friday", "1 Jan", "cloud.rain.fill", "Rain, 8 mm", "13°", "7°", {}, rain = "90 %")
+        GWeatherFigures(listOf(GWeatherFigure("wind", "Wind", "14 km/h", "Gusts at 43"), GWeatherFigure("drop", "Humidity", "72 %", "Pleasant"),
+            GWeatherFigure("sun.max", "UV", "1", "Low")), 2)
+        GWeatherSymbol("cloud.bolt.rain.fill", "Storm", size = 40.dp)
     }
 
     @Test fun toast() = draw("organisms-toast") {

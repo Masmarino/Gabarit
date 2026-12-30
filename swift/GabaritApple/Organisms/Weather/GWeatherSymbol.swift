@@ -1,4 +1,5 @@
 #if canImport(SwiftUI)
+import GabaritCommon
 import SwiftUI
 
 /// A weather symbol in its colours, with clouds that stay visible on a light ground.
@@ -16,9 +17,9 @@ public struct GWeatherSymbol: View {
     }
 
     private var colors: [Color] {
-        let cloud = Color(white: scheme == .dark ? 0.86 : 0.62)
-        let sun = Color(red: 1, green: 0.76, blue: 0.18), moon = Color(red: 0.56, green: 0.61, blue: 0.85)
-        let rain = Color(red: 0.35, green: 0.72, blue: 1)
+        let dark = scheme == .dark
+        let cloud = Color(GRGBA(hex: dark ? 0xA3AFC0 : 0x8B97A8)), rain = Color(GRGBA(hex: dark ? 0x5DB1FF : 0x3B8EE0))
+        let sun = Color(GRGBA(hex: 0xF5A623)), moon = Color(GRGBA(hex: 0x8F9BE0))
         return switch name {
         case "sun.max.fill": [sun]
         case "moon.stars.fill": [moon, sun]

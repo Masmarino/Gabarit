@@ -1,67 +1,98 @@
-mod curve;
-mod figure;
-mod week;
+mod days;
+mod figures;
+mod hours;
+mod moment;
+mod symbol;
 
-pub use curve::GDayCurve;
-pub use figure::GFigureRow;
-pub use week::{GWeekBars, GWeekDay};
+pub use days::GForecastRow;
+pub use figures::{GWeatherFigure, GWeatherFigures};
+pub use hours::{GForecastHour, GForecastHours};
+pub use moment::GMomentCard;
+pub use symbol::GWeatherSymbol;
 
-use gpui::Hsla;
+use gpui::{App, Hsla};
 
-use crate::theme::hsla;
+use crate::theme::{ActiveTheme, hsla};
 use crate::tokens::GRgba;
 
-/// On a light ground, then on a dark one: the light ones are darker, to stand out from the page.
-const TEMPERATURES: [(f32, u32, u32); 7] = [
-    (-10., 0x7466E8, 0x9A8CFF),
-    (0., 0x3F8FE8, 0x5AAEFF),
-    (8., 0x22A7D6, 0x4CC9F0),
-    (14., 0x2FAF6A, 0x5FD68B),
-    (20., 0xE0A800, 0xF6D34A),
-    (27., 0xF07F1A, 0xFF9F38),
-    (35., 0xE5423A, 0xFF5A4F),
-];
+/// What a symbol of the weather looks like from afar, by its name on Apple platforms (`cloud.rain.fill`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GWeatherTone {
+    Sun,
+    Cloud,
+    Rain,
+    Night,
+}
 
-/// The colour of a temperature in degrees Celsius, always the same: a warm day looks warm next to any other.
-pub fn temperature_color(celsius: f32, dark: bool) -> Hsla {
-    let color = |at: usize| {
-        let (_, light, on_dark) = TEMPERATURES[at];
-        hsla(GRgba::hex(if dark { on_dark } else { light }))
-    };
-    let Some(above) = TEMPERATURES.iter().position(|(t, ..)| *t >= celsius) else {
-        return color(TEMPERATURES.len() - 1);
-    };
-    if above == 0 {
-        return color(0);
+impl GWeatherTone {
+    pub fn of(symbol: &str) -> Self {
+        let has = |part: &str| symbol.contains(part);
+        if has("rain") || has("drizzle") || has("snow") || has("bolt") {
+            GWeatherTone::Rain
+        } else if has("moon") {
+            GWeatherTone::Night
+        } else if has("sun") {
+            GWeatherTone::Sun
+        } else {
+            GWeatherTone::Cloud
+        }
     }
-    let (from, to) = (TEMPERATURES[above - 1].0, TEMPERATURES[above].0);
-    let (cold, warm) = (color(above - 1).to_rgb(), color(above).to_rgb());
-    let share = (celsius - from) / (to - from);
-    let between = |a: f32, b: f32| a + (b - a) * share;
-    gpui::Rgba {
-        r: between(cold.r, warm.r),
-        g: between(cold.g, warm.g),
-        b: between(cold.b, warm.b),
-        a: 1.,
+
+    /// An opaque ground, light or dark, that ink stays readable on.
+    pub fn ground(self, dark: bool) -> GRgba {
+        GRgba::hex(match (self, dark) {
+            (GWeatherTone::Sun, false) => 0xFFF1CC,
+            (GWeatherTone::Cloud, false) => 0xE1E6EE,
+            (GWeatherTone::Rain, false) => 0xD3E6FB,
+            (GWeatherTone::Night, false) => 0xE1E0F8,
+            (GWeatherTone::Sun, true) => 0x3A3120,
+            (GWeatherTone::Cloud, true) => 0x2F343D,
+            (GWeatherTone::Rain, true) => 0x1F3550,
+            (GWeatherTone::Night, true) => 0x2B2A4A,
+        })
     }
-    .into()
+}
+
+/// The colour of a chance of rain, written on a card.
+pub(crate) fn rain_text(cx: &App) -> Hsla {
+    hsla(GRgba::hex(if cx.theme().is_dark() {
+        0x8CC4FF
+    } else {
+        0x14559A
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tone::{contrast, rgb};
 
     #[test]
-    fn a_temperature_keeps_its_color() {
-        let near = |a: Hsla, hex: u32| {
-            let (a, b) = (a.to_rgb(), hsla(GRgba::hex(hex)).to_rgb());
-            (a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs() < 0.01
-        };
-        for (celsius, light, dark) in TEMPERATURES {
-            assert!(near(temperature_color(celsius, false), light));
-            assert!(near(temperature_color(celsius, true), dark));
+    fn rain_shows_from_afar() {
+        let tones = [
+            "sun.max.fill",
+            "cloud.sun.fill",
+            "cloud.fill",
+            "cloud.fog.fill",
+            "cloud.moon.fill",
+            "cloud.bolt.rain.fill",
+            "cloud.snow.fill",
+        ]
+        .map(GWeatherTone::of);
+        use GWeatherTone::*;
+        assert_eq!(tones, [Sun, Sun, Cloud, Cloud, Night, Rain, Rain]);
+    }
+
+    #[test]
+    fn ink_reads_on_every_ground() {
+        for tone in [
+            GWeatherTone::Sun,
+            GWeatherTone::Cloud,
+            GWeatherTone::Rain,
+            GWeatherTone::Night,
+        ] {
+            assert!(contrast(rgb(GRgba::hex(0x15171C)), rgb(tone.ground(false))) >= 7.);
+            assert!(contrast(rgb(GRgba::hex(0xF3F4F7)), rgb(tone.ground(true))) >= 7.);
         }
-        assert!(near(temperature_color(-40., true), TEMPERATURES[0].2));
-        assert!(near(temperature_color(48., false), TEMPERATURES[6].1));
     }
 }

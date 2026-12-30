@@ -257,6 +257,30 @@ const ICONS: &[(&str, &[u8])] = icons![
     "x-circle",
 ];
 
+macro_rules! weather {
+    ($($name:literal),* $(,)?) => {
+        &[$((concat!("weather-", $name), include_bytes!(concat!("../../weather/", $name, ".svg")))),*]
+    };
+}
+
+/// The parts a weather symbol is laid from, each in its colour.
+const WEATHER: &[(&str, &[u8])] = weather![
+    "bolt",
+    "cloud",
+    "cloud-behind",
+    "drops",
+    "flakes",
+    "mist",
+    "moon",
+    "moon-behind",
+    "sun",
+    "sun-behind",
+];
+
+fn drawings() -> impl Iterator<Item = &'static (&'static str, &'static [u8])> {
+    ICONS.iter().chain(WEATHER)
+}
+
 pub struct GAssets;
 
 impl AssetSource for GAssets {
@@ -265,13 +289,12 @@ impl AssetSource for GAssets {
             .strip_prefix("icons/")
             .and_then(|file| file.strip_suffix(".svg"));
         Ok(name
-            .and_then(|name| ICONS.iter().find(|(icon, _)| *icon == name))
+            .and_then(|name| drawings().find(|(icon, _)| *icon == name))
             .map(|(_, bytes)| Cow::Borrowed(*bytes)))
     }
 
     fn list(&self, path: &str) -> gpui::Result<Vec<SharedString>> {
-        Ok(ICONS
-            .iter()
+        Ok(drawings()
             .map(|(name, _)| SharedString::from(format!("icons/{name}.svg")))
             .filter(|file| file.starts_with(path))
             .collect())
@@ -292,13 +315,13 @@ mod tests {
 
     #[test]
     fn every_icon_is_an_svg_named_once() {
-        for (index, (name, bytes)) in ICONS.iter().enumerate() {
+        for (index, (name, bytes)) in drawings().enumerate() {
             assert!(
                 std::str::from_utf8(bytes).is_ok_and(|text| text.starts_with("<svg")),
                 "{name}"
             );
             assert!(
-                ICONS[index + 1..].iter().all(|(other, _)| other != name),
+                drawings().skip(index + 1).all(|(other, _)| other != name),
                 "{name} twice"
             );
         }

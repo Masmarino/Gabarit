@@ -31,6 +31,15 @@ struct GContrastTests {
         }
     }
 
+    @Test(arguments: [("sun.max.fill", GWeatherTone.sun), ("cloud.sun.fill", .sun), ("cloud.fill", .cloud), ("cloud.fog.fill", .cloud),
+                      ("cloud.moon.fill", .night), ("cloud.bolt.rain.fill", .rain), ("cloud.snow.fill", .rain)])
+    func weather(_ symbol: String, _ tone: GWeatherTone) {
+        #expect(GWeatherTone(symbol: symbol) == tone)
+        for (appearance, pick) in Self.appearances {
+            #expect(ratio(pick(GColorValues.textPrimary), over: pick(tone.ground)) >= 7, "\(tone), \(appearance)")
+        }
+    }
+
     @Test func badges() {
         let pairs = [(GColorValues.successOnTint, GColorValues.success), (GColorValues.warningOnTint, GColorValues.warning),
                      (GColorValues.errorOnTint, GColorValues.error), (GColorValues.infoOnTint, GColorValues.info)]

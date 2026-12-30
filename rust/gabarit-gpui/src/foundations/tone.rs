@@ -4,7 +4,7 @@ use crate::tokens::{
 
 type Rgb = [f64; 3];
 
-fn rgb(color: GRgba) -> Rgb {
+pub(crate) fn rgb(color: GRgba) -> Rgb {
     [color.red as f64, color.green as f64, color.blue as f64]
 }
 
