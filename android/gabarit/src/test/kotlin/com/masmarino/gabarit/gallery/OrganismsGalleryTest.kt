@@ -109,21 +109,21 @@ class OrganismsGalleryTest : Gallery() {
     }
 
     @Test fun weather() = drawColumn("organisms-weather", listOf(Light, Dark, Accessible)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GMomentCard("This evening", "9°", "cloud.rain.fill", "Rain until 8", true, {}, Modifier.weight(1f))
-            GMomentCard("Tonight", "2°", "moon.stars.fill", "Clear", false, {}, Modifier.weight(1f))
+        val (cloud, rain, night) = listOf("cloud.fill", "cloud.rain.fill", "moon.stars.fill")
+        Box {
+            GSkyGround(rain, Modifier.height(200.dp))
+            GWeatherHeader("13°", rain, listOf("Raining.", "Clearing around 8."), labels = listOf(GWeatherLabel("thermometer.medium", "Feels like 9°"), GWeatherLabel("wind", "14 km/h")))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GMomentCard("Morning", "21°", "cloud.sun.fill", "Bright spells", false, {}, Modifier.weight(1f))
-            GMomentCard("Afternoon", "11°", "cloud.fill", "Overcast", false, {}, Modifier.weight(1f))
-        }
-        GForecastHours(listOf(GForecastHour("Now", "cloud.fill", "11°", current = true), GForecastHour("15 h", "cloud.fill", "11°", "30 %"),
-            GForecastHour("16 h", "cloud.rain.fill", "10°", "75 %")))
-        GForecastRow("Thursday", "31 Dec", "sun.max.fill", "Sunny", "8°", "-7°", {})
-        GForecastRow("Friday", "1 Jan", "cloud.rain.fill", "Rain, 8 mm", "13°", "7°", {}, rain = "90 %")
-        GWeatherFigures(listOf(GWeatherFigure("wind", "Wind", "14 km/h", "Gusts at 43"), GWeatherFigure("drop", "Humidity", "72 %", "Pleasant"),
-            GWeatherFigure("sun.max", "UV", "1", "Low")), 2)
+        GDayForecast(listOf(GDayMoment("Afternoon", "11°", cloud, listOf(cloud, cloud, rain)), GDayMoment("Evening", "9°", rain, listOf(rain, cloud, night)),
+            GDayMoment("Tonight", "2°", night, listOf(night, night)), GDayMoment("Tomorrow", "4°", "sun.max.fill", listOf("cloud.sun.fill", "sun.max.fill"))), 0, {},
+            "Rain from 4", listOf(GForecastHour("Now", cloud, "11°", current = true), GForecastHour("15 h", cloud, "11°", 0.3f, "30 %"), GForecastHour("16 h", rain, "10°", 0.75f, "75 %")))
+        GForecastRow("Thursday", "31 Dec", "sun.max.fill", "Sunny", "8°", "-7°", {}, sky = listOf("sun.max.fill", "sun.max.fill", night))
+        GForecastRow("Friday", "1 Jan", rain, "Rain, 8 mm", "13°", "7°", {}, sky = listOf(cloud, rain, "cloud.snow.fill", "cloud.bolt.rain.fill"), rain = "90 %")
+        GWeatherFigures(listOf(GWeatherFigure("Wind", "14 km/h", "Gusts at 43", GWeatherGauge.Wind(45f)),
+            GWeatherFigure("Sun", "08:44 – 17:02", "3 h left", GWeatherGauge.Daylight(0.36f, 0.71f, 0.58f)), GWeatherFigure("Humidity", "72 %", "Pleasant", GWeatherGauge.Water(0.72f)),
+            GWeatherFigure("UV", "1", "Low", GWeatherGauge.Harm(0.09f)), GWeatherFigure("Visibility", "18 km", "Clear", GWeatherGauge.Level(0.9f))), 2)
         GWeatherSymbol("cloud.bolt.rain.fill", "Storm", size = 40.dp)
+        GSkyRibbon(listOf(night, cloud, rain, "sun.max.fill"), 9.dp)
     }
 
     @Test fun toast() = draw("organisms-toast") {

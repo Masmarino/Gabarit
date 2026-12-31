@@ -115,6 +115,7 @@ impl RenderOnce for GSheetTitle {
 pub struct GSheet {
     id: ElementId,
     title: GSheetTitle,
+    ground: Option<AnyElement>,
     content: AnyElement,
     on_close: ClickHandler,
     width: f32,
@@ -134,6 +135,7 @@ impl GSheet {
             id: id.into(),
             title: GSheetTitle::new(title, summary)
                 .on_close(move |event, window, cx| close(event, window, cx)),
+            ground: None,
             content: div().into_any_element(),
             on_close,
             width: 520.,
@@ -153,6 +155,12 @@ impl GSheet {
 
     pub fn back(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.title = self.title.back(handler);
+        self
+    }
+
+    /// Laid behind the title and the content; it carries the sheet's radius itself.
+    pub fn ground(mut self, ground: impl IntoElement) -> Self {
+        self.ground = Some(ground.into_any_element());
         self
     }
 
@@ -208,6 +216,7 @@ impl RenderOnce for GSheet {
                 cx.stop_propagation();
             }
         })
+        .children(self.ground)
         .child(self.title)
         .child(div().flex_1().min_h_0().child(self.content));
         let panel = panel.g_presence(

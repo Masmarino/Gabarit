@@ -192,8 +192,8 @@ pub use voice_overlay::GVoiceOverlayRow;
 pub use volume::GVolumeSlider;
 pub use waveform::GWaveform;
 pub use weather::{
-    GForecastHour, GForecastHours, GForecastRow, GMomentCard, GWeatherFigure, GWeatherFigures,
-    GWeatherSymbol, GWeatherTone,
+    GDayForecast, GDayMoment, GForecastHour, GForecastRow, GSky, GSkyGround, GSkyRibbon,
+    GWeatherFigure, GWeatherFigures, GWeatherGauge, GWeatherHeader, GWeatherSymbol,
 };
 pub use window::{GWindow, open_window, window_frame};
 pub use zoom::{GScaledText, GZoom, GZoomClock};

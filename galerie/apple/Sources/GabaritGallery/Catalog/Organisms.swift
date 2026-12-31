@@ -188,31 +188,38 @@ extension GalleryEntry {
             }
             Variant("The stage") { GVoiceStage { Text("A shared screen").foregroundStyle(.white) }.frame(height: 160) }
         },
-        GalleryEntry("GMomentCard", .organisms, others: ["GWeatherSymbol", "GWeatherTone"]) {
+        GalleryEntry("GWeatherHeader", .organisms, others: ["GSkyGround", "GWeatherSymbol", "GSky"]) {
+            Variant("Overcast") {
+                GWeatherHeader("11°", symbol: "cloud.fill", lines: ["Overcast.", "Rain from 4 to 8."],
+                               labels: [.init("Feels like 9°", icon: "thermometer.medium"), .init("14 km/h", icon: "wind")])
+                    .padding(16)
+                    .frame(width: 360)
+                    .background(alignment: .top) { GSkyGround("cloud.fill") }
+                    .clipped()
+            }
+        },
+        GalleryEntry("GDayForecast", .organisms, others: ["GWeatherTone"]) {
             Variant("One chosen: click") {
                 Live(0) { chosen in
-                    HStack(spacing: 10) {
-                        moment("21°", "sun.max.fill", "Sunny", 0, chosen)
-                        moment("11°", "cloud.fill", "Overcast", 1, chosen)
-                        moment("9°", "cloud.rain.fill", "Rain until 8", 2, chosen)
-                        moment("2°", "moon.stars.fill", "Clear", 3, chosen)
-                    }
-                    .frame(width: 640)
+                    GDayForecast([.init("Afternoon", value: "11°", symbol: "cloud.fill", sky: ["cloud.fill", "cloud.fill", "cloud.rain.fill"]),
+                                  .init("Evening", value: "9°", symbol: "cloud.rain.fill", sky: ["cloud.rain.fill", "cloud.fill", "moon.stars.fill"]),
+                                  .init("Tonight", value: "2°", symbol: "moon.stars.fill", sky: ["moon.stars.fill", "moon.stars.fill"]),
+                                  .init("Tomorrow", value: "4°", symbol: "sun.max.fill", sky: ["cloud.sun.fill", "sun.max.fill"])],
+                                 chosen: chosen, note: "Rain from 4",
+                                 hours: [.init("Now", symbol: "cloud.fill", value: "11°", current: true),
+                                         .init("15 h", symbol: "cloud.fill", value: "11°", chance: 0.3, rain: "30 %"),
+                                         .init("16 h", symbol: "cloud.rain.fill", value: "10°", chance: 0.75, rain: "75 %")])
+                        .frame(width: 360)
                 }
             }
         },
-        GalleryEntry("GForecastHours", .organisms) {
-            Variant("Now, then rain") {
-                GForecastHours([.init("Now", symbol: "cloud.fill", value: "11°", current: true), .init("15 h", symbol: "cloud.fill", value: "11°", rain: "30 %"),
-                                .init("16 h", symbol: "cloud.rain.fill", value: "10°", rain: "75 %")])
-                    .frame(width: 360)
-            }
-        },
-        GalleryEntry("GForecastRow", .organisms) {
+        GalleryEntry("GForecastRow", .organisms, others: ["GSkyRibbon"]) {
             Variant("Dry, then wet") {
                 VStack(spacing: 0) {
-                    GForecastRow("Thursday", date: "31 Dec", symbol: "sun.max.fill", note: "Sunny", high: "8°", low: "-7°")
-                    GForecastRow("Friday", date: "1 Jan", symbol: "cloud.rain.fill", note: "Rain, 8 mm", rain: "90 %", high: "13°", low: "7°")
+                    GForecastRow("Thursday", date: "31 Dec", symbol: "sun.max.fill", note: "Sunny", sky: ["sun.max.fill", "sun.max.fill", "moon.stars.fill"],
+                                 high: "8°", low: "-7°")
+                    GForecastRow("Friday", date: "1 Jan", symbol: "cloud.rain.fill", note: "Rain, 8 mm", sky: ["cloud.fill", "cloud.rain.fill", "cloud.fill"],
+                                 rain: "90 %", high: "13°", low: "7°")
                 }
                 .frame(width: 360)
             }
@@ -226,10 +233,12 @@ extension GalleryEntry {
                 }
             }
         },
-        GalleryEntry("GWeatherFigures", .organisms) {
+        GalleryEntry("GWeatherFigures", .organisms, others: ["GWeatherGauge"]) {
             Variant("Two columns") {
-                GWeatherFigures([.init("Wind", icon: "wind", value: "14 km/h", note: "Gusts at 43"), .init("Humidity", icon: "drop", value: "72 %", note: "Pleasant"),
-                                 .init("UV", icon: "sun.max", value: "1", note: "Low")], columns: 2)
+                GWeatherFigures([.init("Wind", value: "14 km/h", note: "Gusts at 43", gauge: .wind(45)),
+                                 .init("Sun", value: "08:44 – 17:02", note: "3 h left", gauge: .daylight(rise: 0.36, set: 0.71, now: 0.58)),
+                                 .init("Humidity", value: "72 %", note: "Pleasant", gauge: .water(0.72)), .init("UV", value: "1", note: "Low", gauge: .harm(0.09)),
+                                 .init("Visibility", value: "18 km", note: "Clear", gauge: .level(0.9))], columns: 2)
                     .frame(width: 360)
             }
         },
@@ -256,10 +265,6 @@ extension GalleryEntry {
             .padding(16)
             .frame(width: width, height: height)
             .background(GWeatherWidget.ground(glance, at: date), in: .rect(cornerRadius: 24, style: .continuous))
-    }
-
-    private static func moment(_ value: String, _ symbol: String, _ note: String, _ index: Int, _ chosen: Binding<Int>) -> some View {
-        GMomentCard("This evening", value: value, symbol: symbol, note: note, chosen: chosen.wrappedValue == index) { chosen.wrappedValue = index }
     }
 
     private static func voiceTile(_ name: String, isSpeaking: Bool, sharing: String?) -> some View {

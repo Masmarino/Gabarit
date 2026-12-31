@@ -19,6 +19,7 @@ pub struct GConversationRow {
     label: Option<SharedString>,
     leading: Option<AnyElement>,
     preview: SharedString,
+    rich_preview: Option<AnyElement>,
     typing: Option<SharedString>,
     unread: usize,
     mentioned: bool,
@@ -40,6 +41,7 @@ impl GConversationRow {
             label: None,
             leading: None,
             preview: SharedString::default(),
+            rich_preview: None,
             typing: None,
             unread: 0,
             mentioned: false,
@@ -56,6 +58,12 @@ impl GConversationRow {
 
     pub fn preview(mut self, preview: impl Into<SharedString>) -> Self {
         self.preview = preview.into();
+        self
+    }
+
+    /// The preview with pictures in it, on one line. `preview` keeps its plain text.
+    pub fn rich_preview(mut self, preview: Option<impl IntoElement>) -> Self {
+        self.rich_preview = preview.map(IntoElement::into_any_element);
         self
     }
 
@@ -132,10 +140,10 @@ impl RenderOnce for GConversationRow {
                     .when(unread, |time| time.font_weight(FontWeight::SEMIBOLD))
                     .child(self.time),
             );
-        let preview = if self.preview.is_empty() {
-            "\u{a0}".into()
-        } else {
-            self.preview
+        let preview = match self.rich_preview {
+            Some(rich) => rich,
+            None if self.preview.is_empty() => "\u{a0}".into_any_element(),
+            None => self.preview.into_any_element(),
         };
         let preview = div()
             .relative()

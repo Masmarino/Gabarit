@@ -1,14 +1,15 @@
 use gpui::{
     App, ClickEvent, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, div, prelude::*,
+    px,
 };
 
-use super::{GWeatherSymbol, rain_text};
+use super::{GSkyRibbon, GWeatherSymbol, rain_text};
 use crate::hover::GHover;
 use crate::theme::{ActiveTheme, GTextExt};
 use crate::tokens::{radius, text};
 
-/// A coming day in a list: its date, its weather in words, its highest and lowest temperature.
+/// A coming day in a list: its date, its weather in words, its sky from morning to night, its highest and lowest temperature.
 #[derive(IntoElement)]
 pub struct GForecastRow {
     id: ElementId,
@@ -17,6 +18,7 @@ pub struct GForecastRow {
     symbol: SharedString,
     note: SharedString,
     rain: SharedString,
+    sky: Vec<SharedString>,
     high: SharedString,
     low: SharedString,
     on_click: Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>,
@@ -38,13 +40,20 @@ impl GForecastRow {
             symbol: symbol.into(),
             note: note.into(),
             rain: SharedString::default(),
+            sky: Vec::new(),
             high: high.into(),
             low: low.into(),
             on_click: Box::new(on_click),
         }
     }
 
-    /// The chance of rain, after the note.
+    /// The symbols of its parts.
+    pub fn sky(mut self, sky: Vec<SharedString>) -> Self {
+        self.sky = sky;
+        self
+    }
+
+    /// The chance of rain, above its sky.
     pub fn rain(mut self, rain: impl Into<SharedString>) -> Self {
         self.rain = rain.into();
         self
@@ -62,7 +71,6 @@ impl RenderOnce for GForecastRow {
         .filter(|part| !part.is_empty())
         .collect::<Vec<_>>()
         .join(", ");
-        let line = || div().flex().items_baseline().gap(px(6.)).truncate();
         div()
             .id(self.id)
             .role(Role::Button)
@@ -78,38 +86,51 @@ impl RenderOnce for GForecastRow {
             .cursor_pointer()
             .on_click(self.on_click)
             .g_text(text::BODY)
-            .child(GWeatherSymbol::new(self.symbol, 36.))
+            .text_size(px(12.))
+            .child(GWeatherSymbol::new(self.symbol, 28.))
             .child(
                 div()
                     .flex_1()
                     .min_w_0()
                     .child(
-                        line()
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .items_baseline()
+                            .gap_x(px(6.))
+                            // A date that does not fit wraps out of sight, whole.
+                            .h(px(20.))
+                            .line_height(px(20.))
+                            .overflow_hidden()
+                            .whitespace_nowrap()
                             .child(
                                 div()
-                                    .text_size(px(15.))
+                                    .text_size(px(14.))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .child(self.name),
                             )
                             .child(div().text_color(secondary).child(self.date)),
                     )
-                    .child(
-                        line()
-                            .text_size(px(14.))
-                            .child(div().text_color(secondary).child(self.note))
-                            .child(
-                                div()
-                                    .text_color(rain_text(cx))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(self.rain),
-                            ),
-                    ),
+                    .child(div().truncate().text_color(secondary).child(self.note)),
             )
             .child(
                 div()
-                    .g_text(text::TITLE)
-                    .line_height(px(28.))
-                    .child(self.high),
+                    .flex_none()
+                    .w(px(70.))
+                    .flex()
+                    .flex_col()
+                    .gap(px(3.))
+                    .when(!self.rain.is_empty(), |d| {
+                        d.child(
+                            div()
+                                .text_size(px(11.))
+                                .line_height(px(14.))
+                                .text_color(rain_text(cx))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(self.rain),
+                        )
+                    })
+                    .child(GSkyRibbon::new(self.sky, 7.)),
             )
             .child(
                 div()
@@ -117,7 +138,16 @@ impl RenderOnce for GForecastRow {
                     .flex()
                     .justify_end()
                     .g_text(text::TITLE_2)
-                    .text_size(px(18.))
+                    .text_size(px(16.))
+                    .child(self.high),
+            )
+            .child(
+                div()
+                    .w(px(26.))
+                    .flex()
+                    .justify_end()
+                    .g_text(text::TITLE_3)
+                    .text_size(px(14.))
                     .text_color(secondary)
                     .child(self.low),
             )

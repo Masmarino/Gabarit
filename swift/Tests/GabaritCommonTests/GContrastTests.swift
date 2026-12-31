@@ -40,6 +40,15 @@ struct GContrastTests {
         }
     }
 
+    @Test(arguments: zip(["sun.max.fill", "cloud.sun.fill", "cloud.fill", "cloud.fog.fill", "cloud.rain.fill", "cloud.snow.fill", "cloud.bolt.rain.fill",
+                          "cloud.moon.fill"], GSky.allCases))
+    func sky(_ symbol: String, _ sky: GSky) {
+        #expect(GSky(symbol: symbol) == sky)
+        for (appearance, pick) in Self.appearances {
+            #expect(ratio(pick(GColorValues.textPrimary), over: pick(sky.wash)) >= 7, "\(sky), \(appearance)")
+        }
+    }
+
     @Test func badges() {
         let pairs = [(GColorValues.successOnTint, GColorValues.success), (GColorValues.warningOnTint, GColorValues.warning),
                      (GColorValues.errorOnTint, GColorValues.error), (GColorValues.infoOnTint, GColorValues.info)]

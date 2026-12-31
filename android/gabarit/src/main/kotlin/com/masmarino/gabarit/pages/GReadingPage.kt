@@ -1,6 +1,7 @@
 package com.masmarino.gabarit
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -20,10 +21,14 @@ fun GReadingPage(
     subtitle: String? = null,
     gap: Dp = 12.dp,
     actions: @Composable RowScope.() -> Unit = {},
+    ground: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
-    Column(Modifier.fillMaxSize()) {
-        GPageBar(title = title, subtitle = subtitle, onBack = onBack, actions = actions)
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(gap), content = content)
+    Box(Modifier.fillMaxSize()) {
+        ground()
+        Column(Modifier.fillMaxSize()) {
+            GPageBar(title = title, subtitle = subtitle, onBack = onBack, actions = actions)
+            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(gap), content = content)
+        }
     }
 }
