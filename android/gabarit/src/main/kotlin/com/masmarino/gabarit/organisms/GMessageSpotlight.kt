@@ -71,9 +71,10 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** An action under a lifted message. `mirrored`: its icon turned the other way. */
+/** An action under a lifted message. `mirrored`: its icon turned the other way. `detail`: a short word before the icon (the time left). */
 @Immutable
-class GSpotlightAction(val title: String, val icon: String, val destructive: Boolean = false, val mirrored: Boolean = false, val onClick: () -> Unit)
+class GSpotlightAction(val title: String, val icon: String, val destructive: Boolean = false, val mirrored: Boolean = false, val detail: String? = null,
+                       val onClick: () -> Unit)
 
 /** Whether a `GMessageSpotlight` shows its panel (more reactions), and how to leave it. */
 @Stable
@@ -251,6 +252,8 @@ private fun Modifier.fadingEdges(scroll: ScrollState): Modifier =
             topLeft = Offset(0f, size.height - fade), size = Size(size.width, fade), blendMode = BlendMode.DstIn)
     }
 
+private const val DETAIL_OPACITY = 0.75f
+
 @Composable
 private fun SpotlightMenu(actions: List<GSpotlightAction>, enabled: Boolean, onChoose: (GSpotlightAction) -> Unit) {
     actions.forEachIndexed { index, action ->
@@ -258,6 +261,9 @@ private fun SpotlightMenu(actions: List<GSpotlightAction>, enabled: Boolean, onC
         Row(Modifier.fillMaxWidth().height(ACTION_HEIGHT).clickable(enabled = enabled, role = Role.Button) { onChoose(action) }
             .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(action.title, style = G.type.body, color = ink, modifier = Modifier.weight(1f))
+            action.detail?.let {
+                Text(it, style = G.type.footnote.copy(fontFeatureSettings = "tnum"), color = ink.copy(alpha = DETAIL_OPACITY), modifier = Modifier.padding(end = 10.dp))
+            }
             GIcon(action.icon, null, tint = ink, modifier = Modifier.size(20.dp).graphicsLayer { if (action.mirrored) scaleX = -1f })
         }
         if (index < actions.size - 1) Box(Modifier.fillMaxWidth().height(LINE).background(G.colors.hairline))

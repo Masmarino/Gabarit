@@ -46,8 +46,14 @@ fn actions(close: GMenuClose) -> GMenu {
 
 fn menu_page(_: &mut Window, _: &mut App) -> Variants {
     one(
-        "Shortcuts, a row pointed at, a row that is off",
+        "Shortcuts, a detail, a row pointed at, a row that is off",
         GMenu::new()
+            .item(
+                GMenuItem::new("edit", "Edit")
+                    .icon("pencil-simple")
+                    .detail("14:32")
+                    .shortcut("secondary-e"),
+            )
             .item(
                 GMenuItem::new("reply", "Reply")
                     .icon("arrow-bend-up-left")

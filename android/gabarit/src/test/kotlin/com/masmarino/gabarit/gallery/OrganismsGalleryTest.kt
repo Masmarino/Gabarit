@@ -147,7 +147,8 @@ class OrganismsGalleryTest : Gallery() {
     }
 
     @Test fun spotlight() = draw("organisms-spotlight") {
-        val actions = listOf(GSpotlightAction("Reply", "arrowshape.turn.up.left") {}, GSpotlightAction("Delete", "trash", destructive = true) {})
+        val actions = listOf(GSpotlightAction("Reply", "arrowshape.turn.up.left") {},
+            GSpotlightAction("Edit", "pencil", detail = "14:32") {}, GSpotlightAction("Delete", "trash", destructive = true) {})
         GMessageSpotlight(Rect(32f, 500f, 500f, 620f), false, actions, "Close", {}, remember { GSpotlightState() }, barWidth = 200.dp,
             bar = { modifier -> Box(modifier.size(200.dp, 56.dp).background(G.colors.surface)) }) {
             Box(Modifier.gBubbleGround(gBubbleShape(mine = false, last = true), null).padding(12.dp)) { Words("The lifted message") }

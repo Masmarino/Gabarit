@@ -20,6 +20,7 @@ pub struct GMenuItem {
     pub(super) title: SharedString,
     pub(super) icon: Option<&'static str>,
     pub(super) shortcut: Option<&'static str>,
+    detail: Option<SharedString>,
     destructive: bool,
     pub(super) checked: Option<bool>,
     pub(super) disabled: bool,
@@ -35,6 +36,7 @@ impl GMenuItem {
             title: title.into(),
             icon: None,
             shortcut: None,
+            detail: None,
             destructive: false,
             checked: None,
             disabled: false,
@@ -52,6 +54,12 @@ impl GMenuItem {
     // The keys are written as GPUI's: `"secondary-c"`, `"cmd-shift-z"`, `"backspace"`.
     pub fn shortcut(mut self, keys: &'static str) -> Self {
         self.shortcut = Some(keys);
+        self
+    }
+
+    // A short word on the right, before the shortcut (the time left).
+    pub fn detail(mut self, detail: impl Into<SharedString>) -> Self {
+        self.detail = Some(detail.into());
         self
     }
 
@@ -203,16 +211,27 @@ pub(super) fn row_element(
             )
         })
         .child(div().flex_1().child(item.title.clone()))
-        .when_some(item.shortcut, |this, keys| {
+        .when(item.detail.is_some() || item.shortcut.is_some(), |this| {
             this.child(
                 div()
                     .flex_none()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.))
                     .pl(px(16.))
                     .g_text(text::CALLOUT)
                     .text_size(px(metrics::SHORTCUT))
-                    .text_color(colors.text_discret)
-                    .when(disabled, |this| this.opacity(opacity::DISABLED))
-                    .child(shortcut_label(keys)),
+                    .when_some(item.detail.clone(), |this, detail| {
+                        this.child(div().text_color(alpha(foreground, 0.75)).child(detail))
+                    })
+                    .when_some(item.shortcut, |this, keys| {
+                        this.child(
+                            div()
+                                .text_color(colors.text_discret)
+                                .when(disabled, |this| this.opacity(opacity::DISABLED))
+                                .child(shortcut_label(keys)),
+                        )
+                    }),
             )
         })
         .when(item.submenu.is_some(), |this| {
