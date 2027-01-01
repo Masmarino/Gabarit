@@ -139,6 +139,19 @@ impl GTextInput {
         self
     }
 
+    /// What it says while empty, learnt once it is already there.
+    pub fn set_placeholder(
+        &mut self,
+        placeholder: impl Into<SharedString>,
+        cx: &mut Context<Self>,
+    ) {
+        let placeholder = placeholder.into();
+        if self.placeholder != placeholder {
+            self.placeholder = placeholder;
+            cx.notify();
+        }
+    }
+
     /// On a ground of its own, where the theme's quiet ink would not be read.
     pub(crate) fn set_placeholder_ink(&mut self, ink: Hsla) {
         self.placeholder_ink = Some(ink);

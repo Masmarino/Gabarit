@@ -35,16 +35,18 @@ impl RenderOnce for GComposerClosed {
         } else {
             colors.text_discret
         };
-        div()
-            .flex()
-            .items_center()
-            .justify_center()
-            .gap(px(8.))
-            .p(px(14.))
-            .g_text(text::CALLOUT)
-            .text_color(color)
-            .children(self.icon.map(|name| icon(name, px(15.), color)))
-            .child(self.text)
+        div().flex().justify_center().p(px(12.)).child(
+            glass::panel(GMaterial::liquid(), 10., cx)
+                .flex()
+                .items_center()
+                .gap(px(8.))
+                .px(px(14.))
+                .py(px(8.))
+                .g_text(text::CALLOUT)
+                .text_color(color)
+                .children(self.icon.map(|name| icon(name, px(15.), color)))
+                .child(self.text),
+        )
     }
 }
 

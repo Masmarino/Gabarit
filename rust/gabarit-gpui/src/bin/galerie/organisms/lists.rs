@@ -59,6 +59,7 @@ pub fn long_list_page(list: gpui::ListState) -> GLongList {
         conversation(index).into_any_element()
     })
     .label("Messages")
+    .insets(px(6.), px(56.))
 }
 
 fn channel(window: &mut Window, cx: &mut App) -> Variants {

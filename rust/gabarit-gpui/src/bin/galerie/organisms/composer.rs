@@ -80,6 +80,11 @@ fn composer_page(window: &mut Window, cx: &mut App) -> Variants {
         "Plain",
         column(480.).child(
             GComposer::new()
+                .child(
+                    GIconButton::new("join", "plus", "Attach")
+                        .size(40.)
+                        .floating(),
+                )
                 .child(GComposerField::new(message, 40., tokens::radius::ROW))
                 .child(send("send")),
         ),

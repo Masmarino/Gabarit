@@ -1,6 +1,6 @@
 use crate::GIconButton;
 use crate::button::ClickHandler;
-use crate::glass::{self};
+use crate::glass::{self, GMaterial};
 use crate::hover::GHoverBox as _;
 use crate::icon;
 use crate::motion::{self, GMotion, GMotionExt};
@@ -13,6 +13,7 @@ use gpui::{
 };
 use std::rc::Rc;
 
+/// The line one writes on. All its pieces are opaque: the messages pass beneath them (`GLongList::insets`).
 #[derive(IntoElement, Default)]
 pub struct GComposer {
     children: Vec<AnyElement>,
@@ -68,23 +69,18 @@ impl ParentElement for GComposerField {
 
 impl RenderOnce for GComposerField {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        glass::panel_on(
-            div().relative(),
-            glass::controls_material(cx),
-            self.radius,
-            cx,
-        )
-        .hovered_box(px(self.radius), cx)
-        .focuses(&self.field, cx)
-        .w_full()
-        .min_w_0()
-        .min_h(px(self.height))
-        .flex()
-        .items_center()
-        .px(px(16.))
-        .py(px(6.))
-        .child(GFieldFrame::new(self.field.clone()).bare())
-        .children(self.children)
+        glass::panel_on(div().relative(), GMaterial::liquid(), self.radius, cx)
+            .hovered_box(px(self.radius), cx)
+            .focuses(&self.field, cx)
+            .w_full()
+            .min_w_0()
+            .min_h(px(self.height))
+            .flex()
+            .items_center()
+            .px(px(16.))
+            .py(px(6.))
+            .child(GFieldFrame::new(self.field.clone()).bare())
+            .children(self.children)
     }
 }
 
@@ -129,7 +125,7 @@ impl GComposerContext {
 impl RenderOnce for GComposerContext {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.theme().colors;
-        div()
+        glass::panel(GMaterial::liquid(), 10., cx)
             .flex()
             .items_center()
             .gap(px(10.))
@@ -137,10 +133,6 @@ impl RenderOnce for GComposerContext {
             .mb(px(6.))
             .px(px(12.))
             .py(px(7.))
-            .rounded(px(10.))
-            .bg(colors.surface)
-            .border_1()
-            .border_color(colors.hairline)
             .child(div().w(px(3.)).h(px(30.)).rounded_full().bg(colors.accent))
             .child(icon(self.icon, px(15.), colors.accent_text))
             .child(
@@ -214,12 +206,12 @@ impl GComposerHint {
 impl RenderOnce for GComposerHint {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let color = self.color.unwrap_or(cx.theme().colors.text_discret);
-        let line = div()
+        let line = glass::panel(GMaterial::liquid(), 10., cx)
             .flex()
             .items_center()
             .gap(px(if self.rises { 6. } else { 4. }))
-            .mx(px(16.))
-            .mb(px(4.))
+            .px(px(10.))
+            .py(px(4.))
             .g_text(text::CAPTION)
             .when(self.strong, |line| line.font_weight(FontWeight::SEMIBOLD))
             .text_color(color)
@@ -229,6 +221,7 @@ impl RenderOnce for GComposerHint {
                 color,
             ))
             .child(self.text.clone());
+        let line = div().flex().mx(px(14.)).mb(px(6.)).child(line);
         if self.rises {
             line.g_enter(
                 SharedString::from(format!("g-hint-{}", self.text)),

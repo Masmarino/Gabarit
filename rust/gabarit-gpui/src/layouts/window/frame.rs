@@ -1,5 +1,6 @@
 use crate::corners::GCorners as _;
-use gpui::{App, Corners, IntoElement, Pixels, Styled, Window};
+use crate::layouts::wheel::SmoothWheel;
+use gpui::{App, Corners, IntoElement, ParentElement, Pixels, Styled, Window, div};
 
 pub fn round_as_window<E: Styled>(element: E, corners: Corners<Pixels>) -> E {
     element.corners(corners)
@@ -10,6 +11,11 @@ pub fn window_frame(
     _window: &mut Window,
     _cx: &mut App,
 ) -> gpui::AnyElement {
+    let content = div()
+        .relative()
+        .size_full()
+        .child(SmoothWheel)
+        .child(content);
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     {
         on_linux::frame(content.into_any_element(), _window, _cx)

@@ -1,14 +1,79 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Bounds, ElementId, Empty, IntoElement, ListAlignment, ListState,
-    ParentElement, Pixels, RenderOnce, Role, SharedString, Styled, Window, canvas, div, list,
-    point, prelude::*, px,
+    AnyElement, App, Bounds, Corners, Div, ElementId, Empty, IntoElement, ListAlignment, ListState,
+    ParentElement, Pixels, RenderOnce, Role, SharedString, Styled, Window, canvas, div,
+    linear_color_stop, linear_gradient, list, point, prelude::*, px,
 };
 
+use crate::glass::{GGlassDensity, GMaterial};
+use crate::ground::{self, GBackdrop, GGroundPaint};
 use crate::theme::{ActiveTheme, alpha};
+use crate::tokens::radius;
 
 type RenderRow = Rc<dyn Fn(usize, &mut Window, &mut App) -> AnyElement>;
+
+/// The rows fade this far above what floats over the end of the list.
+const FADE_ABOVE: f32 = 36.;
+/// What is left below when the fade is full: at the very end, there is none.
+const FADE_FULL: f32 = 48.;
+const FADE_DEPTH: f32 = 0.94;
+const FADE_LENGTH: f32 = 50.;
+const FADE_STEP: f32 = 1.;
+
+/// The rows vanish into the very ground of the panel they lie in (`glass::regular_panel`), wherever it is in the window.
+fn fade(height: Pixels, strength: f32, cx: &App) -> Div {
+    let tint = GMaterial::content(GGlassDensity::Regular).tint(cx);
+    let depth = FADE_DEPTH * strength;
+    let whole = height + px(FADE_ABOVE);
+    // The corners of the panel, inside its line.
+    let corner = px(radius::GLASS - 1.);
+    let band =
+        |top: f32, height: Pixels| div().absolute().left_0().right_0().top(px(top)).h(height);
+    // What the tint lets through is the ground: laid first, so that both together are the panel's own colour.
+    let under = |shade: f32| 1. - (1. - shade) / (1. - shade * tint.a);
+    let paint = GGroundPaint::of(cx);
+    let grounds = (tint.a < 1.).then(|| {
+        let steps = (FADE_LENGTH / FADE_STEP) as usize;
+        let rising = (0..steps).map(move |step| {
+            let shade = depth * (step as f32 + 0.5) / steps as f32;
+            band(step as f32 * FADE_STEP, px(FADE_STEP))
+                .opacity(under(shade))
+                .child(ground::layer(paint, GBackdrop::Sharp, Corners::default()).size_full())
+        });
+        let corners = Corners {
+            bottom_left: corner,
+            bottom_right: corner,
+            ..Default::default()
+        };
+        rising.chain([band(FADE_LENGTH, whole - px(FADE_LENGTH))
+            .opacity(under(depth))
+            .child(ground::layer(paint, GBackdrop::Sharp, corners).size_full())])
+    });
+    div()
+        .absolute()
+        .left_0()
+        .right_0()
+        .bottom_0()
+        .h(whole)
+        .children(grounds.into_iter().flatten())
+        .child(
+            div()
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full()
+                .rounded_b(corner)
+                .bg(linear_gradient(
+                    180.,
+                    linear_color_stop(alpha(tint, 0.), 0.),
+                    linear_color_stop(
+                        alpha(tint, tint.a * depth),
+                        (px(FADE_LENGTH) / whole).min(1.),
+                    ),
+                )),
+        )
+}
 
 struct ThumbDrag {
     grab: Pixels,
@@ -20,6 +85,8 @@ pub struct GLongList {
     state: ListState,
     render_row: RenderRow,
     label: SharedString,
+    top: Pixels,
+    bottom: Pixels,
 }
 
 impl GLongList {
@@ -42,11 +109,20 @@ impl GLongList {
             state,
             render_row: Rc::new(render_row),
             label: SharedString::default(),
+            top: px(0.),
+            bottom: px(0.),
         }
     }
 
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = label.into();
+        self
+    }
+
+    /// What floats over the two ends of the list: the rows pass beneath, and its first and last rows stop clear of it.
+    pub fn insets(mut self, top: impl Into<Pixels>, bottom: impl Into<Pixels>) -> Self {
+        self.top = top.into();
+        self.bottom = bottom.into();
         self
     }
 }
@@ -58,15 +134,27 @@ impl RenderOnce for GLongList {
         let render_row = self.render_row.clone();
         let track = window.use_keyed_state(self.id.clone(), cx, |_, _| Bounds::<Pixels>::default());
 
+        let (inset_top, inset_bottom) = (self.top, self.bottom);
         let viewport = state.viewport_bounds().size.height;
-        let max_offset = state.max_offset_for_scrollbar().y;
-        let offset = -state.scroll_px_offset_for_scrollbar().y;
+        // gpui leaves the insets out of its own end, and a list held at its end has no place of its own.
+        let content = viewport + state.max_offset_for_scrollbar().y;
+        let max_offset = (content + inset_top + inset_bottom - viewport).max(px(0.));
+        let offset = if state.logical_scroll_top().item_ix >= state.item_count() {
+            max_offset
+        } else {
+            -state.scroll_px_offset_for_scrollbar().y
+        };
         let total = viewport + max_offset;
         let thumb = (max_offset > px(0.) && viewport > px(0.)).then(|| {
-            let height = (viewport * (viewport / total)).max(px(32.));
-            let top = (viewport - height) * (offset / max_offset).clamp(0., 1.);
+            let span = (viewport - inset_top - inset_bottom).max(px(32.));
+            let height = (span * (viewport / total)).max(px(32.));
+            let top = (span - height) * (offset / max_offset).clamp(0., 1.);
             (top, height)
         });
+
+        let strength = ((max_offset - offset).as_f32() / FADE_FULL).clamp(0., 1.);
+        let fading =
+            (inset_bottom > px(0.) && strength > 0.).then(|| fade(inset_bottom, strength, cx));
 
         let thumb_color = alpha(colors.border, 0.45);
         let thumb_hover = alpha(colors.border, 0.75);
@@ -78,9 +166,9 @@ impl RenderOnce for GLongList {
                 .id("g-scrollbar")
                 .group("g-scrollbar")
                 .absolute()
-                .top_0()
+                .top(inset_top)
                 .right_0()
-                .bottom_0()
+                .bottom(inset_bottom)
                 .w(px(12.))
                 .child({
                     let track = track.clone();
@@ -141,8 +229,11 @@ impl RenderOnce for GLongList {
                 list(self.state, move |index, window, cx| {
                     render_row(index, window, cx)
                 })
-                .size_full(),
+                .size_full()
+                .pt(inset_top)
+                .pb(inset_bottom),
             )
+            .children(fading)
             .children(scrollbar)
     }
 }

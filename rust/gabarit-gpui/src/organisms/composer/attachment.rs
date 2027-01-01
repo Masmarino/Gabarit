@@ -1,6 +1,7 @@
 use crate::GIconButton;
 use crate::button::ClickHandler;
 use crate::corners;
+use crate::glass::{self, GMaterial};
 use crate::icon;
 use crate::motion::{GMotion, GMotionExt};
 use crate::theme::{ActiveTheme, GTextExt};
@@ -78,10 +79,8 @@ impl RenderOnce for GAttachment {
                     remove(event, window, cx);
                 })
         });
-        let tile = div()
+        let tile = glass::panel(GMaterial::liquid(), 10., cx)
             .id(SharedString::from(format!("g-attachment-{}", self.key)))
-            .border_1()
-            .border_color(colors.hairline)
             .when_some(self.label, |tile, label| tile.aria_label(label))
             .when_some(self.open, |tile, open| {
                 tile.cursor_pointer()
@@ -114,8 +113,6 @@ impl RenderOnce for GAttachment {
                 .pl(px(10.))
                 .pr(px(4.))
                 .py(px(4.))
-                .rounded(px(10.))
-                .bg(colors.surface)
                 .child(icon(self.icon, px(15.), colors.text_secondary))
                 .child(
                     div()

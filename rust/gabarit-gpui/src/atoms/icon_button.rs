@@ -7,7 +7,7 @@ use gpui::{
 
 use crate::assets::icon;
 use crate::button::{ClickHandler, TooltipText};
-use crate::glass::{controls_material, glass_on};
+use crate::glass::{GMaterial, controls_material, glass_on};
 use crate::hover::{GHoverBox, GPurpose};
 use crate::keyboard::GReachable;
 use crate::relief::GPointer;
@@ -25,6 +25,7 @@ pub struct GIconButton {
     on_frame: bool,
     filled: Option<(Hsla, Hsla)>,
     glass: bool,
+    floating: bool,
     lit: bool,
     scale: f32,
     toggled: Option<bool>,
@@ -49,6 +50,7 @@ impl GIconButton {
             on_frame: false,
             filled: None,
             glass: false,
+            floating: false,
             lit: false,
             scale: 1.,
             toggled: None,
@@ -89,6 +91,14 @@ impl GIconButton {
     }
 
     pub fn glass(mut self) -> Self {
+        self.floating = false;
+        self.glass = true;
+        self
+    }
+
+    /// For a button that content passes beneath: opaque glass.
+    pub fn floating(mut self) -> Self {
+        self.floating = true;
         self.glass = true;
         self
     }
@@ -176,10 +186,15 @@ impl RenderOnce for GIconButton {
         let drawn = px((self.size * 0.5).min(18.) * scale);
         let active = !self.disabled;
         let shown = self.preview == Some(GPointer::Hover);
-        let glass = self.glass;
+        let glass = self.glass && self.filled.is_none();
         // GPUI paints a box's ground under its children: the hover is a layer over the glass.
         let base = if glass {
-            glass_on(div(), controls_material(cx), radius, cx)
+            let material = if self.floating {
+                GMaterial::liquid()
+            } else {
+                controls_material(cx)
+            };
+            glass_on(div(), material, radius, cx)
                 .text_color(colors.ink)
                 .relative()
                 .hovered_box(radius, cx)

@@ -3,4 +3,5 @@ pub mod glass_bubble;
 pub mod overlay;
 pub mod scroll;
 pub mod shell;
+pub(crate) mod wheel;
 pub mod window;

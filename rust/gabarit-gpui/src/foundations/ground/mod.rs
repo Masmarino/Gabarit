@@ -1,7 +1,7 @@
 mod ink;
 mod picture;
 
-pub use ink::{ends, opaque_ink, surface};
+pub use ink::{ends, opaque_ink, seen, surface};
 pub use picture::{draw, picture};
 
 use std::collections::hash_map::DefaultHasher;

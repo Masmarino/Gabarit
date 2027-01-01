@@ -45,6 +45,30 @@ pub fn presence_dot(
     ground: Hsla,
     cx: &App,
 ) -> gpui::AnyElement {
+    dot(key, presence, presence.color(cx), size, ground, cx)
+}
+
+/// The dot of a person shown faded: its colour is softened, but it still hides the picture beneath.
+pub fn faded_presence_dot(
+    key: &str,
+    presence: GPresence,
+    size: f32,
+    ground: Hsla,
+    opacity: f32,
+    cx: &App,
+) -> gpui::AnyElement {
+    let color = mix(ground, presence.color(cx), opacity);
+    dot(key, presence, color, size, ground, cx)
+}
+
+fn dot(
+    key: &str,
+    presence: GPresence,
+    color: Hsla,
+    size: f32,
+    ground: Hsla,
+    cx: &App,
+) -> gpui::AnyElement {
     let hole = || div().rounded_full().bg(ground);
     let inside = match presence {
         GPresence::Busy => Some(hole().w(px(size * 0.5)).h(px((size * 0.16).max(1.5)))),
@@ -66,7 +90,7 @@ pub fn presence_dot(
         .overflow_hidden()
         .size(px(size))
         .rounded_full()
-        .bg(presence.color(cx))
+        .bg(color)
         .border_2()
         .border_color(ground)
         .children(inside)
