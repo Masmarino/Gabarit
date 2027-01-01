@@ -30,7 +30,7 @@ once at launch. `GabaritCommon` holds the tokens as plain values, without SwiftU
 
 ```kotlin
 // settings.gradle.kts: maven("https://jitpack.io") { content { includeGroup("com.github.Masmarino") } }
-implementation("com.github.Masmarino:Gabarit:1.0.13")
+implementation("com.github.Masmarino:Gabarit:1.0.14")
 ```
 
 **GPUI** — by path or by git tag; see [its README](rust/gabarit-gpui/LISEZMOI.md).

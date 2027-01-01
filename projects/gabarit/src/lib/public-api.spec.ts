@@ -88,7 +88,7 @@ describe('public surface', () => {
   })
 
   it('exposes the version', () => {
-    expect(api.GABARIT_VERSION).toBe('1.0.13')
+    expect(api.GABARIT_VERSION).toBe('1.0.14')
   })
 
   it('exports the thirteen dataviz primitives', () => {
